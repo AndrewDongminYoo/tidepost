@@ -1,3 +1,4 @@
+import {Breeze} from '../game/wind'
 import {hullPose,forecast,surfaceAt} from '../game/weather'
 import {Wake} from '../game/wake'
 import {WakePoints} from './wake'
@@ -9,8 +10,8 @@ import * as T from 'three'
 import {ISLANDS,BUOYS,REEFS} from '../game/chart'
 import {random,type Point} from '../game/math'
 import {dock,land,reef} from '../world/coast'
-import {Model,CREAM,INK,LAMP} from '../world/model'
-import {mailBoat} from '../world/ship'
+import {Model,CREAM,INK,LAMP,RED} from '../world/model'
+import {mailBoat,pennant} from '../world/ship'
 import {buildIsland} from '../world/island'
 import {Lighting,skyTime} from './lighting'
 import {Ocean} from '../sea/ocean'
@@ -23,7 +24,9 @@ export class World implements SceneView {
  readonly ocean=new Ocean(this.light)
  readonly wake=new Wake()
  readonly foam=new WakePoints()
- readonly ship=mailBoat().mesh(this.light.solid)
+ readonly ship=mailBoat(undefined,undefined,false).mesh(this.light.solid)
+ private readonly breeze=new Breeze()
+ private readonly flag:T.Mesh
  readonly wildlife=new Wildlife(this.scene,this.light.solid)
  private alarm=-10
  horn(t:number){this.alarm=t}
@@ -34,6 +37,11 @@ export class World implements SceneView {
  private buoys:T.Mesh[]=[]
  constructor(readonly el:HTMLCanvasElement){
    this.renderer=new T.WebGLRenderer({canvas:el,antialias:true,alpha:false,powerPreference:'high-performance'})
+   const vane=new Model()
+   pennant(vane,[0,0,0],1.39,.56,RED)
+   this.flag=vane.mesh(this.light.solid)
+   this.flag.position.set(0,3.83,.48)
+   this.ship.add(this.flag)
    this.scene.add(this.ocean.mesh,this.ship,this.foam.mesh)
    this.scene.add(...this.islands.map(i=>i.root))
    for(const r of REEFS){
@@ -82,14 +90,19 @@ export class World implements SceneView {
    const sky=skyTime(hours)
    const sea=log.sea=forecast(t,log.data.wind,log.data.air,sky.night)
    const pose=hullPose(boat,t,sea)
+   const air=this.breeze
+   air.update(sea,boat,t,log.data.chapter>1)
    light.update(sky,t)
+   light.uniforms.wind.value.set(sea.east,sea.south).multiplyScalar(.1+sea.wind*.142)
+   this.flag.rotation.set(0,air.yaw-Math.PI/2-boat.yaw,-.317*(1-air.tension),'YXZ')
+   this.flag.scale.x=.756+.244*air.tension
    ship.position.set(boat.x,pose.lift,boat.z)
    ship.rotation.set(pose.pitch,boat.yaw,pose.roll-boat.turn*.056,'YXZ')
    for(const [i,b] of this.buoys.entries()){
      b.position.y=surfaceAt(BUOYS[i],t,sea)
      b.rotation.z=Math.sin(1.834*t+i*3)*(.041+.169*sea.waves)
    }
-   this.islands.forEach((i,j)=>i.update(t,log.data.chapter>j))
+   this.islands.forEach((i,j)=>i.update(t,log.data.chapter>j,air.rotor))
    focus.set(cam.x,cam.height,cam.z)
    const len=innerHeight/(cam.scale*2*Math.tan(camera.fov*Math.PI/360))
    const d=len*Math.cos(cam.pitch)

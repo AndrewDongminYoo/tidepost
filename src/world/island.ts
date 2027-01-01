@@ -37,12 +37,12 @@ export function buildIsland(k:Island,mat:T.Material){
  const garland=festival.mesh(mat)
  surface.add(garland)
  garland.visible=false
- function update(seconds:number,delivered:boolean){
+ function update(seconds:number,delivered:boolean,windTime=seconds){
    for(const {rotor,axis,rate} of rotors){
-     const t=delivered?seconds:0
+     const t=delivered?(axis==='z'?windTime:seconds):0
      rotor.rotation[axis]=axis==='x'?Math.sin(t*rate)*.497:axis==='y'?Math.sin(t*rate)*1.074:.641+t*rate
    }
    garland.visible=delivered
  }
- return {root,update}
+ return {root,update,rotors}
 }

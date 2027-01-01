@@ -13,7 +13,8 @@ try{
    await page.goto(base+'?mode='+mode+'&test&static')
    await page.waitForFunction(()=>!!window.app?.log)
    const sample=async(name,k,t=12)=>{
-      const out=await page.evaluate(([k,t])=>{
+      const out=await page.evaluate(async ([k,t])=>{
+        if(cam.light)await world.moonlight()
         log.data.chapter=1;log.data.time=k==='noon'?'noon':'night'
         log.data.wind=k==='noon'?'auto':k
         app.clock=t+Number(k==="fresh")

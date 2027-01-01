@@ -36,7 +36,7 @@ export function pennant(m:Model,at:V,length:number,height:number,col:Paint,yaw=0
   })
  })
 }
-export function mailBoat(body=RED,roof='#ffb32c'){
+export function mailBoat(body=RED,roof='#ffb32c',flag=true){
  const m=new Model()
  // A bellied displacement hull. The extra lift at the bow keeps the sheer visible.
  const outline=[
@@ -123,7 +123,7 @@ export function mailBoat(body=RED,roof='#ffb32c'){
  m.beam([-.53,3.54,.48],[.53,3.54,.48],.031,CREAM)
  m.cyl([0,4.45,.48],.096,.12,.14,GOLD)
  m.surface(LIGHT,()=>m.oval([0,4.57,.48],.103,CREAM))
- pennant(m,[0,3.83,.48],1.39,.56,body,1.25)
+ if(flag)pennant(m,[0,3.83,.48],1.39,.56,body,1.25)
  m.cyl([.46,3.03,.71],.177,.052,.341,GOLD,12,[N/2,0,0])
  m.cyl([.46,3.03,.885],.122,.122,.01,'#865434',12,[N/2,0,0])
  m.box([.46,2.92,.61],[.088,.245,.14],INK)

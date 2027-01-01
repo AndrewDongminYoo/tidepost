@@ -24,7 +24,7 @@ async function start(){
  let world:SceneView
  if(light){
    const lite=new Lightweight(root)
-   await lite.load()
+   await lite.load(log.hours)
    world=lite
  }else{
    const {World}=await import('./view/world')

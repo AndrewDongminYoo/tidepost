@@ -1,3 +1,4 @@
+import {MILL_RATE} from '../game/wind'
 import {type Island} from '../game/chart'
 import {TAU,random,type Random} from '../game/math'
 import {Model,choose,tint,INK,IRON,CREAM,LAMP,LIGHT,RED,GOLD,ROPE,WOOD,N, type Paint, type V} from './model'
@@ -58,7 +59,7 @@ function mill(m:Model,k:Island,rand:Random,motion:Mechanism[]){
  }
  rotor.cyl([0,0,.012],.392,.419,.581,'#4f4237',16,[N/2,0,0])
  rotor.oval([0,0,.323],.247,GOLD)
- motion.push({body:rotor,at:[at[0]+Math.sin(yaw)*2.437,5.443,at[2]+Math.cos(yaw)*2.437],yaw,axis:'z',rate:-.689})
+ motion.push({body:rotor,at:[at[0]+Math.sin(yaw)*2.437,5.443,at[2]+Math.cos(yaw)*2.437],yaw,axis:'z',rate:MILL_RATE})
  cottage(m,[-3.47,0,1.092],.279,1.147,rand,'#367683')
  fence(m,[-6.394,0,3.129],-.911,3.911)
  fence(m,[-3.992,0,6.287],-.278,2.785)

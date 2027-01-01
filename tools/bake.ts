@@ -16,10 +16,12 @@ const fx=new Finish()
 const LIGHT=lighting.solid
 const angle=35*Math.PI/180
 const temp=new T.Scene()
-const ship=mailBoat().mesh(LIGHT)
+const cutter=mailBoat(undefined,undefined,false).mesh(LIGHT)
+const standard=mailBoat().mesh(LIGHT)
 const reefs=[REEFS[0],REEFS[1],REEFS[3],REEFS[5],REEFS[9]]
 const zero=new T.Vector3()
-export function sprite(type:'island'|'boat'|'rock',index:number,hour=10){
+export function sprite(type:'island'|'boat'|'rock',index:number,hour=10,live=false){
+ const ship=live?cutter:standard
  const scene=new T.Scene()
  let width=8,height=8,px=36,x=0,z=0,h=0,radius=0
  lighting.update(skyTime(hour),.57)
@@ -41,6 +43,8 @@ export function sprite(type:'island'|'boat'|'rock',index:number,hour=10){
     const k=ISLANDS[index]
     const island=buildIsland(k,LIGHT)
     scene.add(island.root)
+    if(live&&index===1)island.rotors.forEach(m=>m.rotor.visible=false)
+    if(hour===22)px=27
     radius=k.radius
     x=k.x;z=k.z
     width=Math.ceil(radius*2.39+12)
@@ -74,7 +78,7 @@ export function sprite(type:'island'|'boat'|'rock',index:number,hour=10){
    scene.add(water.mesh)
  }
  render.setClearColor(0x000000,0)
- fx.render(render,scene,camera,focus,0,0)
+ fx.render(render,scene,camera,focus,skyTime(hour).night,0)
  const png=render.domElement.toDataURL()
  scene.traverse(o=>{if(o instanceof T.Mesh&&o!==ship&&o!==water.mesh)o.geometry.dispose()})
  return {png,width,height,h,radius}

@@ -1,3 +1,6 @@
+import {Breeze} from '../game/wind'
+import {Animals} from './animals'
+import {millSails,pennant} from './pennant'
 import {rafts} from '../game/shallows'
 import {floatingOtter,coralWater} from './lagoon'
 import {marineLife} from './creatures'
@@ -19,6 +22,10 @@ const sparkles=Array.from({length:940},()=>({
 }))
 export class Lightweight implements SceneView{
  readonly wake=new Wake()
+ private breeze=new Breeze()
+ private night=0
+ private overlay?:Animals
+ private moon?:Promise<void>
  readonly ctx:CanvasRenderingContext2D
  assets=new Map<string,HTMLImageElement>()
  w=1
@@ -31,8 +38,17 @@ export class Lightweight implements SceneView{
    this.ctx=el.getContext('2d',{alpha:false})!
    this.resize()
  }
- async load(){
-   await Promise.all(['sea','boat',...ISLANDS.map(k=>'island-'+k.id),...meta.rock.map((_,i)=>'rock-'+i)].map(async name=>{
+ async load(hours=10){
+   const base=this.decode(['sea','boat','mill-0',...ISLANDS.filter(k=>k.id!==1).map(k=>'island-'+k.id),...meta.rock.map((_,i)=>'rock-'+i)])
+   if(hours<7||hours>=17)await this.moonlight()
+   await base
+ }
+ private moonlight(){
+   if(!this.moon)this.moon=this.decode(['night-boat',...ISLANDS.map(k=>'night-island-'+k.id)]).catch(()=>{})
+   return this.moon
+ }
+ private async decode(names:string[]){
+   await Promise.all(names.map(async name=>{
     const image=new Image()
     image.src=asset('sprites/'+name+'.webp')
     await image.decode()
@@ -98,7 +114,18 @@ export class Lightweight implements SceneView{
     const {ctx:c,scale:s}=this
     const k=ISLANDS[index],m=meta.island[index]
     const pos=this.project(k,m.h),w=s*m.width,h=s*m.height
-    c.drawImage(this.assets.get('island-'+index)!,pos.x-w*.5,pos.y-h*.5,w,h)
+    const moon=this.assets.get('night-island-'+index)
+    const night=moon?this.night:0
+    if(night<.995){
+      c.globalAlpha=1-night*night
+      c.drawImage(this.assets.get(index===1?'mill-0':'island-'+index)!,pos.x-w*.5,pos.y-h*.5,w,h)
+    }
+    if(moon&&night>.005){
+      c.globalAlpha=night
+      c.drawImage(moon,pos.x-w*.5,pos.y-h*.5,w,h)
+    }
+    c.globalAlpha=1
+    if(index===1)millSails(c,this,s,this.breeze,night)
     if(log.data.chapter>index){
       const left=this.project(offset(k,k.yaw,-3.21,k.radius*.574),k.height+3.74)
       const right=this.project(offset(k,k.yaw,3.21,k.radius*.574),k.height+3.74)
@@ -120,6 +147,8 @@ export class Lightweight implements SceneView{
  private boat(log:Log,t:number){
    const {ctx:c,scale:s}=this
    const b=log.boat
+   const night=this.assets.get('night-boat')
+   const amount=night?this.night:0
    const sprite=this.assets.get('boat')!
    const frame=(Math.round(b.yaw/TAU*48)+48)%48
    const sx=frame%8*320,sy=Math.floor(frame/8)*320
@@ -142,12 +171,18 @@ export class Lightweight implements SceneView{
    c.translate(waterline.x,waterline.y)
    c.globalAlpha=.182
    c.scale(1,-.627)
-   c.drawImage(sprite,sx,sy,320,320,-4*s,p.y-waterline.y-3.162*s,8*s,8*s)
+   c.drawImage(night&&amount>.54?night:sprite,sx,sy,320,320,-4*s,p.y-waterline.y-3.162*s,8*s,8*s)
    c.restore()
    c.save()
    c.translate(p.x,p.y)
    c.rotate(pose.roll*Math.cos(b.yaw)-pose.pitch*Math.sin(b.yaw)+b.turn*.012)
-   c.drawImage(sprite,sx,sy,320,320,-4*s,-4*s,8*s,8*s)
+   if(amount<.995)c.drawImage(sprite,sx,sy,320,320,-4*s,-4*s,8*s,8*s)
+   if(amount>.005&&night){
+      c.globalAlpha=amount
+      c.drawImage(night,sx,sy,320,320,-4*s,-4*s,8*s,8*s)
+      c.globalAlpha=1
+   }
+   pennant(c,b,s,t,this.breeze,this.night)
    c.restore()
  }
  draw(log:Log,cam:Rig,t:number){
@@ -155,11 +190,20 @@ export class Lightweight implements SceneView{
    const {ctx:c,w,h,scale:s}=this
    const sky=skyTime(log.hours)
    const sea=log.sea=forecast(t,log.data.wind,log.data.air,sky.night)
+   if(log.hours>=17||log.hours<7)void this.moonlight()
+   this.breeze.update(sea,log.boat,t,log.data.chapter>1)
+   this.night=sky.night
    this.sea(t,sea)
-   starWater(c,w,h,t,cam,sea)
    coralWater(c,this,cam,t,sky.night,log.boat)
-   marineLife(c,this,cam,t,0)
-   for(const k of rafts(t))floatingOtter(c,this,cam,k,t,0)
+   if(sky.night>.001){
+     c.globalAlpha=sky.night*(.79-.092*sea.glitter);c.fillStyle='#071434';c.fillRect(0,0,w,h)
+     c.globalAlpha=1
+   }
+   starWater(c,w,h,t,cam,sea)
+   marineLife(c,this,cam,t,sky.night)
+   for(const k of rafts(t))floatingOtter(c,this,cam,k,t,sky.night)
+   this.overlay??=new Animals(this,cam,c)
+   this.overlay.whales(log,t,sky.night)
    this.wake.update(log.boat,t,log.data.reduced)
    c.fillStyle=sky.night>.556?'#7ae4ee':'#f0ffff'
    for(const dot of this.wake.spots){
@@ -175,7 +219,9 @@ export class Lightweight implements SceneView{
     if(q.x<-d/2||q.y<-d/2||q.x>w+d/2||q.y>h+d/2)continue
     list.push({z:k.z,paint:()=>{
        const i=k.green?0:1+(k.seed%4)
+       c.globalAlpha=1-sky.night*.52
        c.drawImage(this.assets.get('rock-'+i)!,q.x-d*.5,q.y-d*.5,d,d)
+       c.globalAlpha=1
     }})
    }
    for(const k of ISLANDS){
@@ -204,21 +250,6 @@ export class Lightweight implements SceneView{
      const g=c.createLinearGradient(0,0,w,h)
      g.addColorStop(0,'#ff994b');g.addColorStop(.68,'#c55342');g.addColorStop(1,'#58275f')
      c.globalAlpha=sky.sunset*.46;c.fillStyle=g;c.fillRect(0,0,w,h)
-   }
-   if(sky.night>.01){
-     c.globalAlpha=sky.night*(.661-.083*sea.glitter);c.fillStyle='#001334';c.fillRect(0,0,w,h)
-     c.globalAlpha=sky.night;c.globalCompositeOperation='screen'
-     for(const k of ISLANDS){
-       const p=this.project(k,k.height+1.161)
-       if(p.x<-s*20||p.x>w+s*20)continue
-       for(let j=0;j<6;j++){
-        const x=p.x+Math.sin(j*4.76)*s*3.26,y=p.y+Math.cos(j*2.24)*s*2.012
-        const g=c.createRadialGradient(x,y,0,x,y,s)
-        g.addColorStop(0,'#fff3ac');g.addColorStop(.22,'#ff983b93');g.addColorStop(1,'#ff903900')
-        c.fillStyle=g;c.fillRect(x-s,y-s,2*s,2*s)
-       }
-     }
-     c.globalCompositeOperation='source-over'
    }
    c.globalAlpha=1
    const vig=c.createRadialGradient(w*.5,h*.5,h*.173,w*.5,h*.5,Math.hypot(w,h)*.535)

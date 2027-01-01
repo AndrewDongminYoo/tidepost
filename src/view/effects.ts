@@ -32,8 +32,8 @@ export class Effects{
  private deliveredAt=-20
  private night=0
  private t=0
- private rain=0
- private snow=0
+ private precipitationDrift=0
+ private weatherTime=0
  constructor(private view:SceneView,private rig:Rig){
    this.layer=document.createElement('canvas')
    this.layer.id='spray'
@@ -73,8 +73,15 @@ export class Effects{
     if(this.night<.08)return
     const angle=.441*t
     const target=offset(start,angle,0,44)
-    const end=this.view.project(target,2.82)
-    if(end.clipped)return
+    // Clip in front of the camera. A beam pointing toward the eye must
+    // still cross the near edge, even if its far endpoint is behind us.
+    let end=this.view.project(target,2.82)
+    const maxLength=Math.hypot(innerWidth,innerHeight)*1.82
+    if(end.clipped||Math.hypot(end.x-p.x,end.y-p.y)>maxLength){
+      const sample=this.view.project(offset(start,angle,0,1),k.height+8.53-(k.height+8.53-2.82)/44)
+      const factor=maxLength/(Math.hypot(sample.x-p.x,sample.y-p.y)||1)
+      end={x:p.x+factor*(sample.x-p.x),y:p.y+factor*(sample.y-p.y)}
+    }
     const theta=Math.atan2(end.y-p.y,end.x-p.x)
     const power=this.night*(.51+.485*Math.cos(angle-this.rig.azimuth))
     c.save()
@@ -94,15 +101,18 @@ export class Effects{
  private swirl(log:Log,t:number){
    const b=log.boat,c=this.c,s=this.rig.scale
    const speed=clamp(Math.abs(b.speed)/8.3)
+   const breeze=log.sea
+   if(t<this.lastSmoke){this.lastSmoke=t;this.steam.length=0}
    if(t-this.lastSmoke>mix(.487,.145,speed)){
      this.lastSmoke=t
      const p=offset(b,b.yaw,0,-.47)
-     this.steam.push({...p,vx:rng(.28,.633),vz:rng(-.48,-.063),r:rng(.133,.247),born:t,life:rng(1.23,2.137),spray:false})
+     this.steam.push({...p,vx:breeze.east*breeze.wind*.194+rng(-.083,.083),vz:breeze.south*breeze.wind*.194+rng(-.083,.083),r:rng(.133,.247),born:t,life:rng(1.23,2.137),spray:false})
    }
    this.steam=this.steam.filter(p=>t-p.born<p.life)
    for(const p of this.steam){
     const dt=t-p.born,u=dt/p.life
-    const pos=this.view.project({x:p.x+p.vx*dt+.46*dt*dt,z:p.z+p.vz*dt},3.813+dt*1.85-dt*dt*.161)
+    const pos=this.view.project({x:p.x+p.vx*dt*(.68+dt*.362),z:p.z+p.vz*dt*(.68+dt*.362)},3.813+dt*1.85-dt*dt*.161)
+    if(!visible(pos,s))continue
     c.globalAlpha=.475*(1-u)**1.4
     const size=s*p.r*(.859+2.97*u)
     this.ellipse(pos,size,size*.886,'#fffaeb')
@@ -178,6 +188,12 @@ export class Effects{
    c.fillStyle=rain?'#1c394b38':'#c3edfa31'
    c.fillRect(0,0,w,h)
    if(log.data.reduced)return
+   const {wind,east,south}=log.sea
+   const az=this.rig.azimuth
+   const lateral=(east*Math.cos(az)-south*Math.sin(az))*wind
+   const gust=lateral*(rain?41:9)
+   this.precipitationDrift+=gust*clamp(t-this.weatherTime,0,.136)
+   this.weatherTime=t
    const count=clamp(Math.round(w*h/1733),170,795)
    if(rain){
     c.lineWidth=1.071;c.strokeStyle='#e7f6ff';c.lineCap='round'
@@ -186,10 +202,10 @@ export class Effects{
      const p=droplets[j]
      const u=(p.y+t*p.speed*(rain?1.462:.088))%1
      const y=u*(h+24)-12
-     const x=(p.x*w+t*p.speed*(rain?240:29)+Math.sin(t*.727+p.phase)*(rain?7:44)+w)%w
+     const x=((p.x*w+this.precipitationDrift*p.speed+Math.sin(t*.727+p.phase)*(rain?7:44))%w+w)%w
      if(rain){
        c.globalAlpha=p.alpha*.635
-       c.beginPath();c.moveTo(x,y);c.lineTo(x+3.39,y+16*p.speed);c.stroke()
+       c.beginPath();c.moveTo(x,y);c.lineTo(x+gust*.017*p.speed,y+16*p.speed);c.stroke()
      }else{
        c.globalAlpha=p.alpha
        this.ellipse({x,y},p.r,p.r,'#fcfcf1')

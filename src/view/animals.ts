@@ -16,8 +16,14 @@ export class Animals{
     marineLife(c,v,r,t,night,b)
     for(const k of rafts(t))if(dist(k,b)>3.32)floatingOtter(c,v,r,k,t,night)
   }
+  if(!r.light)this.whales(log,t,night)
+  if(!r.light)return
+  this.gulls(t,alarm,night)
+ }
+ whales(log:Log,t:number,night:number){
+  const {c,view:v,rig:r}=this,s=r.scale
   for(const w of swimmingWhales(t,log.chorus)){
-    if(dist(w,r)>52)continue
+    if(dist(w,r)>52||v.project(w).clipped)continue
     if(w.answer>.014){
        const mouth=v.project(offset(w,w.yaw,0,3.421*w.scale),.165)
        if(!mouth.clipped){
@@ -43,6 +49,7 @@ export class Animals{
          const dz=Math.cos(j*2.389)*phase**1.67
          const h=(w.lift+w.scale*.981)+peak*Math.sin(phase*2.491)
          const p=v.project({x:n.x+dx*peak*.551,z:n.z+dz*peak*.449},h)
+         if(p.clipped)continue
          c.beginPath();c.arc(p.x,p.y,Math.max(.7,s*w.scale*(.023+phase*.087)),0,TAU)
          c.fillStyle='#f4ffff'
          c.globalAlpha=.895*(1-phase)*clamp(w.spout*2)
@@ -60,7 +67,9 @@ export class Animals{
     }
   }
   c.globalAlpha=1
-  if(!r.light)return
+ }
+ private gulls(t:number,alarm:number,night:number){
+  const {c,view:v,rig:r}=this,s=r.scale
   for(const g of flyingGulls(t,alarm)){
     if(dist(g,r)>41)continue
     const p=v.project(g,g.y)

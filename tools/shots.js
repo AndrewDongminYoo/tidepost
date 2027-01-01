@@ -13,6 +13,7 @@
   log.data.chapter=chapter
   log.data.sailing=true
   log.data.air='clear'
+  log.data.wind=hour>=20?'calm':'auto'
   app.clock=t
  }
  function lens(focus,angle,pitch,size){
