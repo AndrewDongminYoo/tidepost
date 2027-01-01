@@ -48,6 +48,7 @@ export function supperPage(selected:number){
   </div>
   <footer>
     <button class="button light" data-do="close">${icon('Ship',17)} 자유 항해</button>
+    <button class="button light" data-do="stars">${icon('Sparkles',17)} 별빛 항해</button>
     <button class="button primary" data-do="souvenir">${icon('Image',17)} 기념 엽서 만들기</button>
   </footer>`
 }

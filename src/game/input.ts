@@ -83,6 +83,7 @@ export class Controls{
      const p=this.view.pick(pt)
      if(!p)return
      if(dist(p,log.boat)<1.685){this.action('stop');return}
+     if(log.onWatch){this.action(log.callStar?'horn':'starHint');return}
      for(const k of ISLANDS){
        if(dist(p,k)<k.radius*1.09||dist(p,k.dock)<2.431){
          if(log.boat.docked?.id===k.id)this.action('interact')

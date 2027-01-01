@@ -88,7 +88,7 @@ export class World implements SceneView {
 
    const {renderer,scene,ship,camera,focus,light,ocean}=this
    const sky=skyTime(hours)
-   const sea=log.sea=forecast(t,log.data.wind,log.data.air,sky.night)
+   const sea=log.sea=forecast(t,log.wind,log.air,sky.night)
    const pose=hullPose(boat,t,sea)
    const air=this.breeze
    air.update(sea,boat,t,log.data.chapter>1)
@@ -120,7 +120,7 @@ export class World implements SceneView {
    camera.lookAt(focus)
    camera.updateMatrixWorld()
    this.wildlife.update(t,focus,this.alarm,log.chorus,sea)
-   ocean.update(boat,focus,sea)
+   ocean.update(log,focus,sea,t)
    this.foam.mesh.visible=false
    ocean.mesh.visible=false
    light.shadows(renderer,scene,focus)

@@ -92,6 +92,7 @@ vec3 seaColor(vec2 p,float t,vec3 view,float dist){
  foam+=smoothstep(.65,.85,lip*.39+chop.b*.61)*(1.-smoothstep(.76,1.36,footing));
  vec3 white=mix(vec3(.947,1.,.95),vec3(.41,.839,1.),night)*(.81+.19*shade);
  water=mix(water,white,sat(foam)*.95);
+ if(moonLight!=0.)water+=guideLight(p,chop.rg+uv.rg-1.,t);
  float border=length(p)-169.;
  water=mix(water,sky,.5*smoothstep(-1.,3.,border)+.38*smoothstep(.58,.72,sin(border*5.-t))*smoothstep(-2.,1.,border));
  return water;

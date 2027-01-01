@@ -40,11 +40,19 @@ const motifs=[
  <rect x="14" y="23" width="50" height="36" rx="4" fill="#f05636"/>
  <path stroke="#fdf5db" d="M15 26l24 18 24-18M15 56l18-16m12 0 18 16" fill="none" stroke-width="3"/>
  <circle cx="39" cy="43" r="5" fill="#a93025"/>
- </g>`
+ </g>`,
+ `<path d="M6 57q16-6 35-2t33-2v18H6" fill="#257593"/>
+ <g fill="#ffdf96"><path d="M34 9q0 9 7 9-7 0-7 8 0-8-7-8 7 0 7-9M57 37q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6"/>
+ <circle cx="21" cy="31" r="1.3"/><circle cx="50" cy="22" r="1.7"/><circle cx="64" cy="13" r="1.35"/></g>
+ <path d="M13 28q9-3 14 12Q48 21 61 37q10 13-9 19-16 6-27-10-8 0-14-6 7-3 11-1Q15 38 13 28" fill="#83cbd6"/>
+ <path d="M63 46q-19 15-36-2c11 21 34 15 36 2" fill="#fff1c1"/>
+ <path d="M38 46q7 3-4 13 13-2 12-11" fill="#429cbf"/>
+ <circle cx="52" cy="43" r="1.82" fill="#142548"/>
+ <path d="M42 63h17m-10-3h9M17 55h10m-5 4h6" stroke="#ffdd8e" stroke-linecap="round" stroke-width="1.41"/>`
 ]
-const background=['#71becf','#8dc4bc','#ffebaa','#93d4d6','#fff0d3','#47507b','#88c8c8','#93c8bb']
+const background=['#71becf','#8dc4bc','#ffebaa','#93d4d6','#fff0d3','#47507b','#88c8c8','#93c8bb','#203660']
 export function stampSVG(id:number){
- const accent=id===7?'#b14430':ISLANDS[id].hue
+ const accent=id===8?'#334976':id===7?'#b14430':ISLANDS[id].hue
  const dots=[...Array(10)].map((_,i)=>'<circle cy="0" cx="'+(4+i*8)+'" r="1.6"/><circle cy="96" cx="'+(4+i*8)+'" r="1.6"/>').join('')+
  [...Array(12)].map((_,i)=>'<circle cx="0" cy="'+(4+i*8)+'" r="1.6"/><circle cx="80" cy="'+(4+i*8)+'" r="1.6"/>').join('')
  return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="288" viewBox="0 0 80 96">
@@ -59,6 +67,6 @@ export function stampSVG(id:number){
  <text x="40" y="84.7" fill="#fff7df" font-family="sans-serif" text-anchor="middle" font-size="8.4" letter-spacing="1.2" font-weight="bold">TIDE ${pad(id+1)}</text>
  </g></svg>`
 }
-export const stamps=CHAPTERS.map((_,id)=>'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(stampSVG(id)))
-export const stamp=(i:number,cls='stamp')=>'<img draggable="false" class="'+cls+'" src="'+stamps[i]+'" alt="'+CHAPTERS[i].stamp+' 우표">'
+export const stamps=Array.from({length:CHAPTERS.length+1},(_,id)=>'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(stampSVG(id)))
+export const stamp=(i:number,cls='stamp')=>'<img draggable="false" class="'+cls+'" src="'+stamps[i]+'" alt="'+ (CHAPTERS[i]?.stamp??'꼬리별') +' 우표">'
 export const cancellation=(name:string,date:string)=>`<svg class="postmark" viewBox="0 0 140 80" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.4"><circle cx="39" cy="40" r="35"/><circle cx="39" cy="40" r="32" stroke-width=".68"/><path d="M9 31h60M9 49h60"/>${[26,34,42,50].map(y=>'<path d="M76 '+y+'q14-9 30 0t30 0"/>').join('')}</g><text x="39" y="24" fill="currentColor" font-size="10" text-anchor="middle" font-weight="800">${name}</text><text x="39" y="44.6" font-size="12" font-weight="800" text-anchor="middle" fill="currentColor">${date}</text><text x="39" y="62" fill="currentColor" font-size="9" text-anchor="middle" font-weight="800">TIDEPOST</text></svg>`

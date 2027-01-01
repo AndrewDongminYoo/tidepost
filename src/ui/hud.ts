@@ -234,22 +234,23 @@ export class HUD {
    const {destination:d,deliveryCourse}=this.log
    const detour=!!d&&!deliveryCourse
    const active=s.sailing&&!!d&&!canDeliver
-   const label=sailing?'자동 항해 중':canDeliver?'배달 준비 완료':active?'나침반 안내 중':done?'자유 항해':'배달할 편지'
-   const action=sailing?'stop':canDeliver?'deliver':active?'go':done?'journal':'course'
-   const text=sailing?'정지':canDeliver?'편지 전하기':active?'자동 항해':done?'수첩 열기':'나침반 따라가기'
-   const address=detour?(done?'우편 수첩':'다음 편지 · '+k.name):done?'일곱 섬의 이웃들':letter.to
+   const watch=this.log.onWatch,signal=this.log.callStar
+   const label=watch?'별빛 항해':sailing?'자동 항해 중':canDeliver?'배달 준비 완료':active?'나침반 안내 중':done?'자유 항해':'배달할 편지'
+   const action=watch?(signal?'horn':'stars'):sailing?'stop':canDeliver?'deliver':active?'go':done?'journal':'course'
+   const text=watch?(signal?'뱃고동 울리기':'별자리 보기'):sailing?'정지':canDeliver?'편지 전하기':active?'자동 항해':done?'수첩 열기':'나침반 따라가기'
+   const address=watch?(signal?'H 키로 인사하세요':'별빛을 지나가세요'):detour?(done?'우편 수첩':'다음 편지 · '+k.name):done?'일곱 섬의 이웃들':letter.to
    const title=detour?d.name:done?'배달을 마쳤어요':k.name
    this.ticket.innerHTML=`<div class="rail"></div><div class="details">
-     <button type="button" class="ticket-body" data-do="${done?'journal':'letter'}" aria-label="${done?'우편 수첩 열기':'현재 편지 확인'}">
-       <span class="ticket-stamp">${stamp(done?7:index)}${cancellation('파도우체국','NO. '+pad(Math.min(index+1,8)))}</span>
+     <button type="button" class="ticket-body" data-do="${watch?'stars':done?'journal':'letter'}" aria-label="${watch?'별빛 항해 수첩 열기':done?'우편 수첩 열기':'현재 편지 확인'}">
+       <span class="ticket-stamp">${stamp(watch||this.log.tailStar&&done?8:done?7:index)}${cancellation('파도우체국',watch?'22:00':this.log.tailStar?'NO. 09':'NO. '+pad(Math.min(index+1,8)))}</span>
        <span class="ticket-text">
-         <span class="post-label">${label} <b>${pad(Math.min(index+1,8))} <i>/ 08</i></b></span>
+         <span class="post-label">${label} <b>${pad(watch?s.stars+1:Math.min(index+1,8))} <i>/ ${watch?'07':'08'}</i></b></span>
          <strong>${title}</strong>
          <span class="address">${address} ${icon('ChevronRight',14)}</span>
        </span>
      </button>
-     <div class="ticket-act"><span>${icon(sailing?'Navigation':done?'Stamp':'MapPin',16)}<span id="distance"></span></span>
-     <button type="button" class="button ${sailing||active?'quiet-pilot':'primary'}" data-do="${action}">${icon(sailing?'Pause':canDeliver?'MailOpen':active?'Navigation':done?'BookOpen':'Compass',16)}${text}</button></div>
+     <div class="ticket-act"><span>${icon(watch?'Star':sailing?'Navigation':done?'Stamp':'MapPin',16)}<span id="distance"></span></span>
+     <button type="button" class="button ${(sailing||active)&&!watch?'quiet-pilot':'primary'}" data-do="${action}">${icon(watch?signal?'Bell':'Star':sailing?'Pause':canDeliver?'MailOpen':active?'Navigation':done?'BookOpen':'Compass',16)}${text}</button></div>
    </div>`
    const instructions='<button data-do="help" class="control-keys"><span class="arrow-keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="desktop-only">방향키 <span class="long-only">또는 WASD </span>조종</span><span class="touch-only">밀어서 조종</span></button><i></i><button data-do="horn">'+icon('Bell',16)+'<kbd>H</kbd> 뱃고동</button>'
    const bubble=pickBottle?['collect','유리병 편지 줍기','MailOpen'] as const:atRecipient&&!sailing?['deliver',letter.title,'MailOpen'] as const:docked&&!sailing&&!active?['visit',docked.name+' 둘러보기','Anchor'] as const:null
@@ -263,7 +264,7 @@ export class HUD {
    const k=nextPort(s.chapter)
    const d=this.log.destination
    const id=d?.port??null
-   const signature=[s.chapter,s.sailing,b.docked?.id,b.target?'on':'off',id,d?.name,this.log.nearbyBottle,s.found.length].join(',')
+   const signature=[s.chapter,s.stars,this.log.callStar,s.sailing,b.docked?.id,b.target?'on':'off',id,d?.name,this.log.nearbyBottle,s.found.length].join(',')
    if(signature!==this.signature){
      this.signature=signature
      this.makeTicket()
@@ -282,8 +283,8 @@ export class HUD {
    }else this.nudge.hidden=true
    const guide=this.log.compass
    const nearWhales=nurseries.some(n=>dist(n,b)<32)
-   this.greeting.hidden=!s.sailing||!nearWhales||!!b.docked
-   this.advice.hidden=!s.sailing||!d||!!b.target||docked||this.log.nearbyBottle!==-1
+   this.greeting.hidden=this.log.onWatch&&!this.log.callStar||!s.sailing||!nearWhales||!!b.docked
+   this.advice.hidden=this.log.callStar||!s.sailing||!d||!!b.target||docked||this.log.nearbyBottle!==-1
    if(!this.advice.hidden){
      const a=guide.correction
      const near=guide.distance<(this.log.mark?.kind==='point'?1.42:this.log.mark?.kind==='bottle'?3.21:4.31)+Math.abs(b.speed)*.174
@@ -298,9 +299,9 @@ export class HUD {
      }
    }
    const hour=timeText(this.log.hours)
-   if(this.hour!==hour||this.day!==s.air){
-     this.hour=hour;this.day=s.air
-     this.clock.innerHTML=icon(s.air==='rain'?'CloudRain':s.air==='snow'?'Snowflake':this.log.hours<6||this.log.hours>18.7?'Moon':'Sun',21,2.47)+'<span>'+hour+'</span>'
+   if(this.hour!==hour||this.day!==this.log.air){
+     this.hour=hour;this.day=this.log.air
+     this.clock.innerHTML=icon(this.log.air==='rain'?'CloudRain':this.log.air==='snow'?'Snowflake':this.log.hours<6||this.log.hours>18.7?'Moon':'Sun',21,2.47)+'<span>'+hour+'</span>'
    }
    if(t-this.lastFrame>.08||t<this.lastFrame){
     this.lastFrame=t

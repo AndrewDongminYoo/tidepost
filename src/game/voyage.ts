@@ -1,3 +1,4 @@
+import {LIGHTS,starGoal} from './constellation'
 import {importVoyage,storeVoyage,applyVoyage} from '../ui/transfer'
 import {guestCount,inscription} from '../ui/supper'
 import {markInfo,portMark,type Mark} from './compass'
@@ -28,6 +29,8 @@ export class Voyage {
  private pause=false
  private lastDraw=0
  private celebrate=false
+ private waitingForStar=false
+ private revealAt=Infinity
  private lastHint=-100
  private soundReady=false
  private fresh=false
@@ -75,12 +78,18 @@ export class Voyage {
     if(this.staticMode)this.draw(0)
  }
  private open(panel:Panel){
+   if(panel!=='stars')this.leaveAfterglow()
    this.pause=true
    this.controls.clear()
    this.controls.enabled=false
    this.dialogs.open(panel)
  }
+ private leaveAfterglow(){
+   this.log.afterglow=false
+   this.revealAt=Infinity
+ }
  private close(){
+   this.leaveAfterglow()
    if(this.dialogs.current)this.dialogs.close()
    this.pause=false
    this.controls.enabled=true
@@ -89,6 +98,10 @@ export class Voyage {
  private guide(mark:Mark|null,automatic=false){
    const l=this.log,b=l.boat
    if(!mark){this.open('map');return}
+   if(mark.kind==='star'){
+     if(!l.done||l.tailStar||mark.id!==l.data.stars)return
+     automatic=false
+   }else this.waitingForStar=false
    const info=markInfo(mark)
    if(mark.kind==='port'&&b.docked?.id===mark.id){
       if(l.letter?.island===mark.id)this.action('deliver')
@@ -113,6 +126,10 @@ export class Voyage {
    const {log:l}=this
    const b=l.boat,d=l.destination,mark=l.mark
    if(!d||!mark)return
+   if(mark.kind==='star'){
+     if(l.lightStar())this.hud.toast(LIGHTS[mark.id].note)
+     return
+   }
    let msg=''
    if(mark.kind==='port'&&b.docked?.id===mark.id){
       if(b.target)return
@@ -152,6 +169,22 @@ export class Voyage {
         else if(s.mark&&!l.deliveryCourse)this.action('unmark')
         else this.open('options')
         break
+     case 'stars':
+       if(l.done)this.open('stars')
+       break
+     case 'followStars':
+       if(l.done&&!l.tailStar)this.guide(starGoal(s.stars))
+       break
+     case 'starPhoto':
+       if(l.tailStar){
+          this.action('photo')
+          l.afterglow=true
+          this.studio.underStars()
+       }
+       break
+     case 'starHint':
+       info(l.callStar?'뱃고동을 울려 보세요.':'불빛을 향해 방향키나 드래그로 배를 몰아 보세요.')
+       break
      case 'travel':this.open('travel');break
      case 'ink':if(d.current==='travel'){d.darkSea=value==='night';d.refresh()}break
      case 'printChart':d.print();break
@@ -175,6 +208,7 @@ export class Voyage {
        });break
      case 'loadVoyage':
        if(d.current==='incoming'&&d.incoming){
+         this.waitingForStar=false
          const saved=applyVoyage(l,d.incoming)
          d.incoming=null
          this.cam.reset()
@@ -213,10 +247,13 @@ export class Voyage {
      case 'go':this.guide(l.mark,true);break
      case 'course':this.guide(l.letter?portMark(k.id):null);break
      case 'guide':this.guide(l.mark);break
-     case 'unmark':
+     case 'unmark':{
+        const leavingStars=l.onWatch
+        this.waitingForStar=false
         b.cancel();s.mark=null;l.save();this.close()
-        info(l.done?'나침반 표시를 지웠습니다':'다음 편지의 배달지를 가리킵니다')
+        info(leavingStars?'우편 수첩에서 항해를 이어 갈 수 있어요.':l.done?'나침반 표시를 지웠습니다':'다음 편지의 배달지를 가리킵니다')
         break
+     }
      case 'port':
      case 'pilot':
        if(ISLANDS[i])this.guide(portMark(i),key==='pilot')
@@ -314,7 +351,11 @@ export class Voyage {
        this.close()
        this.effects.ring()
        this.audio.horn()
-       if(l.chorus.call(this.clock,b))info('가까운 물속에서 소리가 들려요…')
+       if(l.callStar){b.cancel();b.speed=0;b.turn=0}
+       if(l.chorus.call(this.clock,b)){
+         this.waitingForStar=l.callStar
+         info('가까운 물속에서 소리가 들려요…')
+       }else if(l.callStar&&!l.chorus.responding)info('고래가 숨을 고르면 한 번 더 불러 주세요.')
        else if(!l.chorus.responding)info('뿌우우 —')
        break
      case 'erase':
@@ -356,7 +397,18 @@ export class Voyage {
      this.clock+=dt
      if(l.chorus.listen(this.clock,b)){
        this.audio.answer()
-       if(!this.pause)this.hud.toast('고래가 노래로 답했어요')
+       if(this.waitingForStar&&l.lightStar(true)){
+          if(!this.pause){
+            l.afterglow=true
+            this.revealAt=this.clock+(l.data.reduced?1.8:4.6)
+          }
+          this.hud.toast('고래의 노래가 일곱 번째 별을 밝혔어요.')
+       }else if(!this.pause)this.hud.toast('고래가 노래로 답했어요')
+       this.waitingForStar=false
+     }
+     if(this.clock>=this.revealAt){
+       this.revealAt=Infinity
+       if(!this.pause)this.open('stars')
      }
      // A modal obscures the sea and pauses navigation. Keep a live preview of weather
      // changes, but avoid spending a frame on every screen refresh behind the paper.

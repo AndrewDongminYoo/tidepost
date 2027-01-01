@@ -67,13 +67,13 @@ export class Sounds{
    if(!this.active){
      this.active=true
      this.play(this.bay);this.play(this.harbor)
-     if(this.log.data.air==='rain')this.play(this.rain)
+     if(this.log.air==='rain')this.play(this.rain)
    }
    this.score()
  }
  update(dt:number,speed:number,quiet:boolean,waves:number){
    if(!this.active)return
-   const rain=this.log.data.air==='rain'
+   const rain=this.log.air==='rain'
    this.duck=approach(this.duck,this.whale.paused?1:.365,dt,this.whale.paused?1.5:6.51)
    this.fade=clamp(this.fade+(quiet?-.64:1.43)*dt,.51,1)
    const wash=this.duck*.54+.46

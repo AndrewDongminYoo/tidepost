@@ -4,6 +4,7 @@ import {millSails,pennant} from './pennant'
 import {rafts} from '../game/shallows'
 import {floatingOtter,coralWater} from './lagoon'
 import {marineLife} from './creatures'
+import {drawMoonpool} from './moonpool'
 import {starWater} from './starlight'
 import {hullPose,forecast,surfaceAt,type SeaState} from '../game/weather'
 import {Wake} from '../game/wake'
@@ -189,7 +190,7 @@ export class Lightweight implements SceneView{
    this.x=cam.x;this.z=cam.z;this.height=cam.height;this.scale=cam.scale
    const {ctx:c,w,h,scale:s}=this
    const sky=skyTime(log.hours)
-   const sea=log.sea=forecast(t,log.data.wind,log.data.air,sky.night)
+   const sea=log.sea=forecast(t,log.wind,log.air,sky.night)
    if(log.hours>=17||log.hours<7)void this.moonlight()
    this.breeze.update(sea,log.boat,t,log.data.chapter>1)
    this.night=sky.night
@@ -200,6 +201,7 @@ export class Lightweight implements SceneView{
      c.globalAlpha=1
    }
    starWater(c,w,h,t,cam,sea)
+   drawMoonpool(c,this,cam,t,log)
    marineLife(c,this,cam,t,sky.night)
    for(const k of rafts(t))floatingOtter(c,this,cam,k,t,sky.night)
    this.overlay??=new Animals(this,cam,c)

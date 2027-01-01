@@ -17,7 +17,7 @@ export function atlas(log:Log,selection:number){
  const active=!!b.target&&(!!detour||log.mark?.kind==='port'&&b.targetIsland===selection)
  const btn=near?main?'편지 전하기':'섬 둘러보기':active?'항해 멈추기':detour?'방향 따라가기':'나침반 설정'
  const goal=detour?detour.position:k.berth
- const caption=detour?log.mark?.kind==='field'?'바다 관찰지':log.mark?.kind==='bottle'?'떠도는 편지':'바다 위의 표시':k.subtitle
+ const caption=detour?log.onWatch?'별빛 항해 · '+(log.data.stars+1)+' / 7':log.mark?.kind==='field'?'바다 관찰지':log.mark?.kind==='bottle'?'떠도는 편지':'바다 위의 표시':k.subtitle
  const path=active?b.path:route(b,goal)
  const name=detour?detour.name:k.name
  const selected=near?main?'deliver':'visit':active?'stop':detour?'close':'port-'+selection
@@ -44,7 +44,7 @@ export function atlas(log:Log,selection:number){
   </div>
   <div class="chart-actions">
   <button class="button primary" data-do="${selected}">${icon(near?main?'MailOpen':'Anchor':active?'Pause':'Compass',17)}${btn}</button>
-  ${near||active?'':'<button class="chart-auto" data-do="'+(detour?'go':'pilot-'+selection)+'">'+icon('Navigation',14)+' 자동 항해</button>'}
+  ${near||active||detour&&log.onWatch?'':'<button class="chart-auto" data-do="'+(detour?'go':'pilot-'+selection)+'">'+icon('Navigation',14)+' 자동 항해</button>'}
   </div>
  </aside>
  <div class="map-key"><span>${icon('Navigation',15)}우편선</span><span>${icon('Mail',15)}배달지</span><span><i class="flask"></i>유리병</span><span>${icon('Check',16)}배달 완료</span></div>

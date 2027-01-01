@@ -183,8 +183,8 @@ export class Effects{
  private air(log:Log,t:number){
    const w=innerWidth,h=innerHeight
    const c=this.c
-   if(log.data.air==='clear')return
-   const rain=log.data.air==='rain'
+   if(log.air==='clear')return
+   const rain=log.air==='rain'
    c.fillStyle=rain?'#1c394b38':'#c3edfa31'
    c.fillRect(0,0,w,h)
    if(log.data.reduced)return

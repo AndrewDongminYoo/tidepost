@@ -1,0 +1,14 @@
+.star-link{background:#243e62;color:#ffedc0;display:flex;align-items:center;justify-content:space-between;width:100%;gap:5px;border-radius:12px;font-size:14px;font-weight:775;margin-top:14px;padding:12px 15px}
+.star-link span,.star-counter span{display:flex;align-items:center;gap:7px}
+.star-link span+span{font-weight:555;color:#fff7e6;font-size:13px;gap:3px}
+.star-link:hover{background:#30547f}
+.star-chart{width:100%;border-radius:14px;display:block}
+.star-counter{display:flex;align-items:center;justify-content:space-between;font-weight:710;font-size:14px;color:#2f6986;margin:18px 0 10px}
+.star-letter p:not(.note){font:400 22px/1.4 Pen,cursive;letter-spacing:0;word-break:keep-all;color:#283e4b}
+.star-letter .signature{text-align:right;margin:8px 2px 12px}
+.star-letter .note{clear:both;border-top:1px dashed #b6bcae;padding-top:13px;word-break:keep-all}
+.star-letter .stamp{float:right;margin:6px 6px 11px 12px;transform:rotate(7deg);width:74px}
+@media(max-width:460px){
+ .star-letter p:not(.note){font-size:20px}.star-counter{font-size:13px;margin-top:14px}
+ .star-letter .stamp{width:57px}
+}

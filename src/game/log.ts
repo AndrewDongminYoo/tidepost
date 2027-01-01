@@ -1,3 +1,4 @@
+import {LIGHTS,withinLight,starGoal,LAST_LIGHT} from './constellation'
 import {forecast,type WindMode} from './weather'
 import {Compass,type Mark,validMark,markInfo,portMark} from './compass'
 import {Chorus} from './wild'
@@ -15,6 +16,7 @@ export interface Save {
  version:1
  trail:Trail
  mark:Mark|null
+ stars:number
  chapter:number
  found:number[]
  seen:number[]
@@ -32,7 +34,7 @@ export interface Save {
 }
 export const STORAGE_KEY='tidepost-v1'
 export function initial():Save{
- return {version:1,trail:newTrail(),mark:null,chapter:0,found:[],seen:[],pos:{...SPAWN},distance:0,seconds:0,sailing:false,wind:'auto',air:'clear',time:'auto',mode:'auto',sound:true,music:true,reduced:false}
+ return {version:1,trail:newTrail(),mark:null,stars:0,chapter:0,found:[],seen:[],pos:{...SPAWN},distance:0,seconds:0,sailing:false,wind:'auto',air:'clear',time:'auto',mode:'auto',sound:true,music:true,reduced:false}
 }
 export function recover(raw:string|null):Save {
  const fallback=initial()
@@ -45,6 +47,8 @@ export function recover(raw:string|null):Save {
    const p=data.pos
    if(p&&[p.x,p.z,p.yaw].every(Number.isFinite)&&safe(p))fallback.pos={x:p.x,z:p.z,yaw:p.yaw}
    fallback.chapter=clamp(Math.floor(n(data.chapter,0)),0,CHAPTERS.length)
+   if(fallback.chapter===CHAPTERS.length)fallback.stars=clamp(Math.floor(n(data.stars,0)),0,LIGHTS.length)
+   if(fallback.mark?.kind==='star'&&(fallback.mark.id!==fallback.stars||fallback.chapter<CHAPTERS.length))fallback.mark=null
    fallback.distance=Math.max(0,n(data.distance,0))
    fallback.trail=restoreTrail(data.trail,fallback.distance)??newTrail()
    fallback.seconds=Math.max(0,n(data.seconds,0))
@@ -71,6 +75,7 @@ export class Log {
  get destination(){return this.mark?markInfo(this.mark):null}
  get deliveryCourse(){return !this.done&&this.mark?.kind==='port'&&this.mark.id===this.letter.island}
  boat:Boat
+ afterglow=false
  saved=true
  constructor(public data:Save=fromBrowser()){
    this.boat=new Boat(data.pos)
@@ -82,10 +87,25 @@ export class Log {
    b.update(dt,input)
    if(b.distance>distance)recordPassage(this.data.trail,{x,z},b,b.distance-distance,!!b.target||b.arrived)
  }
+ get onWatch(){return this.done&&this.mark?.kind==='star'}
+ get callStar(){return this.onWatch&&this.data.stars===LAST_LIGHT&&withinLight(this.boat,LAST_LIGHT)}
+ get tailStar(){return this.data.stars===LIGHTS.length}
+ get moonlit(){return this.onWatch||this.afterglow}
+ get wind(){return this.moonlit?'calm':this.data.wind}
+ get air(){return this.moonlit?'clear':this.data.air}
+ lightStar(reply=false){
+    const i=this.data.stars
+    if(!this.onWatch||!withinLight(this.boat,i)||reply!==(i===LAST_LIGHT))return false
+    this.data.stars++
+    this.data.mark=this.tailStar?null:starGoal(this.data.stars)
+    this.save()
+    return true
+ }
  get letter(){return CHAPTERS[this.data.chapter]}
  get done(){return this.data.chapter>=CHAPTERS.length}
  get nearbyBottle(){return BOTTLES.findIndex((p,i)=>!this.data.found.includes(i)&&dist(this.boat,p)<3.4)}
  get hours(){
+  if(this.moonlit)return 22
   const {time,seconds}=this.data
   return time==='auto'?(10.08333+seconds*.046)%24:time==='noon'?12:time==='dusk'?18.2:22
  }

@@ -1,3 +1,4 @@
+import {LIGHTS} from './constellation'
 import {ISLANDS} from './chart'
 import {FIELD} from './field'
 import {BOTTLES} from './mail'
@@ -5,7 +6,7 @@ import {clearLine,distanceAlong,route,safe} from './navigation'
 import {bearing,dist,wrapAngle,type Point} from './math'
 import type {Boat} from './boat'
 
-export type Mark={kind:'port'|'field'|'bottle';id:number}|{kind:'point';pos:Point}
+export type Mark={kind:'port'|'field'|'bottle'|'star';id:number}|{kind:'point';pos:Point}
 export function validMark(item:unknown):item is Mark {
  if(!item||typeof item!=='object'||!('kind' in item))return false
  if(item.kind==='point'&&'pos' in item){
@@ -13,10 +14,11 @@ export function validMark(item:unknown):item is Mark {
     return !!p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&safe(p as Point)
  }
  if(!('id' in item)||typeof item.id!=='number'||!Number.isInteger(item.id)||item.id<0)return false
- return item.kind==='port'?!!ISLANDS[item.id]:item.kind==='field'?!!FIELD[item.id]:item.kind==='bottle'?!!BOTTLES[item.id]:false
+ return item.kind==='star'?!!LIGHTS[item.id]:item.kind==='port'?!!ISLANDS[item.id]:item.kind==='field'?!!FIELD[item.id]:item.kind==='bottle'?!!BOTTLES[item.id]:false
 }
 export function markInfo(mark:Mark){
  switch(mark.kind){
+   case 'star':return {position:LIGHTS[mark.id],name:LIGHTS[mark.id].name,port:null}
    case 'port':return {position:ISLANDS[mark.id].berth,name:ISLANDS[mark.id].name,port:mark.id}
    case 'field':return {position:FIELD[mark.id].anchor,name:FIELD[mark.id].name,port:FIELD[mark.id].land}
    case 'bottle':return {position:BOTTLES[mark.id],name:'유리병 편지',port:null}

@@ -1,3 +1,4 @@
+import {LIGHTS} from './constellation'
 import {restoreTrail} from './trail'
 import {recover,type Save} from './log'
 import {BOTTLES,CHAPTERS} from './mail'
@@ -33,6 +34,8 @@ export function readLogbook(raw:string):Archive{
  if(!v||v.version!==1||!v.pos||![v.pos.x,v.pos.z,v.pos.yaw,v.distance,v.seconds].every(Number.isFinite))return bad()
  if(!safe(v.pos)||Math.abs(v.pos.yaw)>8||v.distance<0||v.distance>1e10||v.seconds<0||v.seconds>1e9)return bad()
  if(!Number.isInteger(v.chapter)||v.chapter<0||v.chapter>CHAPTERS.length)return bad()
+ if(v.stars!==undefined&&(!Number.isInteger(v.stars)||v.stars<0||v.stars>LIGHTS.length||(v.stars>0&&v.chapter!==CHAPTERS.length)))return bad()
+ if(v.mark?.kind==='star'&&(v.mark.id!==v.stars||v.chapter!==CHAPTERS.length))return bad()
  if(v.trail!==undefined&&!restoreTrail(v.trail,v.distance))return bad()
  const validIds=(xs:unknown,max:number)=>Array.isArray(xs)&&xs.length<=max&&new Set(xs).size===xs.length&&xs.every(i=>Number.isInteger(i)&&i>=0&&i<max)
  if(!validIds(v.found,BOTTLES.length)||!validIds(v.seen,FIELD.length)||v.mark!=null&&!validMark(v.mark))return bad()

@@ -76,10 +76,14 @@ export class Studio{
    this.opts.layout=innerWidth<innerHeight?'instant':'classic'
    this.opts.magnification=1
    this.opts.cropX=.5;this.opts.cropY=innerWidth<innerHeight?.5:.21
-   this.opts.stamp=this.log.data.chapter-1
+   this.opts.stamp=this.log.tailStar?8:this.log.data.chapter-1
    if(this.opts.stamp<0)this.opts.stamp=-1
    this.viewfinder()
    void preloadPrint()
+ }
+ underStars(){
+   this.draft={...this.opts}
+   this.opts={...this.opts,time:22,stamp:8,message:'네가 부르면 별 일곱 개가 물 위로 떠올라.'}
  }
  remember(photo:HTMLImageElement,line:{message:string;sender:string}){
    this.draft={...this.opts}
@@ -190,7 +194,7 @@ export class Studio{
          </fieldset>
          <fieldset class="labels"><legend>우표 <span>${this.log.data.chapter}/8</span></legend>
           <div><button data-do="seal" aria-label="파도우체국 소인" aria-pressed="${this.opts.stamp===-1}"><img alt="" src="${asset('seal.svg')}"></button>
-          ${Array.from({length:this.log.data.chapter},(_,i)=>`<button data-do="stamp-${i}" aria-pressed="${i===this.opts.stamp}">${stamp(i)}</button>`).join('')}</div>
+          ${Array.from({length:this.log.data.chapter+Number(this.log.tailStar)},(_,i)=>`<button data-do="stamp-${i}" aria-pressed="${i===this.opts.stamp}">${stamp(i)}</button>`).join('')}</div>
           ${!this.log.data.chapter?'<p>편지를 전하면 섬의 그림 우표를 쓸 수 있어요.</p>':''}
          </fieldset>
        </div>

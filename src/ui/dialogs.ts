@@ -1,3 +1,4 @@
+import {starPage,starLink} from './starbook'
 import {travelPage,fillTravel,printTravel} from './travel'
 import thirdParty from '../assets/THIRD_PARTY_NOTICES.txt?raw'
 import {transferPanel,confirmTransfer} from './transfer'
@@ -15,10 +16,10 @@ import {cancellation,stamp} from './stamps'
 import {atlas,drawChart} from './atlas'
 import './dialogs.css'
 import './atlas.css'
-export type Panel='travel'|'credits'|'transfer'|'incoming'|'field'|'letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
+export type Panel='stars'|'travel'|'credits'|'transfer'|'incoming'|'field'|'letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
 type Tabs='field'|'stamps'|'mail'|'bottles'
 const titles:Record<Panel,[Icon,string]>={
- travel:['Compass','나의 항해도'],credits:['BookOpen','제작과 라이선스'],transfer:['Save','항해 기록 옮기기'],incoming:['FolderOpen','기록 확인'],field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
+ stars:['Sparkles','꼬리별을 찾아서'],travel:['Compass','나의 항해도'],credits:['BookOpen','제작과 라이선스'],transfer:['Save','항해 기록 옮기기'],incoming:['FolderOpen','기록 확인'],field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
  map:['Map','항해 지도'],journal:['NotebookTabs','우편 수첩'],options:['Settings2','항해 설정'],time:['Sun','시간과 날씨'],
  help:['CircleHelp','조작 방법'],visit:['Anchor','섬에 머물기'],collect:['Waves','유리병 편지'],
  about:['Ship','파도우체국'],ending:['Star','일곱 섬의 저녁 식탁'],restart:['RotateCcw','항해를 처음부터']
@@ -119,6 +120,7 @@ export class Dialogs{
    const log=this.log,{data:s,boat:b}=log
    switch(type){
     case 'travel':return travelPage(log,this.darkSea)
+    case 'stars':return starPage(log)
     case 'transfer':return transferPanel(log,this.fileMessage)
     case 'incoming':return confirmTransfer(this.incoming!)
     case 'field':return fieldPage(this.log,this.specimen)
@@ -160,7 +162,7 @@ export class Dialogs{
       const mail=CHAPTERS.map((l,i)=>i<s.chapter?row('archive-'+i,'MailOpen',l.title,ISLANDS[l.island].name+' · '+l.to):i===s.chapter?row('letter','Mail',l.title,'지금 배달할 편지'): '').join('')
       const bottles=BOTTLES.map((p,i)=>s.found.includes(i)?row('read-'+i,'MailOpen',p.title,p.name):row('bottle-'+i,'Waves','떠도는 편지 '+pad(i+1),distanceText(distTo(b,p))+' · 나침반 설정','Navigation')).join('')
       return `<div class="tab-bar">${tabs.map(([key,title])=>`<button data-do="tab-${key}" aria-pressed="${this.tab===key}">${title}</button>`).join('')}</div>
-      <div class="journal-content">${this.tab==='stamps'?'<div class="stamps">'+stamps+'</div>':this.tab==='mail'?mail:this.tab==='field'?observationList(log):bottles}</div>
+      ${log.done?starLink(log):''}<div class="journal-content">${this.tab==='stamps'?'<div class="stamps">'+stamps+'</div>':this.tab==='mail'?mail:this.tab==='field'?observationList(log):bottles}</div>
       <footer class="journal-foot"><div><b>${s.chapter}/8</b> 배달 &nbsp; <b>${s.found.length}/7</b> 유리병 &nbsp; <b>${distanceText(b.distance)}</b></div>${log.done?primary('ending','결말 다시 보기','Star','light'):primary('map','지도 보기','Map','light')}</footer>`
     }
     case 'collect':{
@@ -176,7 +178,12 @@ export class Dialogs{
          <p>${trips[id]}</p></div>
          <footer>${primary('photo','엽서 찍기','Camera','light')}${log.done?primary('map','다른 섬으로','Map'):primary('course',nextPort(s.chapter).name+' 나침반 설정','Compass')}</footer>`
     }
-    case 'time':return `<div class="options-content">
+    case 'time':
+      if(log.onWatch)return `<div class="options-content">
+        <h3>별이 보이는 밤</h3>
+        <p>별을 찾는 동안은 맑고 잔잔한 밤이 이어집니다. 별빛 항해를 쉬면 원래 설정으로 돌아가요. 찾은 별은 우편 수첩에 남아요.</p></div>
+        <footer>${primary('unmark','잠시 쉬기','Pause','light')}${primary('close','별 따라가기','Star')}</footer>`
+      return `<div class="options-content">
       ${buttons('하늘빛','time',s.time,[['auto','자동','Clock3'],['noon','한낮','Sun'],['dusk','노을'],['night','밤','Moon']])}
       ${buttons('날씨','air',s.air,[['clear','맑음','Sun'],['rain','비','CloudRain'],['snow','눈','Snowflake']])}
       ${buttons('바람과 파도','wind',s.wind,[['auto','변화','Wind'],['calm','잔잔하게'],['fresh','세차게','Waves']])}
