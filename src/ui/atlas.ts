@@ -1,0 +1,99 @@
+import {ISLANDS,REEFS,RIM} from '../game/chart'
+import {BOTTLES,nextPort} from '../game/mail'
+import {type Log} from '../game/log'
+import {type Point,dist,TAU,random} from '../game/math'
+import {route,distanceAlong} from '../game/navigation'
+import {icon,pad} from './icons'
+import {distanceText} from './hud'
+
+const span=338
+const px=(v:number)=>50+v*100/span+'%'
+function dot(p:Point){return 'left:'+px(p.x)+';top:'+px(p.z)}
+export function atlas(log:Log,selection:number){
+ const {boat:b,data:s}=log,k=ISLANDS[selection]
+ const near=b.docked?.id===selection
+ const main=log.letter?.island===selection
+ const active=b.targetIsland===selection
+ const btn=near?main?'편지 전하기':'섬 둘러보기':active?'항해 멈추기':'여기로 항해'
+ const path=route(b,k.berth)
+ return `<div class="map-view">
+ <div class="chart">
+  <canvas width="1352" height="1352" aria-label="일곱 섬과 우편선의 현재 위치"></canvas>
+  ${ISLANDS.map((i,j)=>`<button class="map-pin ${selection===j?'selected':''} ${log.letter?.island===j?'current':''}" data-do="select-${j}" style="${dot(i)}" aria-pressed="${selection===j}">
+    <span>${log.letter?.island===j?icon('Mail',14):j<s.chapter?icon('Check',14):''}${i.name}</span>
+  </button>`).join('')}
+  ${BOTTLES.map((p,i)=>s.found.includes(i)?'':`<button data-do="bottle-${i}" style="${dot(p)}" class="map-bottle" aria-label="유리병 편지 ${i+1}로 항해" title="유리병 편지로 항해"><i></i></button>`).join('')}
+  <div class="you" style="${dot(b)};--az:${Math.PI-b.yaw}rad">${icon('Navigation',25,2.4)}</div>
+  <div class="chart-north">N<svg width="27" height="34" viewBox="0 0 20 32"><path d="M10 0l10 21-10-5-10 5z" fill="#b33d2b"/><path d="M10 0v16L0 21Z" fill="#f6674a"/><path d="M10 32L4 19l6-3 6 3z" fill="#1e5061"/></svg></div>
+ </div>
+ <aside class="chart-list">
+  <div class="chart-place">
+   <span class="eyebrow">PORT ${pad(k.id+1)} · ${near?'정박 중':distanceText(distanceAlong(b,path))}</span>
+   <h3>${k.name}</h3><p>${k.subtitle}</p>
+  </div>
+  <div class="map-ports">
+    ${ISLANDS.map((i,j)=>`<button data-do="select-${j}" class="map-row ${selection===j?'selected':''}" aria-pressed="${selection===j}"><b>${pad(j+1)}</b><span>${i.name}</span>${log.letter?.island===j?icon('Mail',17):j<s.chapter?icon('Check',15):''}<i>${distanceText(dist(b,i.berth))}</i></button>`).join('')}
+  </div>
+  <button class="button primary" data-do="${near?main?'deliver':'visit':active?'stop':'port-'+selection}">${icon(near?main?'MailOpen':'Anchor':active?'Pause':'Navigation',17)}${btn}</button>
+ </aside>
+ <div class="map-key"><span>${icon('Navigation',15)}우편선</span><span>${icon('Mail',15)}배달지</span><span><i class="flask"></i>유리병</span><span>${icon('Check',16)}배달 완료</span></div>
+ </div>`
+}
+export function drawChart(canvas:HTMLCanvasElement,log:Log,selection:number){
+ const c=canvas.getContext('2d')!
+ const s=canvas.width/span
+ c.setTransform(s,0,0,s,canvas.width/2,canvas.height/2)
+ const rand=random(725)
+ c.fillStyle='#b8dfda';c.fillRect(-169,-169,338,338)
+ for(let i=0;i<480;i++){
+    c.fillStyle='rgba(80,144,152,'+rand(.008,.035)+')'
+    c.beginPath();c.arc(rand(-169,169),rand(-169,169),rand(1,36),0,TAU);c.fill()
+ }
+ for(let i=0;i<2;i++){
+  c.strokeStyle='#22718132';c.lineWidth=.4
+  for(let j=-9;j<=9;j++){
+    c.beginPath();c.moveTo(j*20,-169);c.lineTo(j*20,169);c.stroke()
+  }
+  c.rotate(Math.PI/2)
+ }
+ c.rotate(-Math.PI)
+ c.strokeStyle='#27637270';c.lineWidth=.53
+ c.beginPath();c.arc(0,0,RIM-1.5,0,TAU);c.stroke()
+ c.lineWidth=14;c.strokeStyle='#8db4b832'
+ c.beginPath();c.arc(0,0,RIM+5.5,0,TAU);c.stroke()
+ for(let i=0;i<115;i++){
+   const x=rand(-165,165),y=rand(-165,165)
+   c.strokeStyle='#fffde878';c.lineWidth=.732
+   c.beginPath();c.moveTo(x,y)
+   for(let j=0;j<4;j++)c.quadraticCurveTo(x+j*2.784+1.392,y+.935,x+(j+1)*2.784,y)
+   c.stroke()
+ }
+ for(const k of REEFS){
+   c.fillStyle='#70877b';c.strokeStyle='#f7edc0';c.lineWidth=1.196
+   c.beginPath();c.ellipse(k.x,k.z,k.radius,k.radius*.891,rand(0,TAU),0,TAU);c.stroke();c.fill()
+ }
+ for(const k of ISLANDS){
+  c.beginPath()
+  for(const p of k.edge)c.lineTo(p.x,p.z)
+  c.closePath()
+  for(const [color,width] of [['#e0f4e2',8],['#6fbebb',5],['#fbe2a1',3]] as const){
+    c.strokeStyle=color;c.lineWidth=width;c.stroke()
+  }
+  c.fillStyle=k.id===4?'#eea09d':'#90b364';c.fill()
+  c.save();c.clip()
+  for(let i=0;i<29;i++){
+   const x=k.x+rand(-1,1)*k.radius,z=k.z+rand(-1,1)*k.radius
+   c.fillStyle=i%3===0?'#4972509c':'#b9ca647e'
+   c.beginPath();c.arc(x,z,rand(1,4),0,TAU);c.fill()
+  }
+  c.restore()
+  c.beginPath();c.moveTo(k.x,k.z);c.lineTo(k.dock.x,k.dock.z)
+  c.lineWidth=2.7;c.strokeStyle='#a76a43';c.stroke()
+ }
+ const path=route(log.boat,ISLANDS[selection].berth)
+ c.lineJoin='round';c.setLineDash([2,3]);c.lineCap='round'
+ c.beginPath();c.moveTo(log.boat.x,log.boat.z)
+ for(const p of path)c.lineTo(p.x,p.z)
+ c.lineWidth=2.692;c.strokeStyle='#ffecd3';c.stroke()
+ c.lineWidth=1.553;c.strokeStyle='#d7472a';c.stroke()
+}
