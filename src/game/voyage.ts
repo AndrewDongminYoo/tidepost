@@ -64,6 +64,11 @@ export class Voyage {
     this.action(target.dataset.do!)
    })
  }
+ resumeView(){
+    this.controls.clear()
+    this.prior=0
+    this.draw(0)
+ }
  private resize(){
     this.view.resize()
     this.effects.resize()
@@ -132,6 +137,7 @@ export class Voyage {
     location.replace(url.href)
  }
  action=(cmd:string)=>{
+   if(this.view.unavailable)return
    if(this.cam.photo){void this.studio.action(cmd);return}
    const [key,value]=cmd.split('-'),i=Number(value)
    const {log:l,cam,hud,dialogs:d}=this
@@ -288,7 +294,7 @@ export class Voyage {
         s.air=value as Save['air'];l.save();d.refresh()
         break
      case 'mode':
-       if(value===s.mode)return
+       if(value===s.mode&&!(value==='full'&&this.cam.light))return
        s.mode=value as Mode
        l.save()
        if(l.saved)this.reload()
@@ -337,7 +343,7 @@ export class Voyage {
    const dt=this.prior?Math.min(.143,Math.max(0,(ms-this.prior)/1000)):1/60
    this.prior=ms
    const {log:l}=this
-   if(!document.hidden){
+   if(!document.hidden&&!this.view.unavailable){
      const b=l.boat
      if(!this.pause){
        const input=this.controls.read()

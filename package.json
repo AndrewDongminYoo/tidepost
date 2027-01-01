@@ -23,7 +23,8 @@
     "test:audio": "node tools/listen.mjs",
     "bake:moon": "node tools/moon.mjs --publish",
     "film": "WIDTH=2816 FPS=24 FRAMES=artifacts/film2 BUNDLE=dist node tools/film.mjs",
-    "trailer": "node tools/trailer.mjs"
+    "trailer": "node tools/trailer.mjs",
+    "test:recovery": "node tools/screen.mjs"
   },
   "keywords": [
     "tidepost",

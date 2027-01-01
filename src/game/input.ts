@@ -14,11 +14,11 @@ export class Controls{
  private tap:((p:Pixel)=>void)|null=null
  enabled=true
  constructor(public log:Log,public cam:Rig,public view:SceneView,private action:(s:string)=>void){
-   const el=view.el
+   const el=view.el.parentElement!
    this.stick=document.querySelector('#joystick')!
    const point=(e:PointerEvent)=>({x:e.clientX,y:e.clientY})
    window.addEventListener('keydown',e=>{
-      if(e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented)return
+      if(view.unavailable||e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented)return
       if(e.code==='Escape'){ e.preventDefault(); if(!e.repeat)this.action('escape');return }
       if(!this.enabled||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return
       if(e.target instanceof HTMLButtonElement&&(e.code==='Enter'||e.code==='Space'&&!this.keys.size&&Math.abs(log.boat.speed)<.1&&!log.boat.target))return
@@ -31,10 +31,10 @@ export class Controls{
    })
    window.addEventListener('keyup',e=>this.keys.delete(e.code))
    window.addEventListener('blur',()=>this.clear())
-   window.addEventListener('pointerdown',e=>{if(e.target===el){const b=document.activeElement;if(b instanceof HTMLButtonElement)b.blur()}})
+   window.addEventListener('pointerdown',e=>{if(e.target===view.el){const b=document.activeElement;if(b instanceof HTMLButtonElement)b.blur()}})
    el.addEventListener('contextmenu',e=>e.preventDefault())
    el.addEventListener('pointerdown',e=>{
-     if(!this.enabled&&!cam.photo)return
+     if(view.unavailable||!this.enabled&&!cam.photo)return
      el.setPointerCapture(e.pointerId)
      const type=cam.photo?(e.button===2||cam.light?'pan':'camera'):(e.button===2||e.button===1?'camera':'steer')
      this.hands.set(e.pointerId,{type,from:point(e),now:point(e),touch:e.pointerType!=='mouse',moved:false})

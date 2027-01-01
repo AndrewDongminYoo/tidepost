@@ -4,6 +4,7 @@ import {ISLANDS} from '../game/chart'
 
 export type Pixel={x:number;y:number;clipped?:boolean}
 export interface SceneView {
+ readonly unavailable?:boolean
  el:HTMLCanvasElement
  resize():void
  draw(log:Log,cam:Rig,t:number):void

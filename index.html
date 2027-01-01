@@ -15,7 +15,11 @@
   <style>*{box-sizing:border-box} body{margin:0;background:#1c6178} canvas#sea{display:block;width:100vw;height:100dvh;touch-action:none;}
     html:not(.loaded) #app,html:not(.loaded) #sea,html:not(.loaded) #spray{visibility:hidden}
     #departure{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 47% 60%,#1c9ca4,#104666);z-index:20;pointer-events:none}
-    .loaded #departure{display:none}
+    .loaded:not(.recovering) #departure{display:none}
+    .recovering #departure{pointer-events:auto}
+    #waterway{touch-action:none}
+    .sea-retry{position:fixed;inset:0;display:flex;align-items:center;flex-direction:column;justify-content:center;padding:28px;text-align:center;gap:22px;background:#17465b;color:#fff9e5;z-index:50}
+    .sea-retry a{text-decoration:none}
     #departure svg{width:86px;height:86px;filter:drop-shadow(0 6px 3px #0e536268);animation:swell 1.62s ease-in-out infinite}
     @keyframes swell{0%,100%{transform:translateY(5px) rotate(-4deg)}50%{transform:translateY(-5px) rotate(5deg)}}
     @media(prefers-reduced-motion:reduce){#departure svg{animation:none}}
@@ -30,7 +34,7 @@
       <path d="M23 69q6-6 13 0t14 0 14 0 13 0M34 76q5-5 11 0t13 0 10 0" stroke="#227786" stroke-width="3" stroke-linecap="round"/>
     </svg>
   </div>
-  <canvas id="sea" aria-label="일곱 섬을 잇는 우편선"></canvas>
+  <div id="waterway"><canvas id="sea" aria-label="일곱 섬을 잇는 우편선"></canvas></div>
   <div id="app"></div>
   <script type="module" src="./src/main.ts"></script>
 </body>
