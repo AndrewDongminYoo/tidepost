@@ -181,7 +181,7 @@ export class Dialogs{
       ${row('help','CircleHelp','조작 방법','방향키로 조종 · H 키로 뱃고동')}
       ${row('time','Sun','시간과 날씨','한낮, 노을, 밤과 바다의 날씨')}
       ${toggle('sound','Volume2','소리','바다와 배의 소리',s.sound)}
-      ${toggle('music','Music2','배경 음악','항해 중 테마곡 재생',s.music)}
+      ${toggle('music','Music2','배경 음악','낮과 밤에 다른 곡이 흘러요',s.music)}
       ${toggle('reduced','Wind','움직임 줄이기','화면 전환과 장식 효과 최소화',s.reduced)}
       ${buttons('그래픽 · 현재 '+(this.cam.light?'경량 모드':'실시간 3D'),'mode',s.mode,[['auto','자동'],['full','실시간 3D'],['light','경량']])}
       <p class="note">변경하면 저장한 위치에서 다시 시작합니다. 실시간 3D는 시점 회전과 건물 애니메이션을 지원합니다.</p>

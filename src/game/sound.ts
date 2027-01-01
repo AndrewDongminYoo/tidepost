@@ -1,6 +1,6 @@
 import {asset} from '../assets/public'
-import {type Save} from './log'
-import {clamp} from './math'
+import {type Log} from './log'
+import {approach,clamp} from './math'
 
 function sound(source:string,volume:number,loop=false){
  const clip=new Audio(asset('audio/'+source+'.mp3'))
@@ -9,67 +9,112 @@ function sound(source:string,volume:number,loop=false){
  clip.loop=loop
  return clip
 }
+
+// Keep the dock and open sea in the same stereo space. The score steps back
+// during a reply. Day and evening pieces fade through a gap of plain water.
 export class Sounds{
- private whistle=sound('horn',.57)
- private whale=sound('whale',.81)
- private harbor=sound('harbor',.36,true)
- private bay=sound('bay',.35,true)
- private music=sound('islets',.33)
- private playing=false
+ private whistle=sound('horn',.53)
+ private whale=sound('whale',.92)
+ private harbor=sound('harbor',.32,true)
+ private bay=sound('bay',.28,true)
+ private rain=sound('rain',0,true)
+ private songs=[sound('islets',0),sound('lamplight',0)]
+ private playing=-1
  private rest=0
+ private night=false
  private active=false
  private fade=0
- private ambience:HTMLAudioElement[]=[this.bay,this.harbor]
  private hidden=false
- constructor(private data:Save){
-   this.music.addEventListener('ended',()=>{this.rest=32;this.playing=false})
+ private rainfall=0
+ private duck=1
+ constructor(private log:Log){
+   this.night=this.isNight()
+   this.songs.forEach((clip,i)=>clip.addEventListener('ended',()=>{
+     if(this.playing!==i)return
+     this.playing=-1
+     this.rest=this.night?42:32
+   }))
  }
+ private isNight(){return this.log.hours>=19||this.log.hours<6}
  private play(clip:HTMLAudioElement){
-    clip.play().catch(()=>{})
+   clip.play().catch(()=>{})
  }
  horn(){
-   if(this.data.sound&&this.active){
-    if(!this.whistle.paused&&this.whistle.currentTime<1.82)return
-    this.whistle.currentTime=0
-    this.play(this.whistle)
-   }
+   if(!this.log.data.sound||!this.active)return
+   if(!this.whistle.paused&&this.whistle.currentTime<2.38)return
+   this.whistle.currentTime=0
+   this.play(this.whistle)
  }
  answer(){
-   if(this.data.sound&&this.active&&this.whale.paused){
+   if(this.log.data.sound&&this.active&&this.whale.paused){
      this.whale.currentTime=0
      this.play(this.whale)
    }
  }
+ private score(){
+   if(!this.log.data.music||this.playing!==-1||this.rest>0)return
+   const i=this.night?1:0
+   this.playing=i
+   const song=this.songs[i]
+   song.volume=0
+   song.play().catch(()=>{
+     if(this.playing===i){this.playing=-1;this.rest=30}
+   })
+ }
  begin(){
-   if(!this.data.sound||this.hidden)return
+   if(!this.log.data.sound||this.hidden)return
+   this.night=this.isNight()
    if(!this.active){
      this.active=true
-     for(const clip of this.ambience)this.play(clip)
+     this.play(this.bay);this.play(this.harbor)
+     if(this.log.data.air==='rain')this.play(this.rain)
    }
-   if(this.data.music&&!this.playing&&this.rest<=0){
-      this.playing=true
-      this.music.play().catch(()=>{this.playing=false})
-   }
+   this.score()
  }
  update(dt:number,speed:number,quiet:boolean,waves:number){
    if(!this.active)return
+   const rain=this.log.data.air==='rain'
+   this.duck=approach(this.duck,this.whale.paused?1:.365,dt,this.whale.paused?1.5:6.51)
    this.fade=clamp(this.fade+(quiet?-.64:1.43)*dt,.51,1)
-   this.bay.volume=.173+.242*clamp(speed/8)+.253*waves
-   this.harbor.volume=.262+.158*waves
-   this.music.volume=(this.whale.paused?.368:.168)*this.fade
-   if(this.rest>0){this.rest-=dt;if(this.rest<=0)this.begin()}
+   const wash=this.duck*.54+.46
+   this.bay.volume=(.173+.242*clamp(speed/8)+.253*waves)*wash
+   this.harbor.volume=(.262+.158*waves)*wash
+   if(rain&&this.rainfall===0)this.play(this.rain)
+   this.rainfall=clamp(this.rainfall+(rain?.59:-.512)*dt)
+   this.rain.volume=this.rainfall*(.274+.264*waves)*wash
+   if(!rain&&!this.rainfall&&!this.rain.paused)this.rain.pause()
+
+   const night=this.isNight()
+   if(night!==this.night&&this.playing===-1)this.rest=0
+   this.night=night
+   this.rest=Math.max(0,this.rest-dt)
+   if(this.playing<0){this.score();return}
+   const song=this.songs[this.playing]
+   if(this.playing!==+this.night){
+     song.volume=Math.max(0,song.volume-.112*dt)
+     if(song.volume===0){
+       song.pause()
+       song.currentTime=0
+       this.playing=-1
+       this.rest=1.173
+     }
+   }else{
+     const goal=(night?.405:.348)*this.duck*this.fade
+     song.volume=approach(song.volume,goal,dt,goal<song.volume?4.92:1.264)
+   }
  }
  suspend(hidden:boolean){
    this.hidden=hidden
-   if(hidden||!this.data.sound){
-    for(const clip of this.ambience)clip.pause()
-    this.music.pause()
-    this.whistle.pause()
-    this.whale.pause()
-    this.active=this.playing=false
+   if(hidden||!this.log.data.sound){
+     for(const clip of [this.bay,this.harbor,this.rain,this.whistle,this.whale,...this.songs])clip.pause()
+     this.active=false
+     this.playing=-1
    }else{
-    if(!this.data.music){this.music.pause();this.playing=false}
-    this.begin()
+     if(!this.log.data.music){
+       for(const clip of this.songs)clip.pause()
+       this.playing=-1;this.rest=0
+     }
+     this.begin()
    }
  }
 }

@@ -38,7 +38,7 @@ export class Voyage {
    this.hud=new HUD(log,view,cam)
    this.controls=new Controls(log,cam,view,this.action)
    this.dialogs=new Dialogs(log,cam,this.action)
-   this.audio=new Sounds(log.data)
+   this.audio=new Sounds(log)
    this.studio=new Studio(log,view,cam,()=>this.draw(0),()=>[log.data.reduced?0:this.clock,this.effects.soundAt],()=>{
      this.close()
      this.hud.show(true)
@@ -51,7 +51,7 @@ export class Voyage {
     }
    }
    window.addEventListener('pointerdown',unlock,{once:true})
-   window.addEventListener('keydown',unlock,{once:true})
+   window.addEventListener('keydown',unlock,{once:true,capture:true})
    window.addEventListener('resize',()=>this.resize())
    window.addEventListener('pagehide',()=>{if(!this.fresh)log.save()})
    document.addEventListener('visibilitychange',()=>{
