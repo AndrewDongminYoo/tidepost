@@ -28,7 +28,7 @@
 .edit-form legend span,.counter{font-family:Digits;color:var(--muted);font-size:12px;font-weight:740}
 .counter{float:right}
 .write{display:block;margin:10px 0 16px}
-.write input,.write textarea{display:block;user-select:text;width:100%;appearance:none;color:var(--ink);border-radius:10px;outline-offset:1px;border:1.5px solid #d8ceb5;resize:none;padding:9px 12px;margin-top:6px;font-size:15px;line-height:1.52;background:#fffdf3;font-weight:520}
+.write input,.write textarea{font-family:Postcard,Pen,Port,sans-serif;font-weight:400;display:block;user-select:text;width:100%;appearance:none;color:var(--ink);border-radius:10px;outline-offset:1px;border:1.5px solid #d8ceb5;resize:none;padding:9px 12px;margin-top:6px;font-size:20px;line-height:1.52;background:#fffdf3;font-weight:520}
 .write input:focus,.write textarea:focus{outline:2px solid var(--fresh)}
 .inks button,.labels button{height:29px;width:29px;border-radius:50%;border:1px solid #71511f26;margin-right:13px}
 .inks button[aria-pressed=false] svg{visibility:hidden}

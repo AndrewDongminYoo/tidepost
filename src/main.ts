@@ -5,11 +5,14 @@ import {Rig} from './view/camera'
 import {Screen,chooseView,showFailure} from './view/screen'
 
 async function start(){
- // Warm up the three faces on the opening screen alongside scene creation.
+ // Resolve every face used by the HUD, letters, and journal before the first
+ // reveal. Only free-form postcards need the much larger handwriting face.
  const ready=Promise.allSettled([
    document.fonts.load('700 16px Port','항해 준비 중'),
    document.fonts.load('400 28px Heading','파도우체국'),
-   document.fonts.load('850 15px Digits','TIDEPOST 01/08')
+   document.fonts.load('850 15px Digits','TIDEPOST 01/08'),
+   document.fonts.load('400 18px Book','여울아'),
+   document.fonts.load('400 24px Pen','이 바다를 보내. Tidepost')
  ])
  const log=new Log()
  const root=document.querySelector<HTMLCanvasElement>('#sea')!
@@ -40,10 +43,6 @@ async function start(){
  app.frame(performance.now())
  document.documentElement.classList.add('loaded')
  if(fallback)app.hud.toast('이 기기에서 경량 모드로 항해를 시작합니다')
- void Promise.allSettled([
-   document.fonts.load('400 18px Book','여울아'),
-   document.fonts.load('400 24px Pen','이 바다를 보내. Tidepost')
- ])
 }
 start().catch(err=>{
  console.error(err)

@@ -10,7 +10,7 @@ try{
  await page.route('**/*.woff2', async r=>{
    const filename=r.request().url().split('/').at(-1)
    fontLoads.push(filename)
-   if(filename.includes('Pretendard'))await hold
+   if(filename.startsWith('Port')||filename.startsWith('Letter'))await hold
    return r.continue()
  })
  await page.addInitScript(()=>{
@@ -30,9 +30,17 @@ try{
  await page.waitForSelector('html.loaded')
  const result=await page.evaluate(()=>window.onReveal)
  assert.equal(result.logo,true)
- for(const face of ['Port','Digits','Heading'])assert(result.fonts.some(([n,v])=>n===face&&v==='loaded'),face)
+ for(const face of ['Port','Digits','Heading','Book','Pen'])assert(result.fonts.some(([n,v])=>n===face&&v==='loaded'),face)
  await page.evaluate(()=>document.fonts.ready)
  assert.equal(fontLoads.length,6)
  assert.equal(new Set(fontLoads).size,6)
- console.log('No UI during delayed Korean font load. Each face requested once.',result)
+ assert.equal(result.fonts.filter(([n,v])=>n==='Pen'&&v==='loaded').length,2)
+ const stats=await page.evaluate(()=>performance.getEntriesByType('resource').filter(x=>x.name.endsWith('.woff2')).map(e=>e.decodedBodySize))
+ assert(stats.reduce((a,b)=>a+b,0)<450000,'Korean and Latin fonts exceed loading budget')
+ assert(!fontLoads.some(n=>n.startsWith('gamja-flower-korean')))
+ await page.evaluate(()=>app.action('photo'))
+ await page.evaluate(()=>document.fonts.ready)
+ assert.equal(fontLoads.length,7)
+ assert.equal(await page.evaluate(()=>document.fonts.check('400 42px Postcard','귤꿀떡과 쫀득쫀득한 찹쌀')),true)
+ console.log('First reveal in all 6 faces. Initial font bytes:',stats.reduce((a,b)=>a+b,0),'Full postcard handwriting loaded on demand.')
 }finally{await browser.close()}

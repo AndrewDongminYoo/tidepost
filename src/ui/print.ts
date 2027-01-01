@@ -57,7 +57,7 @@ export function postmark(c:CanvasRenderingContext2D,x:number,y:number,place:stri
  }
  c.restore()
 }
-function fit(c:CanvasRenderingContext2D,s:string,x:number,y:number,w:number,size:number,style='Pen,Port,sans-serif'){
+function fit(c:CanvasRenderingContext2D,s:string,x:number,y:number,w:number,size:number,style='Postcard,Pen,Port,sans-serif'){
  c.font='400 '+size+'px '+style
  const width=c.measureText(s).width
  c.font='400 '+Math.min(size,size*w/Math.max(1,width))+'px '+style
@@ -68,7 +68,7 @@ function write(c:CanvasRenderingContext2D,text:string,x:number,y:number,width:nu
  const paragraphs=text.replace(/\n+/g,'\n').trim().split('\n')
  let typeSize=size
  for(let f=size;f>=19;f--){
-   c.font='400 '+f+'px Pen,Port,sans-serif'
+   c.font='400 '+f+'px Postcard,Pen,Port,sans-serif'
    rows.length=0
    typeSize=f
    for(const paragraph of paragraphs){
@@ -105,7 +105,7 @@ export async function artwork(id:number){
  return pic
 }
 export async function preloadPrint(){
- await Promise.all([document.fonts.load('400 54px Pen','별빛'),document.fonts.load('400 54px Pen','Hi'),document.fonts.load('400 54px Heading','우편'),document.fonts.load('800 40px Digits','10'),document.fonts.load('800 40px Port','안녕'),artwork(-1)])
+ await Promise.all([document.fonts.load('400 54px Postcard','별빛'),document.fonts.load('400 54px Pen','별빛'),document.fonts.load('400 54px Pen','Hi'),document.fonts.load('400 54px Heading','우편'),document.fonts.load('800 40px Digits','10'),document.fonts.load('800 40px Port','안녕'),artwork(-1)])
 }
 
 export function printCard(out:HTMLCanvasElement,src:HTMLCanvasElement,opts:PrintOptions,pic:HTMLImageElement){

@@ -192,7 +192,7 @@ export class Studio{
          <fieldset class="inks"><legend>종이 색</legend>
          ${papers.map((color,i)=>`<button aria-pressed="${this.opts.skin===i}" data-do="paper-${i}" aria-label="${styles[i]}" style="background:${color}">${icon('Check',16)}</button>`).join('')}
          </fieldset>
-         <fieldset class="labels"><legend>우표 <span>${this.log.data.chapter}/8</span></legend>
+         <fieldset class="labels"><legend>우표 <span>${this.log.tailStar?'9/9':this.log.data.chapter+'/8'}</span></legend>
           <div><button data-do="seal" aria-label="파도우체국 소인" aria-pressed="${this.opts.stamp===-1}"><img alt="" src="${asset('seal.svg')}"></button>
           ${Array.from({length:this.log.data.chapter+Number(this.log.tailStar)},(_,i)=>`<button data-do="stamp-${i}" aria-pressed="${i===this.opts.stamp}">${stamp(i)}</button>`).join('')}</div>
           ${!this.log.data.chapter?'<p>편지를 전하면 섬의 그림 우표를 쓸 수 있어요.</p>':''}
