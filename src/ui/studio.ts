@@ -1,3 +1,5 @@
+import {FIELD,specimens,visibleSubjects} from '../game/field'
+import {storePicture} from './observations'
 import {type Log} from '../game/log'
 import {ISLANDS} from '../game/chart'
 import {clamp,dist} from '../game/math'
@@ -16,12 +18,14 @@ export class Studio{
  private canvas=document.createElement('canvas')
  private opts:PrintOptions={cropX:.5,cropY:.21,magnification:1,message:'너에게 이 바다를 보내.',sender:'',time:10,stamp:-1,place:'등불섬',skin:0,layout:'classic'}
  private serial=0
+ private lastNames=""
+ private observed:number[]=[]
  private settings={angle:0,pitch:.58,zoom:1}
  private oldFocus:HTMLElement|null=null
  private ready=false
  private busy=false
  editing=false
- constructor(private log:Log,private view:SceneView,private cam:Rig,private capture:()=>void,private close:()=>void){
+ constructor(private log:Log,private view:SceneView,private cam:Rig,private capture:()=>void,private now:()=>[number,number],private close:()=>void){
    this.canvas.setAttribute('aria-label','내가 만든 엽서 미리보기')
    let dragX=0,dragY=0
    this.canvas.addEventListener('pointerdown',e=>{
@@ -88,15 +92,33 @@ export class Studio{
  }
  private viewfinder(){
    this.editing=false
+   this.lastNames=''
    this.host.innerHTML=`<div class="shutter-head">
      <span>${icon('Camera',21)} 엽서 카메라</span>
      ${circle('escape','돌아가기','X')}
     </div>
+    <div class="subject-names" hidden></div>
     <div class="finder-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="shutter-commands"><span class="advice">${this.cam.light?'밀어서 구도 이동':'왼쪽 드래그로 회전 · 오른쪽 드래그로 이동'} · 휠 또는 두 손가락으로 확대</span>
     <div class="flex">${circle('zoomOut','축소','Minus')}${circle('zoomIn','확대','Plus')}
     <button class="shutter" aria-label="사진 찍기" data-do="snap"></button>
     ${circle('resetCam','시점 초기화','RotateCcw')}${circle('grid','안내선','ScanLine')}</div></div>`
+ }
+ find(){
+   const [t,alarm]=this.now()
+   const near=specimens(t,alarm,this.log.boat)
+   const project=(p:{x:number;z:number},y:number)=>this.view.project(p,y)
+   const ids=visibleSubjects(near,this.cam,innerWidth,innerHeight,project)
+   const names=ids.map(id=>FIELD[id].name).join(' · ')
+   if(this.lastNames!==names){
+     const focus=this.host.querySelector<HTMLElement>('.subject-names')
+     if(focus){
+       focus.hidden=!names
+       focus.innerHTML=icon('ScanLine',17)+'<span>'+names+'</span>'
+       this.lastNames=names
+     }
+   }
+   return {ids,near}
  }
  private async snap(){
    if(this.busy||this.editing)return
@@ -111,6 +133,18 @@ export class Studio{
     for(const layer of document.querySelectorAll<HTMLCanvasElement>('#spray,#weather')){
        if(!layer.hidden)c.drawImage(layer,0,0,out.width,out.height)
     }
+    const {ids,near}=this.find()
+    this.observed=[]
+    for(const id of ids){
+      if(this.log.data.seen.includes(id))continue
+      const candidates=near.filter(o=>o.id===id).map(o=>this.view.project(o,o.height))
+      const fromCenter=(p:{x:number;y:number})=>Math.hypot(p.x/innerWidth-.5,p.y/innerHeight-.5)
+      const p=candidates.sort((a,b)=>fromCenter(a)-fromCenter(b))[0]
+      storePicture(id,out,p)
+      this.log.data.seen.push(id)
+      this.observed.push(id)
+    }
+    if(this.observed.length)this.log.save()
     this.editing=true
     this.editor()
     await this.paint()
@@ -127,6 +161,7 @@ export class Studio{
      <div class="workbench">
       <div class="proof"><div class="crop-controls"><span>드래그로 구도 이동</span>${icon('ZoomOut',15)}<input type="range" min="1" max="2.2" step=".025" aria-label="사진 확대" value="${this.opts.magnification}">${icon('ZoomIn',15)}</div></div>
       <div class="edit-form">
+       ${this.observed.length?'<div class="new-sighting">'+icon('Binoculars',17)+' 관찰 일지에 '+this.observed.map(i=>FIELD[i].name).join(' · ')+' 기록</div>':''}
        <div class="segments">${layouts.map((layout,i)=>`<button data-do="layout-${i}" aria-pressed="${this.opts.layout===layout}">${['가로 엽서','즉석 사진','원본'][i]}</button>`).join('')}</div>
        <div class="decorations">
          <label class="write">보낼 말 <span class="counter">${this.opts.message.length}/72</span>

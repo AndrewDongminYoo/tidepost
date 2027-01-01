@@ -1,3 +1,5 @@
+import {FIELD} from './field'
+import {clearPictures} from '../ui/observations'
 import {ISLANDS} from './chart'
 import {BOTTLES,nextPort} from './mail'
 import {Controls} from './input'
@@ -20,7 +22,8 @@ export class Voyage {
  private prior=0
  private savedAt=0
  private pause=false
- private pausedByUser=false
+ private celebrate=false
+ private spotting:number|null=null
  private soundReady=false
  private fresh=false
  staticMode=false
@@ -31,7 +34,7 @@ export class Voyage {
    this.controls=new Controls(log,cam,view,this.action)
    this.dialogs=new Dialogs(log,cam,this.action)
    this.audio=new Sounds(log.data)
-   this.studio=new Studio(log,view,cam,()=>this.draw(0),()=>{
+   this.studio=new Studio(log,view,cam,()=>this.draw(0),()=>[log.data.reduced?0:this.clock,this.effects.soundAt],()=>{
      this.close()
      this.hud.show(true)
    })
@@ -71,7 +74,7 @@ export class Voyage {
    if(this.dialogs.current)this.dialogs.close()
    this.pause=false
    this.controls.enabled=true
-   if(this.pausedByUser){this.pausedByUser=false;this.effects.cheer()}
+   if(this.celebrate){this.celebrate=false;this.effects.cheer()}
  }
  private start(){
    this.close()
@@ -92,7 +95,7 @@ export class Voyage {
    const info=(msg:string)=>hud.toast(msg)
    switch(key){
      case 'escape':case 'close':
-        if(d.current==='archive')this.open('journal')
+        if(d.current==='archive'||d.current==='field')this.open('journal')
         else if(d.current)this.close()
         else if(b.target)this.action('stop')
         else this.open('options')
@@ -161,7 +164,7 @@ export class Voyage {
        break
      case 'confirm':
        if(d.current==='welcome'&&l.deliver(i)){
-          this.pausedByUser=true
+          this.celebrate=true
           if(l.done){s.time='night';l.save()}
           this.open('delivered')
        }
@@ -170,11 +173,23 @@ export class Voyage {
        if(!l.done)this.open('letter')
        else this.open('journal')
        break
+     case 'field':
+       if(FIELD[i]){d.specimen=i;this.open('field')}
+       break
+     case 'spot':{
+       const field=FIELD[i]
+       if(!field)return
+       if(b.sail(field.anchor,field.land)){
+         this.start();this.spotting=i
+         info(field.name+' 관찰지로 출발합니다')
+       }else this.action('noPath')
+       break
+     }
      case 'archive':
        if(i<s.chapter&&i>=0){d.archive=i;this.open('archive')}
        break
      case 'tab':
-       if(['stamps','mail','bottles'].includes(value)){
+       if(['stamps','mail','bottles','field'].includes(value)){
         d.tab=value as typeof d.tab
         this.open('journal')
        }
@@ -216,6 +231,7 @@ export class Voyage {
      case 'erase':
        if(d.current==='restart'){
         try{localStorage.removeItem(STORAGE_KEY)}catch{}
+        clearPictures()
         this.fresh=true
         this.reload()
        }
@@ -230,6 +246,7 @@ export class Voyage {
    cam.update(log,dt,innerWidth,innerHeight)
    this.view.draw(log,cam,log.data.reduced?0:this.clock)
    this.effects.update(log,log.data.reduced?0:this.clock)
+   if(cam.photo&&!this.studio.editing)this.studio.find()
    this.hud.update(this.clock)
  }
  frame=(ms:number)=>{
@@ -243,8 +260,13 @@ export class Voyage {
        if(input.thrust||input.turn||input.brake)l.data.sailing=true
        if(l.data.sailing)l.data.seconds+=dt
        b.update(dt,input)
+       if(!b.arrived&&this.spotting!==null&&b.target!==FIELD[this.spotting].anchor&&(!b.target||Math.hypot(b.target.x-FIELD[this.spotting].anchor.x,b.target.z-FIELD[this.spotting].anchor.z)>.5))this.spotting=null
        if(b.arrived){
-          if(l.nearbyBottle!==-1)this.action('collect')
+          if(this.spotting!==null){
+             this.hud.toast(FIELD[this.spotting].name+' 관찰지에 도착했어요. 카메라를 열어 보세요.')
+             this.spotting=null
+          }
+          else if(l.nearbyBottle!==-1)this.action('collect')
           else if(b.docked)this.hud.toast(b.docked.name+' 부두에 도착했습니다')
           l.save()
        }

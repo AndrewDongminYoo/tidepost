@@ -29,7 +29,7 @@ export class Effects{
  private steam:Plume[]=[]
  private last:Point={x:999,z:999}
  private lastSmoke=0
- private soundAt=-10
+ soundAt=-10
  private animals:Animals
  private deliveredAt=-20
  private night=0

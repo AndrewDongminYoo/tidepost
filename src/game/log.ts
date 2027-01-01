@@ -1,3 +1,4 @@
+import {FIELD} from './field'
 import {SPAWN} from './chart'
 import {Boat} from './boat'
 import {CHAPTERS,BOTTLES} from './mail'
@@ -10,6 +11,7 @@ export interface Save {
  version:1
  chapter:number
  found:number[]
+ seen:number[]
  pos:Point&{yaw:number}
  distance:number
  seconds:number
@@ -23,7 +25,7 @@ export interface Save {
 }
 export const STORAGE_KEY='tidepost-v1'
 export function initial():Save{
- return {version:1,chapter:0,found:[],pos:{...SPAWN},distance:0,seconds:0,sailing:false,air:'clear',time:'auto',mode:'auto',sound:true,music:true,reduced:false}
+ return {version:1,chapter:0,found:[],seen:[],pos:{...SPAWN},distance:0,seconds:0,sailing:false,air:'clear',time:'auto',mode:'auto',sound:true,music:true,reduced:false}
 }
 export function recover(raw:string|null):Save {
  const fallback=initial()
@@ -38,6 +40,7 @@ export function recover(raw:string|null):Save {
    fallback.distance=Math.max(0,n(data.distance,0))
    fallback.seconds=Math.max(0,n(data.seconds,0))
    if(Array.isArray(data.found))fallback.found=BOTTLES.map((_,i)=>i).filter(i=>data.found.includes(i))
+   if(Array.isArray(data.seen))fallback.seen=FIELD.map((_,i)=>i).filter(i=>data.seen.includes(i))
    for(const key of ['music','sound','reduced','sailing'] as const){
      if(typeof data[key]==='boolean') fallback[key]=data[key]
    }

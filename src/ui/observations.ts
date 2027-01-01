@@ -1,0 +1,59 @@
+import {FIELD} from '../game/field'
+import {type Log} from '../game/log'
+import {type SceneView} from '../view/camera'
+import {icon} from './icons'
+
+const PREFIX='tidepost-encounter-'
+const inMemory=new Map<number,string>()
+function loadPicture(id:number){
+ const copy=inMemory.get(id)
+ if(copy)return copy
+ try{
+  const data=localStorage.getItem(PREFIX+id)
+  if(data?.startsWith('data:image/jpeg;base64,')&&/^[A-Za-z0-9+/=]+$/.test(data.slice(23)))return data
+ }catch{}
+ return null
+}
+export function clearPictures(){
+ inMemory.clear()
+ for(let i=0;i<FIELD.length;i++){
+   try{localStorage.removeItem(PREFIX+i)}catch{}
+ }
+}
+export function storePicture(id:number,src:HTMLCanvasElement,point:{x:number;y:number}){
+ const canvas=document.createElement('canvas')
+ canvas.width=440;canvas.height=308
+ const c=canvas.getContext('2d')!
+ const ratio=src.width/innerWidth
+ const w=Math.min(src.width,Math.min(innerWidth*.525,500)*ratio,src.height/0.7)
+ const h=w*.7
+ const x=Math.min(src.width-w,Math.max(0,point.x*ratio-w/2))
+ const y=Math.min(src.height-h,Math.max(0,point.y*ratio-h/2))
+ c.drawImage(src,x,y,w,h,0,0,440,308)
+ const url=canvas.toDataURL('image/jpeg',.816)
+ inMemory.set(id,url)
+ try{localStorage.setItem(PREFIX+id,url)}catch{}
+}
+export function observationList(log:Log){
+ return `<div class="field-notes"><div class="field-intro">${icon('Binoculars',23)}<p>엽서 카메라에 생물을 담으면 첫 사진이 여기에 남아요.</p><b>${log.data.seen.length} / 6</b></div>
+ <div class="gallery">${FIELD.map((f,id)=>{
+   const seen=log.data.seen.includes(id)
+   const picture=seen?loadPicture(id):null
+   return `<button data-do="field-${id}" class="sighting">
+     <span class="thumbnail" style="--shell:${f.color}">${picture?'<img src="'+picture+'" alt="">':icon(id===0?'Wind':id===1?'Waves':id===5?'Sparkles':'Fish',32,1.56)}</span>
+     <span>${f.name}</span>
+     <small>${seen?icon('Check',13)+' 관찰 완료':icon('MapPin',13)+' 단서 보기'}</small>
+   </button>`
+ }).join('')}</div></div>`
+}
+export function fieldPage(log:Log,id:number){
+ const f=FIELD[id]
+ const seen=log.data.seen.includes(id),picture=seen?loadPicture(id):null
+ return `<div class="field-detail">${picture?'<figure><img src="'+picture+'" alt="'+f.name+' 관찰 사진"></figure>':''}
+ <span class="eyebrow">${f.latin}</span>
+ <h3>${f.name}</h3>
+ ${seen?'<p class="writing-notes">'+f.story+'</p>':''}
+ <div class="reply"><b>관찰 장소</b><p>${f.hint}</p></div>
+ </div>
+ <footer><button class="button light" data-do="tab-field">수첩으로</button><button class="button primary" data-do="spot-${id}">${icon('Navigation',16)} 관찰지로 항해</button></footer>`
+}

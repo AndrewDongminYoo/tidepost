@@ -1,3 +1,4 @@
+import {observationList,fieldPage} from './observations'
 import {type Log} from '../game/log'
 import {ISLANDS} from '../game/chart'
 import {BOTTLES,CHAPTERS,nextPort} from '../game/mail'
@@ -8,10 +9,10 @@ import {cancellation,stamp} from './stamps'
 import {atlas,drawChart} from './atlas'
 import './dialogs.css'
 import './atlas.css'
-export type Panel='letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
-type Tabs='stamps'|'mail'|'bottles'
+export type Panel='field'|'letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
+type Tabs='field'|'stamps'|'mail'|'bottles'
 const titles:Record<Panel,[Icon,string]>={
- letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
+ field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
  map:['Map','항해 지도'],journal:['NotebookTabs','우편 수첩'],options:['Settings2','항해 설정'],time:['Sun','시간과 날씨'],
  help:['CircleHelp','조작 방법'],visit:['Anchor','섬에 머물기'],collect:['Waves','유리병 편지'],
  about:['Ship','파도우체국'],ending:['Star','마지막 배달'],restart:['RotateCcw','항해를 처음부터']
@@ -28,7 +29,7 @@ const trips=[
 function primary(action:string,label:string,ico:Icon='ArrowRight',extra='primary'){
  return '<button type="button" class="button '+extra+'" data-do="'+action+'">'+label+' '+icon(ico,17)+'</button>'
 }
-const tabs=[['stamps','그림 우표'],['mail','배달 기록'],['bottles','유리병 편지']] as const
+const tabs=[['stamps','그림 우표'],['mail','배달 기록'],['bottles','유리병 편지'],['field','관찰 일지']] as const
 function row(action:string,ico:Icon,title:string,info:string,end:Icon='ChevronRight'){
  return `<button class="option" data-do="${action}">${icon(ico,21)}<span><strong>${title}</strong><small>${info}</small></span>${icon(end,18)}</button>`
 }
@@ -44,7 +45,7 @@ export class Dialogs{
  selection=0
  archive=0
  bottle=0
- photoCount=0
+ specimen=0
  private host:HTMLElement
  private dlg:HTMLDialogElement
  private focus:HTMLElement|null=null
@@ -96,6 +97,7 @@ export class Dialogs{
  private contents(type:Panel){
    const log=this.log,{data:s,boat:b}=log
    switch(type){
+    case 'field':return fieldPage(this.log,this.specimen)
     case 'map':return atlas(log,this.selection)
     case 'welcome':case 'letter':case 'archive':{
       const i=type==='archive'?this.archive:s.chapter
@@ -134,7 +136,7 @@ export class Dialogs{
       const mail=CHAPTERS.map((l,i)=>i<s.chapter?row('archive-'+i,'MailOpen',l.title,ISLANDS[l.island].name+' · '+l.to):i===s.chapter?row('letter','Mail',l.title,'지금 배달할 편지'): '').join('')
       const bottles=BOTTLES.map((p,i)=>s.found.includes(i)?row('read-'+i,'MailOpen',p.title,p.name):row('bottle-'+i,'Waves','떠도는 편지 '+pad(i+1),distanceText(distTo(b,p))+' · 이곳으로 항해','Navigation')).join('')
       return `<div class="tab-bar">${tabs.map(([key,title])=>`<button data-do="tab-${key}" aria-pressed="${this.tab===key}">${title}</button>`).join('')}</div>
-      <div class="journal-content">${this.tab==='stamps'?'<div class="stamps">'+stamps+'</div>':this.tab==='mail'?mail:bottles}</div>
+      <div class="journal-content">${this.tab==='stamps'?'<div class="stamps">'+stamps+'</div>':this.tab==='mail'?mail:this.tab==='field'?observationList(log):bottles}</div>
       <footer class="journal-foot"><div><b>${s.chapter}/8</b> 배달 &nbsp; <b>${s.found.length}/7</b> 유리병 &nbsp; <b>${distanceText(b.distance)}</b></div>${log.done?primary('ending','결말 다시 보기','Star','light'):primary('map','지도 보기','Map','light')}</footer>`
     }
     case 'collect':{
@@ -182,7 +184,7 @@ export class Dialogs{
       <p>그날 선장님이 마지막으로 건넨 것은<br>두툼한 귤 껍질이 든 빵 한 조각이었습니다.</p>
       <p class="note">이제 자유롭게 항해할 수 있어요. 수첩에 모은 우표로 이 밤을 엽서에 남겨 보세요.</p></div>
       <footer>${primary('close','자유 항해','Ship','light')}${primary('photo','엽서 만들기','Camera')}</footer>`
-    case 'restart':return `<div class="options-content"><p>배달한 편지 ${s.chapter}통, 모은 유리병 ${s.found.length}개와 항해 기록이 이 브라우저에서 지워집니다. 내려받은 엽서는 그대로 남습니다.</p></div>
+    case 'restart':return `<div class="options-content"><p>배달한 편지 ${s.chapter}통, 모은 유리병 ${s.found.length}개, 관찰 사진 ${s.seen.length}장과 항해 기록이 이 브라우저에서 지워집니다. 내려받은 엽서는 그대로 남습니다.</p></div>
      <footer>${primary('options','취소','ArrowLeft','light')}${primary('erase','기록 지우고 시작','RotateCcw')}</footer>`
    }
  }

@@ -24,7 +24,7 @@ export function flyingGulls(t:number,alarm=-100){
  return birds
 }
 
-export const nurseries=[{x:31,z:61},{x:-36,z:1},{x:53,z:-75},{x:91,z:59},{x:-64,z:-53}]
+export const nurseries=[{x:31,z:61},{x:-33,z:7},{x:53,z:-75},{x:91,z:59},{x:-59,z:-52}]
 export function swimmingWhales(t:number,alarm=-100,boat?:Point){
  const whales:Whale[]=[]
  for(const [j,home] of nurseries.entries()){
