@@ -22,6 +22,7 @@ export class Voyage {
  private prior=0
  private savedAt=0
  private pause=false
+ private lastDraw=0
  private celebrate=false
  private spotting:number|null=null
  private soundReady=false
@@ -130,7 +131,7 @@ export class Voyage {
      }
      case 'bottle':
        if(l.nearbyBottle===i)this.action('collect')
-       else if(BOTTLES[i]&&b.sail(BOTTLES[i])){this.start();info('유리병을 향해 갑니다')}
+       else if(BOTTLES[i]&&b.sail(BOTTLES[i],null,'유리병 편지')){this.start();info('유리병을 향해 갑니다')}
        else this.action('noPath')
        break
      case 'collect':
@@ -179,7 +180,7 @@ export class Voyage {
      case 'spot':{
        const field=FIELD[i]
        if(!field)return
-       if(b.sail(field.anchor,field.land)){
+       if(b.sail(field.anchor,field.land,field.name)){
          this.start();this.spotting=i
          info(field.name+' 관찰지로 출발합니다')
        }else this.action('noPath')
@@ -273,7 +274,13 @@ export class Voyage {
        if(this.clock-this.savedAt>3&&l.data.sailing){this.savedAt=this.clock;l.save()}
      }
      this.clock+=dt
-     if(!this.studio.editing)this.draw(dt)
+     // A modal obscures the sea and pauses navigation. Keep a live preview of weather
+     // changes, but avoid spending a frame on every screen refresh behind the paper.
+     const idle=this.dialogs.current!==null&&ms-this.lastDraw<125
+     if(!this.studio.editing&&!idle){
+       this.draw(dt)
+       this.lastDraw=ms
+     }
      this.audio.update(dt,Math.abs(b.speed),this.pause)
    }
    if(!this.staticMode)requestAnimationFrame(this.frame)

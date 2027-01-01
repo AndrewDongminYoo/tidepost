@@ -15,6 +15,11 @@ vec3 seaColor(vec2 p,float t,vec3 view,float dist){
  vec4 swell=texture2D(grain,p*.018+t*vec2(.001,.005));
  float soft=(swell.r-.5);
  float shore=texture2D(coast,p/span+.5).r*16.-2.+(uv.g-.5)*.28;
+ // Isolated rock sprites are rescaled to different reef radii. Use normalized
+ // distance so nearby rocks in the source height map cannot wash out their edges.
+ if(cutout>0.&&cutout<8.){
+    shore=(distance(p,center)/cutout-.81)*4.8+(uv.g-.5)*.62;
+ }
  float depth=shore+soft*2.+(swell.b-.5)*1.8;
  float patches=noise(p*.0044+.2)+soft*.26;
  float sand=1.-smoothstep(-.8,5.5,depth);
@@ -80,7 +85,7 @@ void main(){
  if(cutout>.0){
   float r=distance(wp.xz,center);
   float depth=texture2D(coast,wp.xz/span+.5).r*16.-2.;
-  if(cutout<8.)depth=clamp((r/cutout-1.)*4.5,.0,7.);
+  if(cutout<8.)depth=clamp((r/cutout-.87)*5.9,.0,7.);
   a=(1.-smoothstep(.53,6.5,depth))*(1.-smoothstep(cutout+3.,cutout+5.,r));
  }
  gl_FragColor=vec4(haze(col,d),a);

@@ -138,7 +138,7 @@ export class Studio{
     this.observed=[]
     for(const id of ids){
       if(this.log.data.seen.includes(id))continue
-      const candidates=near.filter(o=>o.id===id).map(o=>this.view.project(o,o.height))
+      const candidates=near.filter(o=>o.id===id&&dist(o,this.cam)<=36).map(o=>this.view.project(o,o.height)).filter(p=>!p.clipped)
       const fromCenter=(p:{x:number;y:number})=>Math.hypot(p.x/innerWidth-.5,p.y/innerHeight-.5)
       const p=candidates.sort((a,b)=>fromCenter(a)-fromCenter(b))[0]
       storePicture(id,out,p)

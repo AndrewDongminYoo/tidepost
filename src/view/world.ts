@@ -62,7 +62,7 @@ export class World implements SceneView {
  }
  project(p:Point,y=0):Pixel{
    const v=new T.Vector3(p.x,y,p.z).project(this.camera)
-   return {x:(v.x+1)*innerWidth/2,y:(1-v.y)*innerHeight/2}
+   return {x:(v.x+1)*innerWidth/2,y:(1-v.y)*innerHeight/2,clipped:v.z>1||v.z< -1}
  }
  pick(p:Pixel){
    const ray=new T.Raycaster()

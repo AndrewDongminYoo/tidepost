@@ -12,19 +12,20 @@ export class Boat {
  turn=0
  distance=0
  path:Point[]=[]
+ targetName=""
  targetIsland:number|null=null
  arrived=false
  constructor(p:Point & {yaw:number}=SPAWN){this.x=p.x;this.z=p.z;this.yaw=p.yaw}
  get target(){return this.path.at(-1)}
  get near(){return ISLANDS.find(k=>dist(k.berth,this)<4.5)}
  get docked(){return Math.abs(this.speed)<1.8?this.near:undefined}
- sail(point:Point,island:number|null=null){
+ sail(point:Point,island:number|null=null,title=""){
   const path=route(this,point)
   if(!path.length) return false
-  this.path=path;this.targetIsland=island;this.arrived=false
+  this.path=path;this.targetIsland=island;this.targetName=title;this.arrived=false
   return true
  }
- cancel(){this.path=[];this.targetIsland=null}
+ cancel(){this.path=[];this.targetIsland=null;this.targetName=""}
  update(dt:number,input:Helm=neutral){
    this.arrived=false
    if(input.thrust||input.turn||input.brake||input.heading!==undefined) this.cancel()

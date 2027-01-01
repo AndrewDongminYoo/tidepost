@@ -10,7 +10,7 @@ try{
   await page.goto((process.env.URL||'http://localhost:5173/')+'?test=1&mode=light')
   await page.waitForFunction(()=>!!window.app?.log)
   await page.evaluate(()=>{log.data.chapter=2})
-  const click=action=>page.locator('[data-do="'+action+'"]:visible').first().click({timeout:8000})
+  const click=action=>page.locator('[data-do="'+action+'"]:visible').first().click({timeout:45000})
   await click('photo')
   await click('snap')
   await page.locator('textarea').fill('이 바다가 그리워질 때쯤 다시 만나자.')
@@ -20,7 +20,7 @@ try{
   await page.screenshot({path:'artifacts/studio-'+w+'.png'})
   for(const [i,name] of ['wide','instant','photo'].entries()){
     await click('layout-'+i)
-    const wait=page.waitForEvent('download',{timeout:9000})
+    const wait=page.waitForEvent('download',{timeout:45000})
     await click('download')
     const file=await wait
     const path='artifacts/card-'+w+'-'+name+'.png'

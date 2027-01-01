@@ -45,12 +45,13 @@ export function specimens(t:number,alarm:number,boat:Point):Observation[]{
   ...smallAnimals(t).filter(v=>v.y>-.384).map(v=>({id:SPECIES.indexOf(v.kind),x:v.x,z:v.z,height:Math.max(v.y,0),radius:v.scale}))
  ]
 }
-export function visibleSubjects(subjects:Observation[],center:Point,width:number,height:number,project:(p:Point,y:number)=>{x:number;y:number}){
+export function visibleSubjects(subjects:Observation[],center:Point,width:number,height:number,project:(p:Point,y:number)=>{x:number;y:number;clipped?:boolean}){
  const seen=new Set<number>()
  const closest=new Map<number,number>()
  for(const p of subjects){
    if(dist(p,center)>36)continue
    const v=project(p,p.height)
+   if(v.clipped)continue
    const u=(v.x-width/2)/width,w=(v.y-height/2)/height
    if(Math.abs(u)>.459||Math.abs(w)>.439)continue
    const d=Math.hypot(u,w)

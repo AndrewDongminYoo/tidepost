@@ -18,7 +18,7 @@ function ratio(c:HTMLCanvasElement,scale=1){
  return ctx
 }
 function visible(p:Pixel,pad=50){
- return p.x>=-pad&&p.y>=-pad&&p.x<=innerWidth+pad&&p.y<=innerHeight+pad
+ return !p.clipped&&p.x>=-pad&&p.y>=-pad&&p.x<=innerWidth+pad&&p.y<=innerHeight+pad
 }
 type Plume=Point&{born:number;vx:number;vz:number;r:number;life:number;spray:boolean}
 const boatColor='#fdf7dc'
@@ -68,6 +68,7 @@ export class Effects{
     const start=offset(k,k.yaw,-2.03,.712)
     if(dist(this.rig,start)>47)return
     const p=this.view.project(start,k.height+8.53)
+    if(p.clipped)return
     const c=this.c,s=this.rig.scale
     const light=.115+this.night*.847
     this.glow(p,s*4.07,'#ffc566',light)
@@ -75,6 +76,7 @@ export class Effects{
     const angle=.441*t
     const target=offset(start,angle,0,44)
     const end=this.view.project(target,2.82)
+    if(end.clipped)return
     const theta=Math.atan2(end.y-p.y,end.x-p.x)
     const power=this.night*(.51+.485*Math.cos(angle-this.rig.azimuth))
     c.save()

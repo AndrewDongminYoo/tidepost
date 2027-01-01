@@ -99,7 +99,7 @@ export function marineLife(c:C,v:SceneView,r:Rig,t:number,night:number){
   for(const k of smallAnimals(t)){
     if(dist(k,r)>48)continue
     const p=v.project(k,Math.max(0,k.y))
-    if(p.x<-s*3||p.y<-s*3||p.x>innerWidth+s*3||p.y>innerHeight+s*3)continue
+    if(p.clipped||p.x<-s*3||p.y<-s*3||p.x>innerWidth+s*3||p.y>innerHeight+s*3)continue
     const base=v.project(k,0)
     const pixel=s*k.scale
     const phase=k.phase

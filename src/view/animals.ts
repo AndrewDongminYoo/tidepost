@@ -45,7 +45,7 @@ export class Animals{
     const p=v.project(g,g.y)
     const shadow=v.project(g)
     const k=g.scale*s
-    if(p.x<-2*k||p.y<-2*k||p.x>innerWidth+2*k||p.y>innerHeight+2*k)continue
+    if(p.clipped||p.x<-2*k||p.y<-2*k||p.x>innerWidth+2*k||p.y>innerHeight+2*k)continue
     c.save()
     c.translate(shadow.x+k*1.57,shadow.y)
     c.fillStyle='#0d495e29'

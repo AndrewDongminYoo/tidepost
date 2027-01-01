@@ -12,6 +12,7 @@ try{
  await page.evaluate(async()=>{window.bake=await import('/tools/bake.ts')})
  const manifests={}
  for(const [type,n] of [['island',7],['rock',5],['boat',48]]){
+  if(process.env.ONLY && type!==process.env.ONLY)continue
   const parts=[]
   for(let i=0;i<n;i++){
    const base=type+'-'+i
@@ -35,6 +36,10 @@ try{
   }
   if(type==='boat')await sharp({create:{width:2560,height:1920,channels:4,background:'#00000000'}}).composite(parts).webp({quality:94,alphaQuality:94}).toFile(folder+'/boat.webp')
  }
- manifests.boat.length=1
- await fs.writeFile('src/sea/sprites.json',JSON.stringify(manifests,null,2))
+ if(manifests.boat)manifests.boat.length=1
+ if(process.env.ONLY){
+   const existing=JSON.parse(await fs.readFile('src/sea/sprites.json'))
+   for(const [name,data] of Object.entries(existing))manifests[name]??=data
+ }
+ await fs.writeFile('src/sea/sprites.json',JSON.stringify({island:manifests.island,rock:manifests.rock,boat:manifests.boat},null,2))
 }finally{await browser.close()}

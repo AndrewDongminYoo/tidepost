@@ -2,7 +2,7 @@ import {approach,clamp,mix,wrapAngle,type Point} from '../game/math'
 import type {Log} from '../game/log'
 import {ISLANDS} from '../game/chart'
 
-export type Pixel={x:number;y:number}
+export type Pixel={x:number;y:number;clipped?:boolean}
 export interface SceneView {
  el:HTMLCanvasElement
  resize():void
@@ -33,7 +33,7 @@ export class Rig{
    this.shiftX=0;this.shiftZ=0
  }
  turn(dx:number,dy:number){
-  if(this.light||this.photo&&this.light)return
+  if(this.light)return
   this.targetAzimuth-=dx*.006
   this.targetPitch=clamp(this.targetPitch+dy*.005,.334,1.245)
  }

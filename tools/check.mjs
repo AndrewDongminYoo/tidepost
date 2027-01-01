@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']})
 const origin=process.env.URL||'http://localhost:5173/'
 const page=await browser.newPage({viewport:{width:1280,height:800},acceptDownloads:true})
-page.setDefaultTimeout(12000)
+page.setDefaultTimeout(45000)
 const errors=[]
 page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
 page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,220))}})

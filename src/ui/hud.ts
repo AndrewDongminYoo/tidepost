@@ -27,7 +27,7 @@ export class HUD {
  private pin:HTMLButtonElement
  private pinName:HTMLElement
  private course:HTMLElement
- private where:HTMLElement
+ private flasks:HTMLButtonElement[]
  private clock:HTMLElement
  private bottom:HTMLElement
  private nudge:HTMLElement
@@ -77,7 +77,17 @@ export class HUD {
    this.pinName=this.pin.querySelector('.pin-name')!
    this.course=root.querySelector('#course')!
    this.bottom=root.querySelector('#bottom')!
-   this.where=root.querySelector('#bottles')!
+   const where=root.querySelector('#bottles')!
+   this.flasks=BOTTLES.map((_,i)=>{
+     const btn=document.createElement('button')
+     btn.setAttribute('aria-label','유리병 편지 '+(i+1))
+     btn.className='bottle'
+     btn.innerHTML='<i></i><span>✧</span>'
+     btn.hidden=true
+     where.append(btn)
+     return btn
+   })
+   this.showSound()
    this.nudge=root.querySelector('#cursor')!
  }
  show(visible:boolean){this.dom.hidden=!visible}
@@ -97,13 +107,12 @@ export class HUD {
    const v=this.view.project(p,height)
    const w=innerWidth,h=innerHeight
    const portrait=w<720
-   const dx=v.x-w/2,dy=v.y-h/2
-   const nearEdge=v.x<63||v.x>w-63||v.y<(portrait?156:183)||v.y>h-27||(v.x<(portrait?w:372)&&v.y>h-(portrait?130:169))||(v.x>w-200&&v.y>h-187)
+   const nearEdge=!!v.clipped||v.x<63||v.x>w-63||v.y<(portrait?156:183)||v.y>h-27||(v.x<(portrait?w:372)&&v.y>h-(portrait?130:169))||(v.x>w-200&&v.y>h-187)
    this.pin.hidden=nearEdge;this.course.hidden=!nearEdge
    if(!nearEdge){
      this.pin.style.transform='translate3d('+v.x.toFixed(2)+'px,'+v.y.toFixed(2)+'px,0) translate(-50%,-100%)'
      this.pin.dataset.do=action
-     this.pinName.textContent=label
+     if(this.pinName.textContent!==label)this.pinName.textContent=label
    }else{
      const d=this.log.boat
      const az=this.cam.azimuth
@@ -196,8 +205,9 @@ export class HUD {
    const label=sailing?'자동 항해 중':canDeliver?'배달 준비 완료':done?'자유 항해':'배달할 편지'
    const action=sailing?'stop':canDeliver?'deliver':done?'journal':'go'
    const text=sailing?'정지':canDeliver?'편지 전하기':done?'수첩 열기':'자동 항해'
-   const address=done?'일곱 섬의 이웃들':letter.to
-   const title=done?'배달을 마쳤어요':k.name
+   const detour=sailing&&(b.targetIsland!==k.id||done||!!b.targetName)
+   const address=detour?(done?'우편 수첩':'다음 편지 · '+k.name):done?'일곱 섬의 이웃들':letter.to
+   const title=detour?(b.targetName||(b.targetIsland!==null?ISLANDS[b.targetIsland].name:'선택한 바다')):done?'배달을 마쳤어요':k.name
    this.ticket.innerHTML=`<div class="rail"></div><div class="details">
      <button type="button" class="ticket-body" data-do="${done?'journal':'letter'}" aria-label="${done?'우편 수첩 열기':'현재 편지 확인'}">
        <span class="ticket-stamp">${stamp(done?7:index)}${cancellation('파도우체국','NO. '+pad(Math.min(index+1,8)))}</span>
@@ -221,7 +231,7 @@ export class HUD {
    const {boat:b,data:s,done}=this.log
    const k=nextPort(s.chapter)
    const id=b.targetIsland
-   const signature=[s.chapter,s.sailing,b.docked?.id,b.target?'on':'off',id,this.log.nearbyBottle,s.found.length].join(',')
+   const signature=[s.chapter,s.sailing,b.docked?.id,b.target?'on':'off',id,b.targetName,this.log.nearbyBottle,s.found.length].join(',')
    if(signature!==this.signature){
      this.signature=signature
      this.makeTicket()
@@ -236,7 +246,7 @@ export class HUD {
    if(b.target&&id===null){
      const v=this.view.project(b.target)
      this.nudge.style.transform='translate('+v.x+'px,'+v.y+'px)'
-     this.nudge.hidden=false
+     this.nudge.hidden=!!v.clipped
    }else this.nudge.hidden=true
    const hour=timeText(this.log.hours)
    if(this.hour!==hour||this.day!==s.air){
@@ -248,18 +258,15 @@ export class HUD {
     this.navigation()
     this.ticket.querySelector('#distance')!.textContent=b.target?distanceText(distanceAlong(b,b.path)):done?'8 / 8':b.docked?.id===k.id?'도착':distanceText(dist(b,k.berth))
     this.readout.innerHTML=Math.abs(b.speed*1.94).toFixed(1)+' <small>kn</small>'
-    this.where.replaceChildren()
+    // Keep the same element from pointerdown through pointerup, even while sailing.
     for(const [i,bottle] of BOTTLES.entries()){
-      if(s.found.includes(i)||dist(b,bottle)>42)continue
+      const btn=this.flasks[i]
+      if(s.found.includes(i)||dist(b,bottle)>42){btn.hidden=true;continue}
       const q=this.view.project(bottle,.86)
-      if(q.x<-40||q.x>innerWidth+40||q.y<-40||q.y>innerHeight+40)continue
-      const btn=document.createElement('button')
+      btn.hidden=!!q.clipped||q.x<-40||q.x>innerWidth+40||q.y<-40||q.y>innerHeight+40
+      if(btn.hidden)continue
       btn.dataset.do=this.log.nearbyBottle===i?'collect':'bottle-'+i
-      btn.setAttribute('aria-label','유리병 편지')
-      btn.className='bottle'
       btn.style.left=q.x+'px';btn.style.top=q.y+'px'
-      btn.innerHTML='<i></i><span>✧</span>'
-      this.where.append(btn)
     }
    }
  }
