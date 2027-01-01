@@ -5,10 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#114e66" />
   <link rel="icon" href="./seal.svg"/>
+  <link rel="preload" href="./node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+  <link rel="preload" href="./node_modules/@fontsource/do-hyeon/files/do-hyeon-korean-400-normal.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+  <link rel="preload" href="./node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
+  <link rel="preload" href="./node_modules/@fontsource/gowun-batang/files/gowun-batang-korean-400-normal.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+  <link rel="preload" href="./node_modules/@fontsource/gamja-flower/files/gamja-flower-korean-400-normal.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+  <link rel="preload" href="./node_modules/@fontsource/gamja-flower/files/gamja-flower-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
   <title>파도우체국 · Tidepost</title>
-  <style>*{box-sizing:border-box} body{margin:0;background:#1c6178} canvas#sea{display:block;width:100vw;height:100dvh;touch-action:none;}</style>
+  <style>*{box-sizing:border-box} body{margin:0;background:#1c6178} canvas#sea{display:block;width:100vw;height:100dvh;touch-action:none;}
+    html:not(.loaded) #app,html:not(.loaded) #sea,html:not(.loaded) #spray{visibility:hidden}
+    #departure{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 47% 60%,#1c9ca4,#104666);z-index:20;pointer-events:none}
+    .loaded #departure{display:none}
+    #departure svg{width:86px;height:86px;filter:drop-shadow(0 6px 3px #0e536268);animation:swell 1.62s ease-in-out infinite}
+    @keyframes swell{0%,100%{transform:translateY(5px) rotate(-4deg)}50%{transform:translateY(-5px) rotate(5deg)}}
+    @media(prefers-reduced-motion:reduce){#departure svg{animation:none}}
+  </style>
 </head>
 <body>
+  <div id="departure" role="status" aria-label="항해 준비 중">
+    <svg viewBox="0 0 100 100" fill="none" stroke-linejoin="round">
+      <circle cx="50" cy="50" r="46" fill="#fff8e2"/><circle cx="50" cy="50" r="42" stroke="#143f55" stroke-dasharray="1 3"/>
+      <path d="M24 28h52v32H24z" fill="#e95838" stroke="#e95838" stroke-width="4"/>
+      <path d="M23 28l27 20 27-20M23 60l18-18m36 18L59 42" stroke="#fff8e2" stroke-width="3.8"/>
+      <path d="M23 69q6-6 13 0t14 0 14 0 13 0M34 76q5-5 11 0t13 0 10 0" stroke="#227786" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
   <canvas id="sea" aria-label="일곱 섬을 잇는 우편선"></canvas>
   <div id="app"></div>
   <script type="module" src="./src/main.ts"></script>
