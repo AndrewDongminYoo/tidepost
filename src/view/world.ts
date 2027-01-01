@@ -1,3 +1,4 @@
+import {Wildlife} from '../world/wildlife'
 import {type Rig,type Pixel,type SceneView} from './camera'
 import {type Log} from '../game/log'
 import {Finish} from './finish'
@@ -18,6 +19,9 @@ export class World implements SceneView {
  readonly light=new Lighting()
  readonly ocean=new Ocean(this.light)
  readonly ship=mailBoat().mesh(this.light.solid)
+ readonly wildlife=new Wildlife(this.scene,this.light.solid)
+ private alarm=-10
+ horn(t:number){this.alarm=t}
  readonly camera=new T.PerspectiveCamera(35,1,.32,190)
  readonly renderer:T.WebGLRenderer
  readonly focus=new T.Vector3(.22,2.6,-2.35)
@@ -85,6 +89,7 @@ export class World implements SceneView {
    camera.position.set(focus.x+d*Math.sin(cam.azimuth),focus.y+len*Math.sin(cam.pitch),focus.z+d*Math.cos(cam.azimuth))
    camera.lookAt(focus)
    camera.updateMatrixWorld()
+   this.wildlife.update(t,focus,this.alarm,boat)
    ocean.update(boat,focus)
    ocean.mesh.visible=false
    light.shadows(renderer,scene,focus)

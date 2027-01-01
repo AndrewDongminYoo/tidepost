@@ -9,7 +9,7 @@ export interface SceneView {
  draw(log:Log,cam:Rig,t:number):void
  project(p:Point,y?:number):Pixel
  pick(p:Pixel):Point|null
- photo?():string
+ horn?(t:number):void
 }
 export class Rig{
  x=0

@@ -1,3 +1,4 @@
+import {Animals} from './animals'
 import {ISLANDS,RIM} from '../game/chart'
 import {random,clamp,TAU,dist,offset,mix,smoothstep,type Point} from '../game/math'
 import type {Log} from '../game/log'
@@ -29,6 +30,7 @@ export class Effects{
  private last:Point={x:999,z:999}
  private lastSmoke=0
  private soundAt=-10
+ private animals:Animals
  private deliveredAt=-20
  private night=0
  private t=0
@@ -39,10 +41,11 @@ export class Effects{
    this.layer.id='spray'
    this.layer.setAttribute('aria-hidden','true')
    this.c=ratio(this.layer)
+   this.animals=new Animals(view,rig,this.c)
    this.view.el.after(this.layer)
  }
  resize(){this.c=ratio(this.layer)}
- ring(){this.soundAt=this.t}
+ ring(){this.soundAt=this.t;this.view.horn?.(this.t)}
  cheer(){this.deliveredAt=this.t}
  private ellipse(p:Pixel,width:number,height:number,color:string,angle=0){
    const c=this.c
@@ -224,6 +227,7 @@ export class Effects{
    this.directions(log,t)
    if(!log.data.reduced)this.swirl(log,t)
    this.lighthouse(t,log)
+   this.animals.draw(log,t,this.soundAt,this.night)
    this.air(log,t)
    if(!log.data.reduced&&!this.rig.photo)this.confetti(t)
  }

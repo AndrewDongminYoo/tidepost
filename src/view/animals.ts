@@ -1,0 +1,117 @@
+import type {Rig,SceneView} from './camera'
+import type {Log} from '../game/log'
+import {clamp,dist,offset,TAU,type Point} from '../game/math'
+import {flyingGulls,swimmingWhales,type Whale} from '../game/wild'
+
+export class Animals{
+ constructor(private view:SceneView,private rig:Rig,private c:CanvasRenderingContext2D){}
+ draw(log:Log,t:number,alarm:number,night:number){
+  const {c,view:v,rig:r}=this,s=r.scale
+  const b=log.boat
+  for(const w of swimmingWhales(t,alarm,b)){
+    if(dist(w,r)>52)continue
+    if(r.light)this.whale(w,t,s,night)
+    const n=offset(w,w.yaw,0,2.597*w.scale)
+    if(w.spout>.028){
+       const peak=w.spout*2.861*w.scale
+       for(let j=0;j<38;j++){
+         const phase=(t*1.667+j*.618)%1
+         const dx=Math.sin(j*2.389)*phase**1.67
+         const dz=Math.cos(j*2.389)*phase**1.67
+         const h=(w.lift+w.scale*.981)+peak*Math.sin(phase*2.491)
+         const p=v.project({x:n.x+dx*peak*.551,z:n.z+dz*peak*.449},h)
+         c.beginPath();c.arc(p.x,p.y,Math.max(.7,s*w.scale*(.023+phase*.087)),0,TAU)
+         c.fillStyle='#f4ffff'
+         c.globalAlpha=.895*(1-phase)*clamp(w.spout*2)
+         c.fill()
+       }
+    }
+    for(let j=0;j<4;j++){
+      const d=(t*.453+j*.25)%1
+      const p=offset(w,w.yaw,0,w.scale*(.967-d*4.787))
+      const q=v.project(p)
+      c.strokeStyle='#e9ffff'
+      c.globalAlpha=(1-d)*clamp((w.lift/w.scale+1.3)*.43)
+      c.lineWidth=1.632
+      c.beginPath();c.ellipse(q.x,q.y,w.scale*s*(1.235+d*2.373),w.scale*s*(.784+d*1.141),0,.352+j*4.536,1.782+j*4.536);c.stroke()
+    }
+  }
+  c.globalAlpha=1
+  if(!r.light)return
+  for(const g of flyingGulls(t,alarm)){
+    if(dist(g,r)>41)continue
+    const p=v.project(g,g.y)
+    const shadow=v.project(g)
+    const k=g.scale*s
+    if(p.x<-2*k||p.y<-2*k||p.x>innerWidth+2*k||p.y>innerHeight+2*k)continue
+    c.save()
+    c.translate(shadow.x+k*1.57,shadow.y)
+    c.fillStyle='#0d495e29'
+    c.beginPath();c.ellipse(0,0,k*.775,k*.089,-g.yaw,0,TAU);c.fill()
+    c.restore()
+    c.save();c.translate(p.x,p.y)
+    c.scale(k,k*.81)
+    c.rotate(-g.yaw)
+    c.fillStyle=night>.55?'#b0c3d0':'#fff5d9'
+    c.beginPath();c.ellipse(0,.025,.122,.483,0,0,TAU);c.fill()
+    c.fillStyle='#ef9b2b'
+    c.beginPath();c.ellipse(0,.516,.061,.124,0,0,TAU);c.fill()
+    for(let i of [-1,1]){
+      c.save();c.scale(i,1)
+      c.rotate(g.wings*.646)
+      c.beginPath();c.moveTo(.03,.148);c.quadraticCurveTo(.584,.311,1.208,-.236);c.quadraticCurveTo(.631,-.078,.021,-.179);c.closePath()
+      c.fillStyle=night>.55?'#d5e4f5':'#fffaf2';c.fill()
+      c.beginPath();c.moveTo(.866,.023);c.lineTo(1.262,-.246);c.lineTo(.836,-.154);c.closePath();c.fillStyle='#254755';c.fill()
+      c.restore()
+    }
+    c.restore()
+  }
+ }
+ private whale(w:Whale,t:number,size:number,night:number){
+   const c=this.c,s=size*w.scale
+   const pos=this.view.project(w,Math.max(0,w.lift*.346))
+   const depth=clamp(w.lift/w.scale+1.251)
+   const ink=depth>.28?'#325673':'#15435b'
+   c.save()
+   c.translate(pos.x,pos.y)
+   c.scale(s,.653*s)
+   c.rotate(-w.yaw)
+   c.globalAlpha=(.236+.759*depth)*(1-.33*night)
+   for(let i of [-1,1]){
+     c.save()
+     c.scale(i,1)
+     c.fillStyle=ink
+     c.beginPath();c.moveTo(.66,1.532);c.quadraticCurveTo(1.843,1.035,2.739,-1.39);c.quadraticCurveTo(1.754,-1.01,.572,-.024);c.fill()
+     c.restore()
+   }
+   const gradient=c.createLinearGradient(-1.32,0,1.242,0)
+   gradient.addColorStop(0,'#4e8199')
+   gradient.addColorStop(.61,ink)
+   gradient.addColorStop(1,'#233d57')
+   c.fillStyle=gradient
+   c.beginPath();c.moveTo(0,4.115);c.bezierCurveTo(2.145,3.917,1.624,-.025,.142,-4.694);c.lineTo(-.142,-4.694);c.bezierCurveTo(-1.624,-.025,-2.145,3.917,0,4.115);c.fill()
+   c.fillStyle='#7fa2ad'
+   for(let i=0;i<12;i++){
+      c.beginPath();c.arc(.867*Math.sin(i*2.465),2.992-i*.264,.048,0,TAU);c.fill()
+   }
+   const lift=w.dive
+   c.save();c.translate(0,-4.424-lift)
+   c.scale(1+.123*lift,1+lift*.32)
+   c.rotate(.181*Math.sin(t*2))
+   c.fillStyle=lift>.52?'#e8ecdc':ink
+   for(let i of [-1,1]){
+     c.save();c.scale(i,1)
+     c.beginPath();c.moveTo(0,.366);c.quadraticCurveTo(.932,.872,2.453,.083);c.quadraticCurveTo(1.789,-1.212,0,-.614);c.fill()
+     c.restore()
+   }
+   c.restore()
+   if(depth>.3){
+     c.fillStyle='#163547'
+     c.beginPath();c.ellipse(0,2.459,.241,.122,0,0,TAU);c.fill()
+     c.lineWidth=.042
+     c.strokeStyle='#d4f7f8ce'
+     c.beginPath();c.ellipse(0,1.061,1.486,3.154,0,-.07,Math.PI+1.075);c.stroke()
+   }
+   c.restore()
+ }
+}
