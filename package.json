@@ -38,7 +38,11 @@
     "sailing",
     "korean"
   ],
+  "license": "UNLICENSED",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "dependencies": {
     "lucide": "^0.545.0",
     "three": "^0.180.0"
