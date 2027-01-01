@@ -19,15 +19,18 @@
     "test:features": "node tools/course.mjs && node tools/fonts.mjs && node tools/transfer.mjs && node tools/finale.mjs && node tools/travel.mjs && node tools/marks.mjs",
     "test:graphics": "node tools/sea.mjs && node tools/lagoon.mjs",
     "credits": "node tools/notices.mjs",
-    "bake:table": "WIDTH=3300 node tools/supper.mjs --publish",
+    "bake:table": "node tools/supper.mjs --publish",
     "test:audio": "node tools/listen.mjs",
     "bake:moon": "node tools/moon.mjs --publish",
-    "film": "WIDTH=2816 FPS=24 FRAMES=artifacts/film2 BUNDLE=dist node tools/film.mjs",
+    "film": "node tools/film.mjs",
     "trailer": "node tools/trailer.mjs",
     "test:recovery": "node tools/screen.mjs",
     "test:stars": "node tools/stars.mjs",
     "test:gestures": "node tools/gestures.mjs",
-    "test:quality": "node tools/quality.mjs"
+    "test:quality": "node tools/quality.mjs",
+    "verify": "node tools/verify.mjs",
+    "format": "prettier --write \"src/**/*.{ts,css}\" \"tools/*.{ts,mjs,js}\" \"tests/*.ts\" vite.config.ts",
+    "format:check": "prettier --check \"src/**/*.{ts,css}\" \"tools/*.{ts,mjs,js}\" \"tests/*.ts\" vite.config.ts"
   },
   "keywords": [
     "tidepost",

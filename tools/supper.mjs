@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core'
 import fs from 'node:fs/promises'
 import sharp from 'sharp'
+await fs.mkdir('artifacts',{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']})
 try{
  const page=await browser.newPage()
@@ -10,7 +11,7 @@ try{
  const {png,hotspots}=await page.evaluate(async width=>{
     const scene=await import('/tools/supper.ts')
     return scene.supper(width)
- },Number(process.env.WIDTH||1280))
+ },Number(process.env.WIDTH||3300))
  const base=Buffer.from(png.slice(png.indexOf(',')+1),'base64')
  await fs.mkdir('artifacts',{recursive:true})
  await fs.writeFile('artifacts/supper.png',base)

@@ -1,6 +1,7 @@
 import {chromium} from 'playwright-core'
 import fs from 'node:fs/promises'
 import sharp from 'sharp'
+await fs.mkdir('artifacts',{recursive:true})
 const folder='public/sprites'
 await fs.mkdir(folder,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage']})
@@ -8,7 +9,7 @@ try{
  const page=await browser.newPage()
  page.on('pageerror',e=>console.error(e))
  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(-800))})
- await page.goto('http://localhost:5173/tools/render.html')
+ await page.goto((process.env.URL||'http://localhost:5173/')+'tools/render.html')
  await page.evaluate(async()=>{window.bake=await import('/tools/bake.ts')})
  const manifests={}
  for(const [type,n] of [['island',7],['rock',5],['boat',48]]){

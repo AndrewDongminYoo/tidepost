@@ -1,9 +1,9 @@
 import {chromium} from 'playwright-core'
 import sharp from 'sharp'
-const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--no-sandbox']})
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--no-sandbox']})
 try{
  const page=await browser.newPage()
- await page.goto('http://localhost:5173/tools/render.html')
+ await page.goto((process.env.URL||'http://localhost:5173/')+'tools/render.html')
  const data=await page.evaluate(async()=>(await import('/tools/bake.ts')).seaTexture())
  const input=sharp(Buffer.from(data.split(',')[1],'base64')).removeAlpha()
  const {data:rgb,info:{width,height}}=await input.raw().toBuffer({resolveWithObject:true})

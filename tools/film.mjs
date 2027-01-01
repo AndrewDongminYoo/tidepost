@@ -4,9 +4,9 @@ import {performance} from 'node:perf_hooks'
 import {createServer} from 'node:http'
 import path from 'node:path'
 
-const root=path.resolve(process.env.BUNDLE||'artifacts/cinema')
-const out=process.env.FRAMES||'artifacts/reel'
-const width=Number(process.env.WIDTH||1920),height=Math.floor(width*9/16)
+const root=path.resolve(process.env.BUNDLE||'dist')
+const out=process.env.FRAMES||'artifacts/film2'
+const width=Number(process.env.WIDTH||2816),height=Math.floor(width*9/16)
 const fps=Number(process.env.FPS||24)
 const n=Number(process.env.LAST||60*fps),first=Number(process.env.FIRST||0)
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg'}
@@ -22,6 +22,7 @@ await fs.mkdir(out,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding']})
 try{
  const page=await browser.newPage({viewport:{width,height}})
+ page.setDefaultTimeout(180000)
  page.on('pageerror',e=>console.error(e))
  page.on('console',m=>{if(m.type()==='error')console.error(m.text())})
  await page.goto('http://127.0.0.1:'+server.address().port+'/?test=1&mode=full&static=1')
