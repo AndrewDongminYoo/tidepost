@@ -1,10 +1,10 @@
 import {MILL_RATE} from '../game/wind'
 import {type Island} from '../game/chart'
-import {TAU,random,type Random} from '../game/math'
-import {Model,choose,tint,INK,IRON,CREAM,LAMP,LIGHT,RED,GOLD,ROPE,WOOD,N, type Paint, type V} from './model'
-import {tree,pine,puff,rock,tuft} from './coast'
+import {TAU,type Random} from '../game/math'
+import {Model,choose,INK,IRON,CREAM,LIGHT,RED,GOLD,ROPE,WOOD,N,type V} from './model'
+import {tree,pine,puff,rock} from './coast'
 import {cottage,fence,lanternIsland,windowPane} from './village'
-import {envelope,parcel,pennant} from './ship'
+import {envelope,parcel} from './ship'
 
 export interface Mechanism {body:Model;at:V;yaw:number;axis:'x'|'y'|'z';rate:number}
 function villageGreen(m:Model,k:Island,rand:Random,flora:'pine'|'orange'|'blossom'|'grove'){
@@ -262,7 +262,7 @@ export function bunting(m:Model,from:V,to:V){
 export function landmark(m:Model,k:Island,rand:Random){
  const motion:Mechanism[]=[]
  switch(k.id){
-  case 0:lanternIsland(m,k,rand);break
+  case 0:lanternIsland(m,rand);break
   case 1:mill(m,k,rand,motion);break
   case 2:market(m,k,rand);break
   case 3:research(m,k,rand,motion);break

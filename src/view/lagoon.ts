@@ -87,7 +87,7 @@ function colony(index:number){
  const wash=c.createRadialGradient(0,0,0,0,0,7.2)
  wash.addColorStop(0,'#91dfceab');wash.addColorStop(.72,'#6fcabd6e');wash.addColorStop(1,'#68ddcd00')
  c.fillStyle=wash;c.fillRect(-7.5,-7.5,15,15)
- const patches=Array.from({length:20},(_,i)=>{
+ const patches=Array.from({length:20},()=>{
    const a=rand(0,TAU),r=rand(.81,5.63)
    return {x:r*Math.sin(a),y:r*Math.cos(a),s:rand(.386,1.216)}
  })

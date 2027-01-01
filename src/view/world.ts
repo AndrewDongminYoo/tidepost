@@ -9,14 +9,14 @@ import {type Log} from '../game/log'
 import {Finish} from './finish'
 import * as T from 'three'
 import {ISLANDS,BUOYS,REEFS} from '../game/chart'
-import {random,type Point} from '../game/math'
-import {dock,land,reef} from '../world/coast'
+import {type Point} from '../game/math'
+import {reef} from '../world/coast'
 import {Model,CREAM,INK,LAMP,RED} from '../world/model'
 import {mailBoat,pennant} from '../world/ship'
 import {buildIsland} from '../world/island'
 import {Lighting,skyTime} from './lighting'
 import {Ocean} from '../sea/ocean'
-import type {Boat} from '../game/boat'
+
 
 export class World implements SceneView {
  readonly finish=new Finish()

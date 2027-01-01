@@ -1,4 +1,4 @@
-import {offset,TAU,type Point} from './math'
+import {offset,type Point} from './math'
 
 export const kelpBed={x:-20,z:-35}
 export const gardens=[

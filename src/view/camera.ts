@@ -1,6 +1,6 @@
 import {approach,clamp,mix,wrapAngle,type Point} from '../game/math'
 import type {Log} from '../game/log'
-import {ISLANDS} from '../game/chart'
+
 
 export type Pixel={x:number;y:number;clipped?:boolean}
 export interface SceneView {

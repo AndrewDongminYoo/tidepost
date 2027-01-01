@@ -2,7 +2,7 @@ import * as T from 'three'
 import {type Island} from '../game/chart'
 import {random} from '../game/math'
 import {dock,land} from './coast'
-import {Model,INK,CREAM,RED,LAMP,GOLD,LIGHT} from './model'
+import {Model,INK,GOLD} from './model'
 import {landmark,bunting} from './landmarks'
 
 export function buildIsland(k:Island,mat:T.Material){

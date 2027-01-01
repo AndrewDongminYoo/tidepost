@@ -1,9 +1,9 @@
 import {breezeName} from '../game/weather'
 import {asset} from '../assets/public'
 import {ISLANDS,REEFS} from '../game/chart'
-import {BOTTLES,CHAPTERS,nextPort} from '../game/mail'
+import {BOTTLES,nextPort} from '../game/mail'
 import type {Log} from '../game/log'
-import {dist,clamp,type Point,TAU} from '../game/math'
+import {dist,type Point,TAU} from '../game/math'
 import {nurseries} from '../game/wild'
 import type {SceneView,Rig} from '../view/camera'
 import {circle,icon,pad} from './icons'
@@ -120,7 +120,7 @@ export class HUD {
    btn.innerHTML=icon(this.log.data.sound?'Volume2':'VolumeX')
    btn.setAttribute('aria-pressed',String(this.log.data.sound))
  }
- private marker(p:Point,action:string,label:string,t:number,height=1.8){
+ private marker(p:Point,action:string,label:string,height=1.8){
    const v=this.view.project(p,height)
    const w=innerWidth,h=innerHeight
    const portrait=w<720
@@ -271,10 +271,10 @@ export class HUD {
    }
    const docked=b.docked?.id===k.id&&!done&&!b.target
    if(docked){
-      this.marker(k.dock,'deliver','편지 전하기',t)
+      this.marker(k.dock,'deliver','편지 전하기')
    }else if(id!==null&&this.log.mark?.kind==='port'){
       const island=ISLANDS[id]
-      this.marker(island.dock,b.target?'stop':s.sailing?'map':'course',island.name,t)
+      this.marker(island.dock,b.target?'stop':s.sailing?'map':'course',island.name)
    }else{this.pin.hidden=true;this.course.hidden=true}
    if(d&&(this.log.mark?.kind==='field'||this.log.mark?.kind==='point')){
      const v=this.view.project(d.position)

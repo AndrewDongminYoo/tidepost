@@ -3,13 +3,13 @@ import {floatingOtter,coralWater} from './lagoon'
 import {marineLife} from './creatures'
 import type {Rig,SceneView} from './camera'
 import type {Log} from '../game/log'
-import {clamp,dist,offset,TAU,type Point} from '../game/math'
+import {clamp,dist,offset,TAU} from '../game/math'
 import {flyingGulls,swimmingWhales,type Whale} from '../game/wild'
 
 export class Animals{
  constructor(private view:SceneView,private rig:Rig,private c:CanvasRenderingContext2D){}
  draw(log:Log,t:number,alarm:number,night:number){
-  const {c,view:v,rig:r}=this,s=r.scale
+  const {c,view:v,rig:r}=this
   const b=log.boat
   if(!r.light){
     coralWater(c,v,r,t,night,b)

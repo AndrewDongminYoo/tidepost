@@ -1,4 +1,4 @@
-import {clamp,mix,offset,smoothstep,TAU,type Point} from './math'
+import {clamp,mix,offset,smoothstep,type Point} from './math'
 
 export type WindMode='auto'|'calm'|'fresh'
 export type Air='clear'|'rain'|'snow'

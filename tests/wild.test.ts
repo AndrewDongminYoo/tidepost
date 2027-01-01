@@ -18,7 +18,7 @@ test('all eight observation areas are reachable and the subjects can be photogra
    assert.ok(route(SPAWN,p.anchor).length>0)
    let ok=false
    for(let i=0;i<92;i++){
-     const ids=visibleSubjects(specimens(i/6,-100,p.anchor),p.anchor,1024,680,(s,y)=>({x:512+(s.x-p.anchor.x)*25,y:340+((s.z-p.anchor.z)*.56-y*.82)*25}))
+     const ids=visibleSubjects(specimens(i/6,-100),p.anchor,1024,680,(s,y)=>({x:512+(s.x-p.anchor.x)*25,y:340+((s.z-p.anchor.z)*.56-y*.82)*25}))
      if(ids.includes(id)){ok=true;break}
    }
    assert.ok(ok,p.name)

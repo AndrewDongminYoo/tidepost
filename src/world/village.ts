@@ -1,6 +1,5 @@
-import {N,Model,tint,choose,type Paint,type V,INK,CREAM,WINDOW,GOLD,GLASS,IRON,RED,LIGHT,LAMP,WOOD} from './model'
+import {N,Model,tint,choose,type V,INK,CREAM,WINDOW,GOLD,GLASS,IRON,RED,LIGHT,LAMP} from './model'
 import {type Random,TAU} from '../game/math'
-import {type Island} from '../game/chart'
 import {tree,pine,tuft,puff} from './coast'
 import {pennant} from './ship'
 const TILE='#da4b28',WALL='#ffebc3',TRIM='#744029'
@@ -111,7 +110,7 @@ export function fence(m:Model,at:V,yaw:number,length:number,col=CREAM){
   for(const y of [.265,.63])m.box([length/2,y,-.07],[length,.108,.091],col)
  })
 }
-export function lanternIsland(m:Model,k:Island,rand:Random){
+export function lanternIsland(m:Model,rand:Random){
  beacon(m,[-2.03,0,.712],-.189,1)
  cottage(m,[2.45,0,1.51],-.558,.909,rand)
  fence(m,[-5.64,0,2.12],-.865,3.54)

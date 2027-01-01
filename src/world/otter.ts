@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Model,INK,CREAM,N,type V} from './model'
+import {Model,CREAM,type V} from './model'
 import type {Otter} from '../game/shallows'
 
 const fur='#774633',mink='#613929',seal='#4c332d',gold='#d1874f',blond='#ebbe89',nose='#332829'

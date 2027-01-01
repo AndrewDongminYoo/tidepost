@@ -4,10 +4,10 @@ import {surfaceAt,type SeaState} from '../game/weather'
 import * as T from 'three'
 import {type Bird,type Whale,type Chorus,flyingGulls,swimmingWhales} from '../game/wild'
 import {type Point,dist,TAU} from '../game/math'
-import {Model,type V,type Paint,N,INK,GOLD,CREAM,IRON} from './model'
+import {Model,type V,N,INK,CREAM} from './model'
 
 export function gull(material:T.Material){
- const body=new Model(),wings=new Model()
+ const body=new Model()
  body.oval([0,.013,.041],[.125,.139,.383],'#fff9eb',9,[.136,0,0])
  body.oval([0,.128,.294],[.122,.136,.147],'#fff9eb',8)
  body.cyl([0,.096,.479],.023,.069,.181,'#f7ac27',7,[N/2+.124,0,0])

@@ -1,4 +1,4 @@
-import {type Encounter,smallAnimals} from '../game/field'
+import {smallAnimals} from '../game/field'
 import {type Point,dist,clamp,TAU} from '../game/math'
 import type {Rig,SceneView} from './camera'
 
@@ -42,7 +42,6 @@ export function turtle(c:C,phase:number){
  oval(c,-.165,.275,.134,.147,'#f9eca34c')
 }
 export function dolphin(c:C,phase:number){
- const lift=Math.sin(phase)
  const side=Math.cos(phase)*.136
  c.save();c.rotate(side)
  for(const sign of [-1,1]){

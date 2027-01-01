@@ -1,5 +1,5 @@
 import {ISLANDS} from './chart'
-import {TAU,offset,dist,smoothstep,mix,type Point} from './math'
+import {offset,dist,smoothstep,mix,type Point} from './math'
 
 export interface Bird extends Point{y:number;yaw:number;phase:number;wings:number;scale:number;roll:number}
 export interface Whale extends Point{yaw:number;phase:number;scale:number;lift:number;pitch:number;spout:number;dive:number;answer:number}

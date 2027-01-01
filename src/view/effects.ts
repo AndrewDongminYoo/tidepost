@@ -1,6 +1,6 @@
 import {Animals} from './animals'
 import {ISLANDS,RIM} from '../game/chart'
-import {random,clamp,TAU,dist,offset,mix,smoothstep,type Point} from '../game/math'
+import {random,clamp,TAU,dist,offset,mix,type Point} from '../game/math'
 import type {Log} from '../game/log'
 import {distanceAlong,sampleRoute} from '../game/navigation'
 import {type Pixel,type SceneView,type Rig} from './camera'
