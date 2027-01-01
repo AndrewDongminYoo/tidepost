@@ -21,7 +21,9 @@
     "credits": "node tools/notices.mjs",
     "bake:table": "WIDTH=3300 node tools/supper.mjs --publish",
     "test:audio": "node tools/listen.mjs",
-    "bake:moon": "node tools/moon.mjs --publish"
+    "bake:moon": "node tools/moon.mjs --publish",
+    "film": "WIDTH=2816 FPS=24 FRAMES=artifacts/film2 BUNDLE=dist node tools/film.mjs",
+    "trailer": "node tools/trailer.mjs"
   },
   "keywords": [
     "tidepost",
