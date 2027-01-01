@@ -1,3 +1,4 @@
+import {Chorus} from './wild'
 import {FIELD} from './field'
 import {SPAWN} from './chart'
 import {Boat} from './boat'
@@ -54,6 +55,7 @@ export function fromBrowser(){
  try{return recover(localStorage.getItem(STORAGE_KEY))}catch{return initial()}
 }
 export class Log {
+ readonly chorus=new Chorus()
  boat:Boat
  saved=true
  constructor(public data:Save=fromBrowser()){

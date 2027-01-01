@@ -10,8 +10,23 @@ export class Animals{
   const {c,view:v,rig:r}=this,s=r.scale
   const b=log.boat
   marineLife(c,v,r,t,night)
-  for(const w of swimmingWhales(t,alarm,b)){
+  for(const w of swimmingWhales(t,log.chorus)){
     if(dist(w,r)>52)continue
+    if(w.answer>.014){
+       const mouth=v.project(offset(w,w.yaw,0,3.421*w.scale),.165)
+       if(!mouth.clipped){
+         c.save()
+         c.strokeStyle=night>.51?'#9be4ff':'#fff9db'
+         for(let i=0;i<3;i++){
+            const u=(i/3+t*.392)%1
+            c.globalAlpha=w.answer*(1-u)*.849
+            const r=(.612+u*3.72)*s*w.scale
+            c.lineWidth=1.78
+            c.beginPath();c.ellipse(mouth.x,mouth.y,r,r*.546,0,0,TAU);c.stroke()
+         }
+         c.restore()
+       }
+    }
     if(r.light)this.whale(w,t,s,night)
     const n=offset(w,w.yaw,0,2.597*w.scale)
     if(w.spout>.028){

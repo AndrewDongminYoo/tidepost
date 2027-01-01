@@ -227,7 +227,11 @@ export class Voyage {
        l.save()
        break
      case 'horn':
-       this.close();this.effects.ring();this.audio.horn();info('뿌우우 —')
+       this.close()
+       this.effects.ring()
+       this.audio.horn()
+       if(l.chorus.call(this.clock,b))info('가까운 물속에서 소리가 들려요…')
+       else if(!l.chorus.responding)info('뿌우우 —')
        break
      case 'erase':
        if(d.current==='restart'){
@@ -274,6 +278,10 @@ export class Voyage {
        if(this.clock-this.savedAt>3&&l.data.sailing){this.savedAt=this.clock;l.save()}
      }
      this.clock+=dt
+     if(l.chorus.listen(this.clock,b)){
+       this.audio.answer()
+       if(!this.pause)this.hud.toast('고래가 노래로 답했어요')
+     }
      // A modal obscures the sea and pauses navigation. Keep a live preview of weather
      // changes, but avoid spending a frame on every screen refresh behind the paper.
      const idle=this.dialogs.current!==null&&ms-this.lastDraw<125

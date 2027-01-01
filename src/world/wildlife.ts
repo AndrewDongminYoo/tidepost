@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {type Bird,type Whale,flyingGulls,swimmingWhales} from '../game/wild'
+import {type Bird,type Whale,type Chorus,flyingGulls,swimmingWhales} from '../game/wild'
 import {type Point,dist,TAU} from '../game/math'
 import {Model,type V,type Paint,N,INK,GOLD,CREAM,IRON} from './model'
 
@@ -114,13 +114,13 @@ export class Wildlife {
       this.whales.push(whale);scene.add(whale.root)
     }
  }
- update(t:number,focus:Point,alarm:number,boat:Point){
+ update(t:number,focus:Point,alarm:number,chorus:Chorus){
     const nearby=flyingGulls(t,alarm).filter(b=>dist(b,focus)<54)
     this.birds.forEach((o,i)=>{
       o.root.visible=!!nearby[i]
       if(nearby[i])o.update(nearby[i])
     })
-    const whales=swimmingWhales(t,alarm,boat).filter(w=>dist(w,focus)<57)
+    const whales=swimmingWhales(t,chorus).filter(w=>dist(w,focus)<57)
     this.whales.forEach((o,i)=>{
       o.root.visible=!!whales[i]
       if(whales[i])o.update(whales[i])

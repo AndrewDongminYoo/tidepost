@@ -11,6 +11,7 @@ function sound(source:string,volume:number,loop=false){
 }
 export class Sounds{
  private whistle=sound('horn',.57)
+ private whale=sound('whale',.81)
  private harbor=sound('harbor',.36,true)
  private bay=sound('bay',.35,true)
  private music=sound('islets',.33)
@@ -28,8 +29,15 @@ export class Sounds{
  }
  horn(){
    if(this.data.sound&&this.active){
+    if(!this.whistle.paused&&this.whistle.currentTime<1.82)return
     this.whistle.currentTime=0
     this.play(this.whistle)
+   }
+ }
+ answer(){
+   if(this.data.sound&&this.active&&this.whale.paused){
+     this.whale.currentTime=0
+     this.play(this.whale)
    }
  }
  begin(){
@@ -47,7 +55,7 @@ export class Sounds{
    if(!this.active)return
    this.fade=clamp(this.fade+(quiet?-.64:1.43)*dt,.51,1)
    this.bay.volume=.31+.23*clamp(speed/8)
-   this.music.volume=.368*this.fade
+   this.music.volume=(this.whale.paused?.368:.168)*this.fade
    if(this.rest>0){this.rest-=dt;if(this.rest<=0)this.begin()}
  }
  suspend(hidden:boolean){
@@ -56,6 +64,7 @@ export class Sounds{
     for(const clip of this.ambience)clip.pause()
     this.music.pause()
     this.whistle.pause()
+    this.whale.pause()
     this.active=this.playing=false
    }else{
     if(!this.data.music){this.music.pause();this.playing=false}

@@ -93,7 +93,7 @@ export class World implements SceneView {
    camera.position.set(focus.x+d*Math.sin(cam.azimuth),focus.y+len*Math.sin(cam.pitch),focus.z+d*Math.cos(cam.azimuth))
    camera.lookAt(focus)
    camera.updateMatrixWorld()
-   this.wildlife.update(t,focus,this.alarm,boat)
+   this.wildlife.update(t,focus,this.alarm,log.chorus)
    ocean.update(boat,focus)
    this.foam.mesh.visible=false
    ocean.mesh.visible=false

@@ -43,7 +43,7 @@ export class Effects{
    this.view.el.after(this.layer)
  }
  resize(){this.c=ratio(this.layer)}
- ring(){this.soundAt=this.t;this.view.horn?.(this.t)}
+ ring(){if(this.t-this.soundAt<2.38)return;this.soundAt=this.t;this.view.horn?.(this.t)}
  cheer(){this.deliveredAt=this.t}
  private ellipse(p:Pixel,width:number,height:number,color:string,angle=0){
    const c=this.c

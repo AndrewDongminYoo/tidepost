@@ -107,7 +107,7 @@ export class Studio{
  }
  find(){
    const [t,alarm]=this.now()
-   const near=specimens(t,alarm,this.log.boat)
+   const near=specimens(t,alarm,this.log.boat,this.log.chorus)
    const project=(p:{x:number;z:number},y:number)=>this.view.project(p,y)
    const ids=visibleSubjects(near,this.cam,innerWidth,innerHeight,project)
    const names=ids.map(id=>FIELD[id].name).join(' · ')

@@ -1,5 +1,5 @@
 import {dist,offset,TAU,type Point} from './math'
-import {flyingGulls,swimmingWhales} from './wild'
+import {type Chorus,flyingGulls,swimmingWhales} from './wild'
 import {ISLANDS} from './chart'
 
 export const FIELD=[
@@ -38,10 +38,10 @@ export function smallAnimals(t:number){
  return creatures
 }
 export interface Observation extends Point {id:number;height:number;radius:number}
-export function specimens(t:number,alarm:number,boat:Point):Observation[]{
+export function specimens(t:number,alarm:number,boat:Point,chorus?:Chorus):Observation[]{
  return [
   ...flyingGulls(t,alarm).map(g=>({id:0,x:g.x,z:g.z,height:g.y,radius:g.scale})),
-  ...swimmingWhales(t,alarm,boat).filter(w=>w.lift/w.scale>-.668).map(w=>({id:1,x:w.x,z:w.z,height:w.lift+.65*w.scale,radius:w.scale*2.38})),
+  ...swimmingWhales(t,chorus).filter(w=>w.lift/w.scale>-.668).map(w=>({id:1,x:w.x,z:w.z,height:w.lift+.65*w.scale,radius:w.scale*2.38})),
   ...smallAnimals(t).filter(v=>v.y>-.384).map(v=>({id:SPECIES.indexOf(v.kind),x:v.x,z:v.z,height:Math.max(v.y,0),radius:v.scale}))
  ]
 }

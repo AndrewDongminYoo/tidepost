@@ -23,3 +23,30 @@ test('all six observation areas are reachable and the subjects can be photograph
    assert.ok(ok,p.name)
  }
 })
+
+import {Chorus,nurseries} from '../src/game/wild'
+test('repeated horns and leaving the listening radius do not restart a whale dive',()=>{
+ const calls=new Chorus()
+ const home=nurseries[0]
+ assert.equal(calls.call(0,SPAWN),false)
+ const before=swimmingWhales(8)
+ assert.equal(calls.call(8,home),true)
+ assert.deepEqual(swimmingWhales(8,calls),before)
+ let last=before
+ let voices=0
+ for(let i=0;i<1800;i++){
+   const t=8+i/60
+   if(i%7===0&&i<940)calls.call(t,home)
+   if(calls.listen(t,home))voices++
+   const now=swimmingWhales(t,calls)
+   for(let k=0;k<now.length;k++){
+     assert.ok(Math.abs(now[k].lift-last[k].lift)<.036)
+     assert.ok(Math.abs(now[k].pitch-last[k].pitch)<.009)
+     assert.ok(Math.abs(now[k].phase-last[k].phase)<.012)
+     if(k>1)assert.equal(now[k].answer,0)
+   }
+   last=now
+ }
+ assert.equal(voices,3)
+ assert.deepEqual(swimmingWhales(39,calls),swimmingWhales(39))
+})

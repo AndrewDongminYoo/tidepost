@@ -1,8 +1,8 @@
 import {ISLANDS} from './chart'
-import {TAU,offset,dist,type Point} from './math'
+import {TAU,offset,dist,smoothstep,mix,type Point} from './math'
 
 export interface Bird extends Point{y:number;yaw:number;phase:number;wings:number;scale:number;roll:number}
-export interface Whale extends Point{yaw:number;phase:number;scale:number;lift:number;pitch:number;spout:number;dive:number}
+export interface Whale extends Point{yaw:number;phase:number;scale:number;lift:number;pitch:number;spout:number;dive:number;answer:number}
 
 export function flyingGulls(t:number,alarm=-100){
  const birds:Bird[]=[]
@@ -25,24 +25,59 @@ export function flyingGulls(t:number,alarm=-100){
 }
 
 export const nurseries=[{x:31,z:61},{x:-33,z:7},{x:53,z:-75},{x:91,z:59},{x:-59,z:-52}]
-export function swimmingWhales(t:number,alarm=-100,boat?:Point){
+interface Note {pod:number;start:number}
+export class Chorus {
+ private notes:Note[]=[]
+ private nextVoice=Infinity
+ private pod=-1
+ get responding(){return this.pod!==-1}
+ call(t:number,boat:Point){
+   const pod=nurseries.findIndex(n=>dist(n,boat)<38)
+   if(pod===-1)return false
+   // Short horn taps are one greeting. A second sustained greeting crosses
+   // over the previous reply without moving the whales back to its start.
+   this.notes=this.notes.filter(n=>t>=n.start&&t-n.start<11)
+   if(this.notes.some(n=>n.pod===pod&&t-n.start<5.85))return false
+   this.notes.push({pod,start:t})
+   this.pod=pod
+   this.nextVoice=t+1.53
+   return true
+ }
+ listen(t:number,boat:Point){
+   if(t<this.nextVoice||this.pod===-1)return false
+   const home=nurseries[this.pod]
+   const hear=t-this.nextVoice<1.2&&dist(boat,home)<48
+   this.nextVoice=Infinity;this.pod=-1
+   return hear
+ }
+ intensity(pod:number,t:number){
+    let complement=1
+    for(const n of this.notes){
+      if(n.pod!==pod)continue
+      const a=t-n.start
+      complement*=1-smoothstep(.52,2.984,a)*(1-smoothstep(5.48,9.37,a))
+    }
+    return 1-complement
+ }
+}
+export function swimmingWhales(t:number,chorus?:Chorus){
  const whales:Whale[]=[]
  for(const [j,home] of nurseries.entries()){
     const a=t*.073+Math.PI*.547+j*1.432
     const yaw=a+Math.PI/2
     const center=offset(home,a,0,j===0?9:6.7)
-    const calling=boat&&dist(home,boat)<38&&t-alarm<8
-    const phase0=calling?(t-alarm)*TAU/8-Math.PI*.48:t*.61+2.237+j*1.231
+    const phase0=t*.61+2.237+j*1.231
     for(let i=0;i<(j%2===0?2:1);i++){
        const phase=phase0-i*.786
        const p=offset(center,yaw,-i*3.128,-i*3.62)
        const scale=(i===0?1:.548)*(j===0?1.07:.883)
        const rise=Math.sin(phase)
-       const lift=(-.67+rise*1.349)*scale
-       const pitch=.306*Math.cos(phase)
-       const spout=Math.pow(Math.max(0,Math.cos(phase-1.421)),12)
-       const dive=Math.pow(Math.max(0,Math.cos(phase-3.286)),7)
-       whales.push({...p,yaw,phase,scale,lift,pitch,spout,dive})
+       const answer=chorus?.intensity(j,t-i*.836)??0
+       const lift=mix(-.67+rise*1.349,.527+rise*.413,answer)*scale
+       const pitch=mix(.306*Math.cos(phase),.139+.095*Math.cos(phase),answer)
+       const spout=Math.max(Math.pow(Math.max(0,Math.cos(phase-1.421)),12),Math.pow(answer,6)*(.62+.333*Math.sin(phase*2.13)))
+       const dive=Math.pow(Math.max(0,Math.cos(phase-3.286)),7)*(1-answer)
+       whales.push({...p,yaw,phase,scale,lift,pitch,spout,dive,answer})
     }
  }
  return whales
