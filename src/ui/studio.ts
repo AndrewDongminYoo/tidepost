@@ -1,6 +1,6 @@
 import {asset} from '../assets/public'
 import {FIELD,specimens,visibleSubjects} from '../game/field'
-import {storePicture} from './observations'
+import {contactPrint,loadPicture,storePicture} from './observations'
 import {type Log} from '../game/log'
 import {ISLANDS} from '../game/chart'
 import {clamp,dist} from '../game/math'
@@ -21,6 +21,8 @@ export class Studio{
  private serial=0
  private lastNames=""
  private observed:number[]=[]
+ private alternatives=new Map<number,{previous:string;current:string;selected:boolean}>()
+ private photoSaved=true
  private settings={angle:0,pitch:.58,zoom:1}
  private oldFocus:HTMLElement|null=null
  private draft:PrintOptions|null=null
@@ -89,6 +91,7 @@ export class Studio{
    this.draft={...this.opts}
    this.opts={...this.opts,...line,layout:'classic',time:21,place:'등불섬',stamp:7,cropX:.5,cropY:.5,magnification:1}
    this.observed=[]
+   this.alternatives.clear()
    this.snapshot.width=photo.naturalWidth
    this.snapshot.height=photo.naturalHeight
    this.snapshot.getContext('2d')!.drawImage(photo,0,0)
@@ -101,6 +104,7 @@ export class Studio{
  }
  leave(){
    this.restoreDraft()
+   this.alternatives.clear()
    this.cam.photo=false
    this.cam.targetPitch=this.settings.pitch;this.cam.targetZoom=this.settings.zoom;this.cam.targetAzimuth=this.settings.angle
    this.cam.shiftX=this.cam.shiftZ=0
@@ -160,14 +164,22 @@ export class Studio{
     }
     const {ids,near}=this.find()
     this.observed=[]
+    this.alternatives.clear()
+    this.photoSaved=true
     for(const id of ids){
-      if(this.log.data.seen.includes(id))continue
       const candidates=near.filter(o=>o.id===id&&dist(o,this.cam)<=36).map(o=>this.view.project(o,o.height)).filter(p=>!p.clipped)
       const fromCenter=(p:{x:number;y:number})=>Math.hypot(p.x/innerWidth-.5,p.y/innerHeight-.5)
       const p=candidates.sort((a,b)=>fromCenter(a)-fromCenter(b))[0]
-      storePicture(id,out,p)
-      this.log.data.seen.push(id)
-      this.observed.push(id)
+      const closeup=[.62,1,.76,.664,.758,.645,.667,1.05][id]
+      const current=contactPrint(out,p,closeup)
+      const previous=this.log.data.seen.includes(id)?loadPicture(id):null
+      if(previous){
+        if(previous!==current)this.alternatives.set(id,{previous,current,selected:false})
+      }else{
+        if(!storePicture(id,current))this.photoSaved=false
+        if(!this.log.data.seen.includes(id))this.log.data.seen.push(id)
+        this.observed.push(id)
+      }
     }
     if(this.observed.length)this.log.save()
     this.editing=true
@@ -187,6 +199,9 @@ export class Studio{
       <div class="proof"><div class="crop-controls"><span>드래그로 구도 이동</span>${icon('ZoomOut',15)}<input type="range" min="1" max="2.2" step=".025" aria-label="사진 확대" value="${this.opts.magnification}">${icon('ZoomIn',15)}</div></div>
       <div class="edit-form">
        ${this.observed.length?'<div class="new-sighting">'+icon('Binoculars',17)+' 관찰 일지에 '+this.observed.map(i=>FIELD[i].name).join(' · ')+' 기록</div>':''}
+       ${[...this.alternatives].map(([id,shot])=>`<button class="replace-shot" data-do="pickShot-${id}" aria-pressed="false">
+         <img src="${shot.previous}" alt="수첩 사진">${icon('ArrowRight',14)}<img src="${shot.current}" alt="새 사진"><span><b>${FIELD[id].name}</b><small>수첩 사진 바꾸기</small></span>
+       </button>`).join('')}
        <div class="segments">${layouts.map((layout,i)=>`<button data-do="layout-${i}" aria-pressed="${this.opts.layout===layout}">${['가로 엽서','즉석 사진','원본'][i]}</button>`).join('')}</div>
        <div class="decorations">
          <label class="write">보낼 말 <span class="counter">${this.opts.message.length}/72</span>
@@ -204,7 +219,7 @@ export class Studio{
        </div>
        <div class="spacer"></div>
        <button class="button primary save-print" data-do="download" disabled>${icon('Download',19)} PNG 저장</button>
-       <div class="save-hint" role="status">이 기기에만 저장됩니다.</div>
+       <div class="save-hint" role="status">${this.photoSaved?'이 기기에만 저장됩니다.':'저장 공간이 부족해 이번 항해에서만 사진을 볼 수 있어요.'}</div>
       </div>
      </div>
     </section>
@@ -242,6 +257,17 @@ export class Studio{
     case 'zoomOut':this.cam.magnify(1/1.23);return
     case 'resetCam':this.cam.reset();return
     case 'snap':await this.snap();return
+    case 'pickShot':{
+       const shot=this.alternatives.get(id)
+       if(!this.editing||!shot)return
+       shot.selected=!shot.selected
+       const button=this.host.querySelector<HTMLButtonElement>('[data-do="'+cmd+'"]')!
+       button.setAttribute('aria-pressed',String(shot.selected))
+       button.querySelector('small')!.textContent=shot.selected?'이전 사진으로':'수첩 사진 바꾸기'
+       const saved=storePicture(id,shot.selected?shot.current:shot.previous)
+       this.host.querySelector('.save-hint')!.textContent=!saved?'저장 공간이 부족해 이번 항해에서만 사진을 볼 수 있어요.':shot.selected?'새 사진을 수첩에 담았습니다.':'이전 사진으로 돌아갔어요.'
+       return
+    }
     case 'seal':this.opts.stamp=-1;break
     case 'stamp':this.opts.stamp=id;break
     case 'layout':this.opts.layout=layouts[id];if(this.opts.magnification===1)this.opts.cropY=id===0&&innerWidth>=innerHeight?.21:.50;break

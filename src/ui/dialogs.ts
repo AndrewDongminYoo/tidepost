@@ -1,3 +1,4 @@
+import {albumPage,fillAlbum,printAlbum} from './album'
 import {starPage,starLink} from './starbook'
 import {travelPage,fillTravel,printTravel} from './travel'
 import thirdParty from '../assets/THIRD_PARTY_NOTICES.txt?raw'
@@ -16,10 +17,10 @@ import {cancellation,stamp} from './stamps'
 import {atlas,drawChart} from './atlas'
 import './dialogs.css'
 import './atlas.css'
-export type Panel='stars'|'travel'|'credits'|'transfer'|'incoming'|'field'|'letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
+export type Panel='album'|'stars'|'travel'|'credits'|'transfer'|'incoming'|'field'|'letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
 type Tabs='field'|'stamps'|'mail'|'bottles'
 const titles:Record<Panel,[Icon,string]>={
- stars:['Sparkles','꼬리별을 찾아서'],travel:['Compass','나의 항해도'],credits:['BookOpen','제작과 라이선스'],transfer:['Save','항해 기록 옮기기'],incoming:['FolderOpen','기록 확인'],field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
+ album:['Album','바다 사진첩'],stars:['Sparkles','꼬리별을 찾아서'],travel:['Compass','나의 항해도'],credits:['BookOpen','제작과 라이선스'],transfer:['Save','항해 기록 옮기기'],incoming:['FolderOpen','기록 확인'],field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
  map:['Map','항해 지도'],journal:['NotebookTabs','우편 수첩'],options:['Settings2','항해 설정'],time:['Sun','시간과 날씨'],
  help:['CircleHelp','조작 방법'],visit:['Anchor','섬에 머물기'],collect:['Waves','유리병 편지'],
  about:['Ship','파도우체국'],ending:['Star','일곱 섬의 저녁 식탁'],restart:['RotateCcw','항해를 처음부터']
@@ -105,6 +106,7 @@ export class Dialogs{
      ${circle('close','닫기','X','small',20)}
    </div>
    <div class="pages">${body}</div>`
+   if(type==='album')void fillAlbum(this.dlg,this.log)
    if(type==='travel')void fillTravel(this.dlg,this.log,this.darkSea)
    if(type==='map')drawChart(this.dlg.querySelector('canvas')!,this.log,this.selection)
    if(!this.dlg.open)this.dlg.showModal()
@@ -114,12 +116,16 @@ export class Dialogs{
     if(focusAction)this.dlg.querySelector<HTMLElement>('[data-do="'+focusAction+'"]')?.focus({preventScroll:true})
    }else this.dlg.querySelector('.pages')!.scrollTop=0
  }
- print(){if(this.current==='travel')void printTravel(this.dlg)}
+ print(){
+   if(this.current==='travel')void printTravel(this.dlg)
+   else if(this.current==='album')void printAlbum(this.dlg)
+ }
  refresh(){if(this.current)this.open(this.current,true)}
  private contents(type:Panel){
    const log=this.log,{data:s,boat:b}=log
    switch(type){
     case 'travel':return travelPage(log,this.darkSea)
+    case 'album':return albumPage(log)
     case 'stars':return starPage(log)
     case 'transfer':return transferPanel(log,this.fileMessage)
     case 'incoming':return confirmTransfer(this.incoming!)

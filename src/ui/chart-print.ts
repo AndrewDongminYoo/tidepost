@@ -236,8 +236,9 @@ function renderPrint(c:Ink,log:Log,dark:boolean,islands:Picture[],ship:Picture,s
  })
  line(c,69,2131,1730,2131,'#987c5385')
  const dice=random(668)
- for(let i=0;i<8;i++){
-    const x=163+i*211
+ const total=log.tailStar?9:8
+ for(let i=0;i<total;i++){
+    const x=900+(i-(total-1)/2)*(log.tailStar?186:211)
     c.save();c.translate(x,2244)
     if(i<stamps.length){
       c.rotate(dice(-.111,.111));c.shadowBlur=10;c.shadowColor='#46341536';c.shadowOffsetY=6
@@ -259,7 +260,7 @@ export async function paintChart(canvas:HTMLCanvasElement,log:Log,dark:boolean){
  }
  const [islands,ship,seal,stamps]=await Promise.all([
    Promise.all(ISLANDS.map(k=>load('island-'+k.id))),load('boat'),artwork(-1),
-   Promise.all(Array.from({length:log.data.chapter},(_,i)=>artwork(i))),
+   Promise.all(Array.from({length:log.data.chapter+Number(log.tailStar)},(_,i)=>artwork(i))),
    document.fonts.load('400 40px Pen','파도우체국'),
    document.fonts.load('400 40px Heading','우편선이 지나온 길')
  ])

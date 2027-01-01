@@ -163,12 +163,14 @@ export class Voyage {
    const info=(msg:string)=>hud.toast(msg)
    switch(key){
      case 'escape':case 'close':
-        if(d.current==='archive'||d.current==='field'||d.current==='travel')this.open('journal')
+        if(d.current==='album')this.action('tab-field')
+        else if(d.current==='archive'||d.current==='field'||d.current==='travel')this.open('journal')
         else if(d.current)this.close()
         else if(b.target)this.action('stop')
         else if(s.mark&&!l.deliveryCourse)this.action('unmark')
         else this.open('options')
         break
+     case 'album':if(s.seen.length)this.open('album');break
      case 'stars':
        if(l.done)this.open('stars')
        break

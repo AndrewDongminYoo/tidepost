@@ -1,7 +1,6 @@
 import {pictureUrl,type Archive} from '../game/archive'
 import {FIELD} from '../game/field'
 import {type Log} from '../game/log'
-import {type SceneView} from '../view/camera'
 import {icon} from './icons'
 
 const PREFIX='tidepost-encounter-'
@@ -30,22 +29,25 @@ export function restorePictures(photos:Archive['photos']){
  }
  return saved
 }
-export function storePicture(id:number,src:HTMLCanvasElement,point:{x:number;y:number}){
+export function contactPrint(src:HTMLCanvasElement,point:{x:number;y:number},framing=1){
  const canvas=document.createElement('canvas')
  canvas.width=440;canvas.height=308
  const c=canvas.getContext('2d')!
  const ratio=src.width/innerWidth
- const w=Math.min(src.width,Math.min(innerWidth*.525,500)*ratio,src.height/0.7)
+ const w=Math.min(src.width,Math.min(innerWidth*.633,494)*ratio*framing,src.height/0.7)
  const h=w*.7
  const x=Math.min(src.width-w,Math.max(0,point.x*ratio-w/2))
  const y=Math.min(src.height-h,Math.max(0,point.y*ratio-h/2))
  c.drawImage(src,x,y,w,h,0,0,440,308)
- const url=canvas.toDataURL('image/jpeg',.816)
+ return canvas.toDataURL('image/jpeg',.87)
+}
+export function storePicture(id:number,url:string){
  inMemory.set(id,url)
- try{localStorage.setItem(PREFIX+id,url)}catch{}
+ try{localStorage.setItem(PREFIX+id,url);return true}catch{return false}
 }
 export function observationList(log:Log){
- return `<div class="field-notes"><div class="field-intro">${icon('Binoculars',23)}<p>엽서 카메라에 생물을 담으면 첫 사진이 여기에 남아요.</p><b>${log.data.seen.length} / ${FIELD.length}</b></div>
+ return `<div class="field-notes"><div class="field-intro">${icon('Binoculars',23)}<p>엽서 카메라에 생물을 담으면 첫 사진이 여기에 남아요.</p><b>${log.data.seen.length} / ${FIELD.length}</b>
+ ${log.data.seen.length?`<button data-do="album" class="album-link">${icon('Album',16)} 사진첩</button>`:''}</div>
  <div class="gallery">${FIELD.map((f,id)=>{
    const seen=log.data.seen.includes(id)
    const picture=seen?loadPicture(id):null
