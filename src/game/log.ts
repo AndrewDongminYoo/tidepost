@@ -1,3 +1,4 @@
+import {forecast,type WindMode} from './weather'
 import {Compass,type Mark,validMark,markInfo,portMark} from './compass'
 import {Chorus} from './wild'
 import {FIELD} from './field'
@@ -19,6 +20,7 @@ export interface Save {
  distance:number
  seconds:number
  sailing:boolean
+ wind:WindMode
  air:'clear'|'rain'|'snow'
  time:DayMode
  mode:Mode
@@ -28,7 +30,7 @@ export interface Save {
 }
 export const STORAGE_KEY='tidepost-v1'
 export function initial():Save{
- return {version:1,mark:null,chapter:0,found:[],seen:[],pos:{...SPAWN},distance:0,seconds:0,sailing:false,air:'clear',time:'auto',mode:'auto',sound:true,music:true,reduced:false}
+ return {version:1,mark:null,chapter:0,found:[],seen:[],pos:{...SPAWN},distance:0,seconds:0,sailing:false,wind:'auto',air:'clear',time:'auto',mode:'auto',sound:true,music:true,reduced:false}
 }
 export function recover(raw:string|null):Save {
  const fallback=initial()
@@ -48,6 +50,7 @@ export function recover(raw:string|null):Save {
    for(const key of ['music','sound','reduced','sailing'] as const){
      if(typeof data[key]==='boolean') fallback[key]=data[key]
    }
+   if(['auto','calm','fresh'].includes(data.wind))fallback.wind=data.wind
    if(['auto','noon','dusk','night'].includes(data.time))fallback.time=data.time
    if(['auto','light','full'].includes(data.mode))fallback.mode=data.mode
    if(['clear','rain','snow'].includes(data.air))fallback.air=data.air
@@ -58,6 +61,7 @@ export function fromBrowser(){
  try{return recover(localStorage.getItem(STORAGE_KEY))}catch{return initial()}
 }
 export class Log {
+ sea=forecast(0)
  readonly compass=new Compass()
  readonly chorus=new Chorus()
  get mark(){return this.data.mark??(this.letter?portMark(this.letter.island):null)}

@@ -1,3 +1,5 @@
+import swell from '../sea/waves.glsl?raw'
+import type {SeaState} from '../game/weather'
 import * as T from 'three'
 import type {Foam} from '../game/wake'
 
@@ -9,15 +11,15 @@ export class WakePoints {
  private xyz=new T.BufferAttribute(new Float32Array(this.capacity*3),3).setUsage(T.DynamicDrawUsage)
  private data=new T.BufferAttribute(new Float32Array(this.capacity*3),3).setUsage(T.DynamicDrawUsage)
  private material=new T.ShaderMaterial({
-   uniforms:{height:{value:1},night:{value:0},seconds:{value:0}},
+   uniforms:{flow:{value:new T.Vector2(.89,-.45)},waves:{value:.34},height:{value:1},night:{value:0},seconds:{value:0}},
    depthTest:true,depthWrite:false,transparent:true,
-   vertexShader:`
+   vertexShader:swell+`
      attribute vec3 bubble;
      varying vec2 strength;
      uniform float height,seconds;
      void main(){
        vec3 p=position;
-       p.y+=.055*sin(.82*p.x+.58*p.z+1.25*seconds)+.034*sin(1.73*p.z-.46*p.x+1.71*seconds);
+       p.y+=seaHeight(p.xz,seconds);
        vec4 view=modelViewMatrix*vec4(p,1.);
        gl_Position=projectionMatrix*view;
        gl_PointSize=max(1.,height*projectionMatrix[1].y*bubble.x/max(.1,-view.z));
@@ -39,7 +41,7 @@ export class WakePoints {
    this.mesh.frustumCulled=false
    this.mesh.visible=false
  }
- update(spots:Foam[],height:number,night:number,time:number){
+ update(spots:Foam[],height:number,night:number,time:number,sea:SeaState){
    const n=Math.min(spots.length,this.capacity)
    this.mesh.visible=n>0
    if(!n)return
@@ -51,6 +53,7 @@ export class WakePoints {
    this.xyz.needsUpdate=this.data.needsUpdate=true
    this.geometry.setDrawRange(0,n)
    const u=this.material.uniforms
+   u.flow.value.set(sea.east,sea.south);u.waves.value=sea.waves
    u.height.value=height;u.night.value=night;u.seconds.value=time
  }
 }

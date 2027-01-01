@@ -37,8 +37,12 @@ vec3 seaColor(vec2 p,float t,vec3 view,float dist){
  float caustic=1.-smoothstep(.014,.065,abs(chop.g*.34+uv.b*.66-.45));
  water+=vec3(.164,.164,.09)*caustic*sand*(.3+swell.r*.67)*(1.-.73*night);
  vec2 n=vec2(wn,uv.b*.37+chop.g*.46+swell.g*.17)-.5;
+ float crest=seaHeight(p,t);
+ float fury=smoothstep(.04,.91,waves);
  float sw=sin(dot(w,vec2(.83,2.25))+2.3*t+soft*2.5);
  n+=.055*vec2(sw,sin(p.y*3.73+t*2.+p.x*.81));
+ n*=mix(.31,1.42,fury);
+ n+=vec2(crest,.21*crest+sw*.074)*waves;
  vec3 normal=normalize(vec3(n.x*.59,1.,n.y*.85));
  float fresnel=pow(1.-sat(dot(view,normal)),2.);
  vec3 sky=mix(vec3(.472,.846,.945),vec3(1.,.694,.51),sunset);
@@ -53,6 +57,8 @@ vec3 seaColor(vec2 p,float t,vec3 view,float dist){
  vec3 reflectedWater=reflected.rgb*.91+water*(1.-reflected.a*.91);
  float reflection=sat(.32+fresnel*.74+(.5-wn)*.21);
  water=mix(water,reflectedWater,reflection);
+ if(starlight>.005)water+=reflectionOfStars(view,p,n,caustic)*(1.-reflected.a);
+ water+=max(0.,crest)*vec3(.05,.25,.31)*(1.-.71*night);
  float shade=shadow(wp,vec3(0.,1.,0.));
  water*=mix(vec3(.43,.703,.801),vec3(1.),shade);
  vec2 q=p-ship;
@@ -61,11 +67,12 @@ vec3 seaColor(vec2 p,float t,vec3 view,float dist){
  water*=1.-.38*(1.-smoothstep(.57,1.46,footing));
  float light=pow(sat(glitter),98.)*sat(shade+.08);
  float shine=smoothstep(.36,.46,(uv.g+chop.g)*.47+soft*.15-.338);
- water+=mix(vec3(1.,1.,.9),vec3(1.,.618,.34),sunset)
+ water+=(.26+fury)*mix(vec3(1.,1.,.9),vec3(1.,.618,.34),sunset)
          *(light*.92+shine*(.37+light*1.1)*(.45+.55*sw*sw))*mix(1.,.48,night);
- water+=vec3(.37,.75,.83)*smoothstep(.68,.92,wn)*(.13+.61*abs(sw));
+ water+=vec3(.37,.75,.83)*smoothstep(.68,.92,wn)*(.13+.61*abs(sw))*(.27+fury);
  float coastWave=shore+uv.r*.28+sin(shore*3.-t*1.68+soft*5.)*.25;
- float foam=1.-smoothstep(.18,.36+chop.r*.29,coastWave);
+ float foam=1.-smoothstep(.18,.31+chop.r*.29+.39*fury,coastWave);
+ foam+=fury*.76*smoothstep(.21,.49,crest)*smoothstep(.52,.71,wn);
  float edge=sin(shore*6.26-t*2.65+soft*4.8+uv.r*2.)*.5+.5;
  foam+=smoothstep(.64,.745,edge*.37+uv.r*.31+chop.b*.32)*max(0.,1.-shore*.47);
  float lip=sin(footing*16.-t*2.25+wn*2.)*.5+.5;

@@ -156,7 +156,8 @@ export class Dialogs{
     case 'time':return `<div class="options-content">
       ${buttons('하늘빛','time',s.time,[['auto','자동','Clock3'],['noon','한낮','Sun'],['dusk','노을'],['night','밤','Moon']])}
       ${buttons('날씨','air',s.air,[['clear','맑음','Sun'],['rain','비','CloudRain'],['snow','눈','Snowflake']])}
-      <p class="note">자동으로 두면 항해하는 동안 약 9분마다 하루가 지나갑니다. 사진을 찍을 때는 시간이 잠시 멈춥니다.</p></div>
+      ${buttons('바람과 파도','wind',s.wind,[['auto','변화','Wind'],['calm','잔잔하게'],['fresh','세차게','Waves']])}
+      <p class="note">맑은 밤에 파도가 잦아들면 별빛이 바다에 비칩니다. 하늘빛을 자동으로 두면 항해 중 약 9분마다 하루가 지나갑니다.</p></div>
       <footer>${primary('close','항해로 돌아가기','Ship')}</footer>`
     case 'options':return `<div class="options-content">
       ${row('help','CircleHelp','조작 방법','방향키로 조종 · H 키로 뱃고동')}

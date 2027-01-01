@@ -1,3 +1,4 @@
+import {hullPose,forecast,surfaceAt} from '../game/weather'
 import {Wake} from '../game/wake'
 import {WakePoints} from './wake'
 import {Wildlife} from '../world/wildlife'
@@ -79,12 +80,14 @@ export class World implements SceneView {
 
    const {renderer,scene,ship,camera,focus,light,ocean}=this
    const sky=skyTime(hours)
+   const sea=log.sea=forecast(t,log.data.wind,log.data.air,sky.night)
+   const pose=hullPose(boat,t,sea)
    light.update(sky,t)
-   ship.position.set(boat.x,Math.sin(t*1.631)*.047,boat.z)
-   ship.rotation.set(Math.sin(t*1.345)*.014,boat.yaw,Math.sin(t*2.034)*.032-boat.turn*.08,'YXZ')
+   ship.position.set(boat.x,pose.lift,boat.z)
+   ship.rotation.set(pose.pitch,boat.yaw,pose.roll-boat.turn*.056,'YXZ')
    for(const [i,b] of this.buoys.entries()){
-     b.position.y=Math.sin(2*t+i)*.081
-     b.rotation.z=Math.sin(1.834*t+i*3)*.124
+     b.position.y=surfaceAt(BUOYS[i],t,sea)
+     b.rotation.z=Math.sin(1.834*t+i*3)*(.041+.169*sea.waves)
    }
    this.islands.forEach((i,j)=>i.update(t,log.data.chapter>j))
    focus.set(cam.x,cam.height,cam.z)
@@ -94,14 +97,14 @@ export class World implements SceneView {
    camera.lookAt(focus)
    camera.updateMatrixWorld()
    this.wildlife.update(t,focus,this.alarm,log.chorus)
-   ocean.update(boat,focus)
+   ocean.update(boat,focus,sea)
    this.foam.mesh.visible=false
    ocean.mesh.visible=false
    light.shadows(renderer,scene,focus)
    ocean.reflect(renderer,scene,camera,focus)
    ocean.mesh.visible=true
    this.wake.update(boat,t,log.data.reduced)
-   this.foam.update(this.wake.spots,this.el.height,sky.night,t)
+   this.foam.update(this.wake.spots,this.el.height,sky.night,t,sea)
    renderer.setClearColor(new T.Color().fromArray(light.uniforms.mist.value.toArray()).convertSRGBToLinear())
    this.finish.render(renderer,scene,camera,focus,sky.night)
  }

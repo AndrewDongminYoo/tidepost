@@ -1,3 +1,6 @@
+import swell from './waves.glsl?raw'
+import stars from './stars.glsl?raw'
+import {forecast} from '../game/weather'
 import * as T from 'three'
 import common from '../view/light.glsl?raw'
 import waterVS from './water.vert?raw'
@@ -14,15 +17,16 @@ export class Ocean {
    const surface=new T.PlaneGeometry(210,210,200,200)
    surface.rotateX(-Math.PI/2)
    const paint=new T.ShaderMaterial({
-     uniforms:{...light.uniforms,coast:{value:shallows()},span:{value:SPAN},reflectVP:{value:new T.Matrix4()},mirror:{value:this.mirror.texture},ship:{value:new T.Vector2()},heading:{value:0},cutout:{value:0},center:{value:new T.Vector2()}},
-     defines:{SOFT:1},vertexShader:waterVS,fragmentShader:common+waterFS
+     uniforms:{...light.uniforms,flow:{value:new T.Vector2(.89,-.45)},waves:{value:.34},starlight:{value:0},coast:{value:shallows()},span:{value:SPAN},reflectVP:{value:new T.Matrix4()},mirror:{value:this.mirror.texture},ship:{value:new T.Vector2()},heading:{value:0},cutout:{value:0},center:{value:new T.Vector2()}},
+     defines:{SOFT:1},vertexShader:swell+waterVS,fragmentShader:common+swell+stars+waterFS
    })
    this.mesh=new T.Mesh(surface,paint)
    this.mesh.renderOrder=2
  }
- update(boat:Boat,focus:T.Vector3){
+ update(boat:Boat,focus:T.Vector3,sea=forecast(0)){
    this.mesh.position.set(Math.round(focus.x),0,Math.round(focus.z))
    const u=this.mesh.material.uniforms
+   u.flow.value.set(sea.east,sea.south);u.waves.value=sea.waves;u.starlight.value=sea.glitter
    u.ship.value.set(boat.x,boat.z);u.heading.value=boat.yaw
  }
  reflect(renderer:T.WebGLRenderer,scene:T.Scene,view:T.PerspectiveCamera|T.OrthographicCamera,focus:T.Vector3){

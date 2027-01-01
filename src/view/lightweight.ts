@@ -1,3 +1,5 @@
+import {starWater} from './starlight'
+import {hullPose,forecast,surfaceAt,type SeaState} from '../game/weather'
 import {Wake} from '../game/wake'
 import {asset} from '../assets/public'
 import {BUOYS,ISLANDS,REEFS} from '../game/chart'
@@ -47,7 +49,7 @@ export class Lightweight implements SceneView{
  pick(p:Pixel){
    return {x:this.x+(p.x-this.w*.5)/this.scale,z:this.z+((p.y-this.h*.5)/this.scale-this.height*cos)/sin}
  }
- private sea(t:number){
+ private sea(t:number,sea:SeaState){
    const {ctx:c,scale:s,w,h}=this
    const a=this.project({x:0,z:0})
    const tile=this.assets.get('sea')!,tw=s*48,th=tw*tile.height/tile.width
@@ -57,14 +59,28 @@ export class Lightweight implements SceneView{
    if(y0>0)y0-=th
    for(let x=x0;x<w;x+=tw)for(let y=y0;y<h;y+=th)c.drawImage(tile,x,y,tw+1,th+1)
    c.fillStyle='#fffddd'
+   if(sea.waves>.53){
+    c.save()
+    c.globalCompositeOperation='screen'
+    const strength=(sea.waves-.53)*.596
+    const angle=Math.atan2(sea.south*sin,sea.east)
+    for(let i=0;i<439;i++){
+       const k=sparkles[i],cross=t*(.589+k.size*1.84)+k.phase
+       const x=((a.x+k.x*29+Math.sin(cross)*19)%(w+88)+w+88)%(w+88)-44
+       const y=((a.y+k.z*22+Math.cos(cross)*9)%(h+88)+h+88)%(h+88)-44
+       c.globalAlpha=Math.max(0,Math.sin(cross*.97))*strength*.628
+       c.beginPath();c.ellipse(x,y,(k.size+.023)*s*.14,(k.size+.195)*s*1.824,angle,0,TAU);c.fill()
+    }
+    c.restore()
+   }
    const minX=this.x-w/(2*s),maxX=this.x+w/(2*s)
    const minZ=this.z-h/(2*s*sin)-this.height*cos/sin,maxZ=minZ+h/(s*sin)
    for(const k of sparkles){
-     const q=Math.sin(t*(1.86+k.size*4)+k.phase)
+     const q=Math.sin(t*(.856+sea.waves*2.056+k.size*4)+k.phase)
      if(q<.27)continue
      const x=k.x+Math.sin(t*.648+k.phase)*.34,z=k.z+Math.sin(t*.66+k.phase)*.17
      const r=k.size*s*q
-     c.globalAlpha=(q-.27)*.85
+     c.globalAlpha=(q-.27)*(.293+.957*sea.waves)*(1-sea.glitter*.89)
      for(let i=x+Math.ceil((minX-x)/58)*58;i<maxX;i+=58)for(let j=z+Math.ceil((minZ-z)/77)*77;j<maxZ;j+=77){
        const x1=a.x+s*i,y1=a.y+s*j*sin
        c.beginPath();c.ellipse(x1,y1,r,Math.max(.41,r*.163),-.157,0,TAU);c.fill()
@@ -104,7 +120,8 @@ export class Lightweight implements SceneView{
    const sprite=this.assets.get('boat')!
    const frame=(Math.round(b.yaw/TAU*48)+48)%48
    const sx=frame%8*320,sy=Math.floor(frame/8)*320
-   const p=this.project(b,meta.boat[0].h+.068*Math.sin(t*2.057))
+   const pose=hullPose(b,t,log.sea)
+   const p=this.project(b,meta.boat[0].h+pose.lift)
    const waterline=this.project(b)
    c.save()
    c.translate(waterline.x,waterline.y)
@@ -126,7 +143,7 @@ export class Lightweight implements SceneView{
    c.restore()
    c.save()
    c.translate(p.x,p.y)
-   c.rotate(Math.sin(t*1.991)*.018+b.turn*.012)
+   c.rotate(pose.roll*Math.cos(b.yaw)-pose.pitch*Math.sin(b.yaw)+b.turn*.012)
    c.drawImage(sprite,sx,sy,320,320,-4*s,-4*s,8*s,8*s)
    c.restore()
  }
@@ -134,11 +151,13 @@ export class Lightweight implements SceneView{
    this.x=cam.x;this.z=cam.z;this.height=cam.height;this.scale=cam.scale
    const {ctx:c,w,h,scale:s}=this
    const sky=skyTime(log.hours)
-   this.sea(t)
+   const sea=log.sea=forecast(t,log.data.wind,log.data.air,sky.night)
+   this.sea(t,sea)
+   starWater(c,w,h,t,cam,sea)
    this.wake.update(log.boat,t,log.data.reduced)
    c.fillStyle=sky.night>.556?'#7ae4ee':'#f0ffff'
    for(const dot of this.wake.spots){
-     const p=this.project(dot,dot.y)
+     const p=this.project(dot,dot.y+surfaceAt(dot,t,sea))
      const radius=dot.r*s
      c.globalAlpha=dot.alpha
      c.beginPath();c.ellipse(p.x,p.y,radius,radius*dot.flat,0,0,TAU);c.fill()
@@ -163,7 +182,7 @@ export class Lightweight implements SceneView{
     if(q.x<0||q.y<0||q.x>w||q.y>h+64)continue
     list.push({z:k.z,paint:()=>{
        c.save()
-       c.translate(q.x,q.y+Math.sin(t*2+k.x)*s*.056);c.scale(s,s);c.rotate(.06*Math.cos(t+k.z))
+       c.translate(q.x,q.y-surfaceAt(k,t,sea)*s*cos);c.scale(s,s);c.rotate(.06*Math.cos(t+k.z))
        c.fillStyle='#0347629c';c.beginPath();c.ellipse(.179,.105,.552,.263,-.48,0,TAU);c.fill()
        c.fillStyle=k.hue;c.beginPath();c.moveTo(-.467,-.1);c.lineTo(-.149,-.66);c.lineTo(.155,-.66);c.lineTo(.47,-.103);c.fill()
        c.beginPath();c.ellipse(0,-.11,.467,.276,0,0,TAU);c.fill()
@@ -181,7 +200,7 @@ export class Lightweight implements SceneView{
      c.globalAlpha=sky.sunset*.46;c.fillStyle=g;c.fillRect(0,0,w,h)
    }
    if(sky.night>.01){
-     c.globalAlpha=sky.night*.603;c.fillStyle='#001738';c.fillRect(0,0,w,h)
+     c.globalAlpha=sky.night*(.661-.083*sea.glitter);c.fillStyle='#001334';c.fillRect(0,0,w,h)
      c.globalAlpha=sky.night;c.globalCompositeOperation='screen'
      for(const k of ISLANDS){
        const p=this.project(k,k.height+1.161)

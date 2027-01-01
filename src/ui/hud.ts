@@ -1,3 +1,4 @@
+import {breezeName} from '../game/weather'
 import {asset} from '../assets/public'
 import {ISLANDS,REEFS} from '../game/chart'
 import {BOTTLES,CHAPTERS,nextPort} from '../game/mail'
@@ -21,6 +22,9 @@ export function timeText(hours:number){
 
 export class HUD {
  private dom:HTMLElement
+ private breeze:HTMLButtonElement
+ private airReadout:HTMLElement
+ private vane:HTMLElement
  private readout:HTMLElement
  private compass:HTMLCanvasElement
  private ticket:HTMLElement
@@ -57,6 +61,7 @@ export class HUD {
     <button class="beacon" id="beacon"><span class="pin-name"></span><span class="pin-dot">${mailIcon}</span><i></i></button>
     <button class="side-course" id="course" data-do="go" hidden></button>
     <div class="helm" id="helm">
+       <button class="breeze" data-do="time" aria-label="풍향과 풍속"><span>${icon('Navigation',14)}</span><b></b></button>
        <button data-do="map" class="minimap" aria-label="항해 지도 확대">
         <canvas width="348" height="348"></canvas>
         <span class="bearing">N</span>
@@ -74,6 +79,9 @@ export class HUD {
    <div id="photoUI" hidden></div>
    <div id="popup"></div>`
    this.dom=root.querySelector('#hud')!
+   this.breeze=root.querySelector('.breeze')!
+   this.vane=this.breeze.querySelector('span')!
+   this.airReadout=this.breeze.querySelector('b')!
    this.readout=root.querySelector('.knots')!
    this.clock=root.querySelector('#clock')!
    this.compass=root.querySelector('canvas')!
@@ -296,6 +304,16 @@ export class HUD {
    if(t-this.lastFrame>.08||t<this.lastFrame){
     this.lastFrame=t
     this.navigation()
+    const weather=this.log.sea
+    const speed=weather.wind.toFixed(1)
+    const desc=weather.bearing+' '+speed+' m/s'
+    if(this.breeze.dataset.desc!==desc){
+     this.breeze.dataset.desc=desc
+     this.airReadout.innerHTML=weather.bearing+' '+speed+' <small>m/s</small>'
+     this.breeze.title=desc+' · '+breezeName(weather.waves)+' · 파고 '+weather.swell.toFixed(1)+' m'
+     this.breeze.setAttribute('aria-label',this.breeze.title+' · 시간과 날씨 열기')
+    }
+    this.vane.style.transform='rotate('+(Math.PI-weather.direction+this.cam.azimuth-.785)+'rad)'
     this.ticket.querySelector('#distance')!.textContent=docked?'도착':d?distanceText(guide.distance):'8 / 8'
     this.readout.innerHTML=Math.abs(b.speed*1.94).toFixed(1)+' <small>kn</small>'
     // Keep the same element from pointerdown through pointerup, even while sailing.

@@ -51,10 +51,11 @@ export class Sounds{
       this.music.play().catch(()=>{this.playing=false})
    }
  }
- update(dt:number,speed:number,quiet:boolean){
+ update(dt:number,speed:number,quiet:boolean,waves:number){
    if(!this.active)return
    this.fade=clamp(this.fade+(quiet?-.64:1.43)*dt,.51,1)
-   this.bay.volume=.31+.23*clamp(speed/8)
+   this.bay.volume=.173+.242*clamp(speed/8)+.253*waves
+   this.harbor.volume=.262+.158*waves
    this.music.volume=(this.whale.paused?.368:.168)*this.fade
    if(this.rest>0){this.rest-=dt;if(this.rest<=0)this.begin()}
  }

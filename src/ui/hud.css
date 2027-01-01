@@ -147,3 +147,20 @@
  #greet{bottom:calc(var(--bottom) + 149px)}
  .ticket-act .button.primary{padding:0 6px;font-size:12px}
 }
+.breeze{position:absolute;right:16px;bottom:calc(100% + 21px);width:116px;white-space:nowrap;padding:6px 7px;gap:6px;background:#103c53dc;color:var(--paper);font-size:13px;line-height:1.25;border-radius:20px;box-shadow:0 3px 7px #12354a45}
+.breeze b{font-weight:670;font-family:Digits,Port,sans-serif}
+.breeze small{font-size:.81em}
+.breeze span{color:#ffdb84}
+.breeze .glyph{fill:#ffdb84}
+@media(max-width:1050px){
+ .breeze{right:8px;width:108px;font-size:12px}
+}
+@media(max-width:720px),(max-height:560px){
+ .breeze{right:0;width:103px;font-size:11px;bottom:calc(100% + 16px);gap:4px}
+}
+@media(max-width:540px){
+ .breeze{position:fixed;right:auto;left:calc(var(--edge) + 80px);top:calc(var(--top) + 49px);bottom:auto;height:29px;width:102px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .breeze{width:90px;font-size:10px}
+}

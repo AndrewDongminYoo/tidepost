@@ -228,6 +228,9 @@ export class Voyage {
        if(!value)this.open('time')
        else {s.time=value as DayMode;l.save();d.refresh()}
        break
+     case 'wind':
+        s.wind=value as Save['wind'];l.save();d.refresh()
+        break
      case 'air':
         s.air=value as Save['air'];l.save();d.refresh()
         break
@@ -303,7 +306,7 @@ export class Voyage {
        this.draw(dt)
        this.lastDraw=ms
      }
-     this.audio.update(dt,Math.abs(b.speed),this.pause)
+     this.audio.update(dt,Math.abs(b.speed),this.pause,l.sea.waves)
    }
    if(!this.staticMode)requestAnimationFrame(this.frame)
  }
