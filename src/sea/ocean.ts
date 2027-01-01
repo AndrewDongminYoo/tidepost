@@ -1,3 +1,5 @@
+import {coralTexture} from '../view/lagoon'
+import {gardens} from '../game/shallows'
 import swell from './waves.glsl?raw'
 import stars from './stars.glsl?raw'
 import {forecast} from '../game/weather'
@@ -16,9 +18,12 @@ export class Ocean {
  constructor(private light:Lighting){
    const surface=new T.PlaneGeometry(210,210,200,200)
    surface.rotateX(-Math.PI/2)
+   const coral=new T.CanvasTexture(coralTexture(0))
+   coral.flipY=false
+   const locations=gardens.map(g=>new T.Vector3(g.x,g.z,g.radius))
    const paint=new T.ShaderMaterial({
-     uniforms:{...light.uniforms,flow:{value:new T.Vector2(.89,-.45)},waves:{value:.34},starlight:{value:0},coast:{value:shallows()},span:{value:SPAN},reflectVP:{value:new T.Matrix4()},mirror:{value:this.mirror.texture},ship:{value:new T.Vector2()},heading:{value:0},cutout:{value:0},center:{value:new T.Vector2()}},
-     defines:{SOFT:1},vertexShader:swell+waterVS,fragmentShader:common+swell+stars+waterFS
+     uniforms:{...light.uniforms,coral:{value:coral},gardens:{value:locations},flow:{value:new T.Vector2(.89,-.45)},waves:{value:.34},starlight:{value:0},coast:{value:shallows()},span:{value:SPAN},reflectVP:{value:new T.Matrix4()},mirror:{value:this.mirror.texture},ship:{value:new T.Vector2()},heading:{value:0},cutout:{value:0},center:{value:new T.Vector2()}},
+     defines:{SOFT:1,GARDEN_COUNT:gardens.length},vertexShader:swell+waterVS,fragmentShader:common+swell+stars+waterFS
    })
    this.mesh=new T.Mesh(surface,paint)
    this.mesh.renderOrder=2

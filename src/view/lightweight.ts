@@ -1,3 +1,6 @@
+import {rafts} from '../game/shallows'
+import {floatingOtter,coralWater} from './lagoon'
+import {marineLife} from './creatures'
 import {starWater} from './starlight'
 import {hullPose,forecast,surfaceAt,type SeaState} from '../game/weather'
 import {Wake} from '../game/wake'
@@ -154,6 +157,9 @@ export class Lightweight implements SceneView{
    const sea=log.sea=forecast(t,log.data.wind,log.data.air,sky.night)
    this.sea(t,sea)
    starWater(c,w,h,t,cam,sea)
+   coralWater(c,this,cam,t,sky.night,log.boat)
+   marineLife(c,this,cam,t,0)
+   for(const k of rafts(t))floatingOtter(c,this,cam,k,t,0)
    this.wake.update(log.boat,t,log.data.reduced)
    c.fillStyle=sky.night>.556?'#7ae4ee':'#f0ffff'
    for(const dot of this.wake.spots){

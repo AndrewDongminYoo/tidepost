@@ -11,7 +11,7 @@ try{
  await page.waitForFunction(()=>window.app?.log)
  const action=async cmd=>page.evaluate(cmd=>app.action(cmd),cmd)
  const click=async cmd=>page.locator('button[data-do="'+cmd+'"]:visible').first().click()
- for(let i=0;i<6;i++){
+ for(let i=0;i<8;i++){
    await action('tab-field')
    await click('field-'+i)
    await click('spot-'+i)
@@ -43,7 +43,7 @@ try{
  await page.waitForSelector('.gallery')
  await page.waitForTimeout(750)
  console.log('Photos saved',await page.locator('.thumbnail img').count())
- assert.equal(await page.locator('.thumbnail img').count(),6)
+ assert.equal(await page.locator('.thumbnail img').count(),8)
  await page.screenshot({path:'artifacts/gallery.png'})
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

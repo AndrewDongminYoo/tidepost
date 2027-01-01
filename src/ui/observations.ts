@@ -35,12 +35,12 @@ export function storePicture(id:number,src:HTMLCanvasElement,point:{x:number;y:n
  try{localStorage.setItem(PREFIX+id,url)}catch{}
 }
 export function observationList(log:Log){
- return `<div class="field-notes"><div class="field-intro">${icon('Binoculars',23)}<p>엽서 카메라에 생물을 담으면 첫 사진이 여기에 남아요.</p><b>${log.data.seen.length} / 6</b></div>
+ return `<div class="field-notes"><div class="field-intro">${icon('Binoculars',23)}<p>엽서 카메라에 생물을 담으면 첫 사진이 여기에 남아요.</p><b>${log.data.seen.length} / ${FIELD.length}</b></div>
  <div class="gallery">${FIELD.map((f,id)=>{
    const seen=log.data.seen.includes(id)
    const picture=seen?loadPicture(id):null
    return `<button data-do="field-${id}" class="sighting">
-     <span class="thumbnail" style="--shell:${f.color}">${picture?'<img src="'+picture+'" alt="">':icon(id===0?'Wind':id===1?'Waves':id===5?'Sparkles':'Fish',32,1.56)}</span>
+     <span class="thumbnail" style="--shell:${f.color}">${picture?'<img src="'+picture+'" alt="">':icon(id===0?'Wind':id===1?'Waves':id===5?'Sparkles':id===6?'Shell':id===7?'Waves':'Fish',32,1.56)}</span>
      <span>${f.name}</span>
      <small>${seen?icon('Check',13)+' 관찰 완료':icon('MapPin',13)+' 단서 보기'}</small>
    </button>`

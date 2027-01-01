@@ -1,3 +1,5 @@
+import {rafts} from '../game/shallows'
+import {floatingOtter,coralWater} from './lagoon'
 import {marineLife} from './creatures'
 import type {Rig,SceneView} from './camera'
 import type {Log} from '../game/log'
@@ -9,7 +11,11 @@ export class Animals{
  draw(log:Log,t:number,alarm:number,night:number){
   const {c,view:v,rig:r}=this,s=r.scale
   const b=log.boat
-  marineLife(c,v,r,t,night)
+  if(!r.light){
+    coralWater(c,v,r,t,night,b)
+    marineLife(c,v,r,t,night,b)
+    for(const k of rafts(t))if(dist(k,b)>3.32)floatingOtter(c,v,r,k,t,night)
+  }
   for(const w of swimmingWhales(t,log.chorus)){
     if(dist(w,r)>52)continue
     if(w.answer>.014){

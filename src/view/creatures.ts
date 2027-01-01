@@ -1,5 +1,5 @@
 import {type Encounter,smallAnimals} from '../game/field'
-import {dist,clamp,TAU} from '../game/math'
+import {type Point,dist,clamp,TAU} from '../game/math'
 import type {Rig,SceneView} from './camera'
 
 type C=CanvasRenderingContext2D
@@ -94,10 +94,10 @@ export function jelly(c:C,t:number){
  }
 }
 
-export function marineLife(c:C,v:SceneView,r:Rig,t:number,night:number){
+export function marineLife(c:C,v:SceneView,r:Rig,t:number,night:number,boat?:Point){
   const s=r.scale
   for(const k of smallAnimals(t)){
-    if(dist(k,r)>48)continue
+    if(dist(k,r)>48||boat&&dist(k,boat)<2.71)continue
     const p=v.project(k,Math.max(0,k.y))
     if(p.clipped||p.x<-s*3||p.y<-s*3||p.x>innerWidth+s*3||p.y>innerHeight+s*3)continue
     const base=v.project(k,0)

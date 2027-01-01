@@ -1,5 +1,6 @@
 varying vec3 wp;
-uniform sampler2D coast,mirror;
+uniform sampler2D coast,mirror,coral;
+uniform vec3 gardens[GARDEN_COUNT];
 uniform mat4 reflectVP;
 uniform vec2 ship;
 uniform float heading;
@@ -44,6 +45,18 @@ vec3 seaColor(vec2 p,float t,vec3 view,float dist){
  n*=mix(.31,1.42,fury);
  n+=vec2(crest,.21*crest+sw*.074)*waves;
  vec3 normal=normalize(vec3(n.x*.59,1.,n.y*.85));
+ // The coral bed lies below the reflection and foam. Its refracted color
+ // is dimmer when looking along the surface, and vanishes under opaque hulls.
+ for(int j=0;j<GARDEN_COUNT;j++){
+   vec3 bed=gardens[j];
+   vec2 q=(p-bed.xy)/bed.z;
+   if(dot(q,q)<1.06){
+     vec4 reef=texture2D(coral,q*.5+.5+n*.032);
+     vec3 tint=reef.rgb*mix(vec3(.974,1.,1.),vec3(.38,.513,.742),night);
+     tint+=vec3(.013,.097,.081)*caustic;
+     water=mix(water,tint,reef.a*(.44+.398*sat(view.y*1.31)));
+   }
+ }
  float fresnel=pow(1.-sat(dot(view,normal)),2.);
  vec3 sky=mix(vec3(.472,.846,.945),vec3(1.,.694,.51),sunset);
  sky=mix(sky,vec3(.14,.263,.447),night);

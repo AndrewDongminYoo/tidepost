@@ -1,3 +1,4 @@
+import {rafts,gardens} from '../src/game/shallows'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {safe,route} from '../src/game/navigation'
@@ -7,12 +8,12 @@ import {SPAWN} from '../src/game/chart'
 
 test('all sea creatures swim clear of islands and reefs over a full cycle',()=>{
  for(let i=0;i<1520;i++){
-  for(const p of [...smallAnimals(i/5),...swimmingWhales(i/5)]){
+  for(const p of [...smallAnimals(i/5),...rafts(i/5),...gardens,...swimmingWhales(i/5)]){
     assert.ok(safe(p),JSON.stringify(p))
   }
  }
 })
-test('all six observation areas are reachable and the subjects can be photographed',()=>{
+test('all eight observation areas are reachable and the subjects can be photographed',()=>{
  for(const [id,p] of FIELD.entries()){
    assert.ok(route(SPAWN,p.anchor).length>0)
    let ok=false

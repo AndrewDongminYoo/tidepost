@@ -1,3 +1,6 @@
+import {otter} from './otter'
+import {rafts} from '../game/shallows'
+import {surfaceAt,type SeaState} from '../game/weather'
 import * as T from 'three'
 import {type Bird,type Whale,type Chorus,flyingGulls,swimmingWhales} from '../game/wild'
 import {type Point,dist,TAU} from '../game/math'
@@ -103,8 +106,13 @@ export function humpback(material:T.Material){
 
 export class Wildlife {
  private birds:ReturnType<typeof gull>[]=[]
+ private otters:ReturnType<typeof otter>[]=[]
  private whales:ReturnType<typeof humpback>[]=[]
  constructor(scene:T.Scene,material:T.Material){
+    for(let i=0;i<6;i++){
+      const animal=otter(material)
+      this.otters.push(animal);scene.add(animal.root)
+    }
     for(let i=0;i<10;i++){
       const bird=gull(material)
       this.birds.push(bird);scene.add(bird.root)
@@ -114,7 +122,13 @@ export class Wildlife {
       this.whales.push(whale);scene.add(whale.root)
     }
  }
- update(t:number,focus:Point,alarm:number,chorus:Chorus){
+ update(t:number,focus:Point,alarm:number,chorus:Chorus,sea:SeaState){
+    const family=rafts(t)
+    this.otters.forEach((o,i)=>{
+      const k=family[i]
+      o.root.visible=dist(k,focus)<48
+      if(o.root.visible)o.update({...k,y:k.y+surfaceAt(k,t,sea)})
+    })
     const nearby=flyingGulls(t,alarm).filter(b=>dist(b,focus)<54)
     this.birds.forEach((o,i)=>{
       o.root.visible=!!nearby[i]
