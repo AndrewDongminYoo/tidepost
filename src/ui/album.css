@@ -1,11 +1,39 @@
-dialog.album{width:min(870px,calc(100vw - 32px))}
-.album .pages{background:#f7f2df;border-radius:0 0 22px 22px;padding:23px 28px 29px}
-.album-link{color:var(--paper);background:var(--fresh);border-radius:21px;padding:8px 14px;font-size:13px;font-weight:745;flex:none}
-.album-link:hover{background:var(--ink)}
-@media(max-width:530px){
- .field-intro>.glyph{display:none}
- .field-intro{gap:6px;flex-wrap:wrap}
- .field-intro p{min-width:158px}
- .album-link{padding:7px 10px;font-size:12px}
- .album .pages{padding:13px 20px 21px}
+dialog.album {
+  width: min(870px, calc(100vw - 32px));
+}
+.album .pages {
+  background: #f7f2df;
+  border-radius: 0 0 22px 22px;
+  padding: 23px 28px 29px;
+}
+.album-link {
+  color: var(--paper);
+  background: var(--fresh);
+  border-radius: 21px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 745;
+  flex: none;
+}
+.album-link:hover {
+  background: var(--ink);
+}
+@media (max-width: 530px) {
+  .field-intro > .glyph {
+    display: none;
+  }
+  .field-intro {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .field-intro p {
+    min-width: 158px;
+  }
+  .album-link {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .album .pages {
+    padding: 13px 20px 21px;
+  }
 }

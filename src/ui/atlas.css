@@ -1,74 +1,366 @@
-dialog.map{width:min(870px,calc(100vw - 36px))}
-.map .pages{padding:19px 25px 21px}
-.map-view{display:grid;grid-template-columns:minmax(0,1fr) 233px;gap:12px 21px;align-items:center}
-.chart{position:relative;aspect-ratio:1;width:100%;margin:auto;max-width:max(380px,calc(100dvh - 226px));border:2px solid #a7c9be;border-radius:18px;overflow:hidden}
-.chart canvas{display:block;width:100%;height:100%}
-.map-pin,.map-bottle,.you,.chart-north{position:absolute;display:flex;align-items:center;justify-content:center}
-.map-pin{width:64px;height:55px;margin-left:-32px;margin-top:-28px;border-radius:9px;color:#1b4556;z-index:3;font-size:13px}
-.map-pin span{display:inline-flex;justify-content:center;align-items:center;gap:4px;min-width:50px;background:var(--paper);box-shadow:0 2px 0 #3665546b,0 2px 6px #19425948;border-radius:8px;padding:6px 9px;white-space:nowrap}
-.map-pin:hover span{outline:2px solid var(--paper)}
-.map-pin.current span{color:var(--signal)}
-.map-pin.selected span{color:var(--paper);background:var(--signal)}
-.map-pin:nth-child(2){margin-top:-39px}
-.map-bottle{width:32px;height:32px;margin:-16px;z-index:2}
-.map-bottle i,.flask{display:inline-block;width:11px;height:16px;background:#297693;border:2px solid #fff7d8;box-shadow:0 1px 2px #22485660;transform:rotate(27deg);position:relative;border-radius:4px}
-.map-bottle i::after,.flask::after{content:'';position:absolute;width:5px;height:3px;background:#e9964a;border:1px solid #fff4d6;top:-5px;left:0}
-.map-bottle:hover i{transform:scale(1.33) rotate(24deg)}
-.you{color:var(--ink);pointer-events:none;filter:drop-shadow(0 1px 1px #0b46594a);transform:translate(-50%,-50%) rotate(calc(var(--az) - 45deg));z-index:4}
-.you .glyph{fill:var(--ink);stroke:#fff8e2;stroke-width:1.85}
-.chart-north{flex-direction:column;right:5%;top:3%;gap:0;color:var(--ink);font-family:Digits;font-weight:1000;line-height:1}
-.chart-list{display:flex;flex-direction:column;align-self:stretch;justify-content:space-between;gap:13px}
-.chart-place{padding:12px 4px 10px}
-.chart-place h3{margin:4px 0}
-.chart-place p{line-height:1.3;font-size:14px;font-weight:650;color:var(--muted)}
-.map-ports{flex:1;display:grid;grid-template-rows:repeat(7,minmax(36px,1fr))}
-.map-row{display:flex;justify-content:flex-start;align-items:center;gap:10px;padding:4px 11px;border-radius:9px;font-size:14px}
-.map-row b,.map-row i{font-family:Digits,Port,sans-serif;color:var(--muted);font-size:12px;font-weight:750}
-.map-row i{margin-left:auto;font-style:normal}
-.map-row.selected,.map-row:hover{background:#efe6cf}
-.map-row .glyph{color:var(--signal)}
-.map-key,.map-key span{display:flex;justify-content:center;gap:20px;align-items:center;margin-top:2px;color:#506f74;font-size:13px;font-weight:660}
-.map-key span{gap:6px}.map-key .flask{margin-right:3px}
-@media(max-width:720px),(max-height:530px){
- dialog.map{width:min(560px,calc(100vw - 31px))}.map .pages{padding:14px 16px 21px}
- .map-view{grid-template-columns:minmax(0,1fr);gap:13px}
- .map-ports{display:none}.chart{max-width:100%}
- .map-pin{font-size:11px}
- .map-pin span{padding:5px 6px;gap:2px;min-width:42px;border-radius:7px}.map-pin .glyph{width:11px}
- .chart-list{flex-direction:row;align-items:center;gap:5px}.chart-place{padding:0 0 0 2px}
- .chart-place h3{margin:2px 0}.chart-place p{font-size:12px}
- .chart-place .eyebrow{font-size:10px;letter-spacing:.055em}
- .chart-list .button{font-size:13px;padding:0 11px;gap:5px}
- .map-key{grid-row:2;gap:12px;margin-top:0}.map-key span{font-size:11px}.map-key .glyph{width:13px}
- .chart-north svg{width:18px;height:26px}.chart-north{font-size:12px}
- .you .glyph{width:19px;height:19px}
+dialog.map {
+  width: min(870px, calc(100vw - 36px));
 }
-.chart-actions{display:grid;gap:6px}
-.chart-auto{color:var(--muted);font-weight:650;font-size:13px;min-height:28px}
-.chart-auto:hover{text-decoration:underline}
-@media(max-width:720px),(max-height:530px){
- .chart-actions{gap:2px}.chart-auto{font-size:12px}
+.map .pages {
+  padding: 19px 25px 21px;
 }
-.chart-destination{position:absolute;pointer-events:none;color:var(--signal);filter:drop-shadow(0 2px 2px #15455448);transform:translate(-50%,-90%);z-index:2}
-.chart-destination .glyph{fill:#fff5d9;stroke-width:2.7}
-@media(max-width:360px){
- .map .journal-route{padding:8px;font-size:11px}
- .map .sheet-top{padding-inline:12px}
- .map .sheet-top h2{font-size:16px}
- .map .sheet-top h2>.glyph{display:none}
- .map .chart-place h3{font-size:20px}
- .map .chart-place p{font-size:11px}
- .map-key{gap:7px}
- .map-key span{gap:3px;font-size:10.5px}
- .map-pin span{padding:5px 4px;min-width:38px}
- .map-bottle{width:24px;height:24px;margin:-12px;z-index:4}
+.map-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 233px;
+  gap: 12px 21px;
+  align-items: center;
+}
+.chart {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  margin: auto;
+  max-width: max(380px, calc(100dvh - 226px));
+  border: 2px solid #a7c9be;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.chart canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.map-pin,
+.map-bottle,
+.you,
+.chart-north {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.map-pin {
+  width: 64px;
+  height: 55px;
+  margin-left: -32px;
+  margin-top: -28px;
+  border-radius: 9px;
+  color: #1b4556;
+  z-index: 3;
+  font-size: 13px;
+}
+.map-pin span {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 50px;
+  background: var(--paper);
+  box-shadow:
+    0 2px 0 #3665546b,
+    0 2px 6px #19425948;
+  border-radius: 8px;
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+.map-pin:hover span {
+  outline: 2px solid var(--paper);
+}
+.map-pin.current span {
+  color: var(--signal);
+}
+.map-pin.selected span {
+  color: var(--paper);
+  background: var(--signal);
+}
+.map-pin:nth-child(2) {
+  margin-top: -39px;
+}
+.map-bottle {
+  width: 32px;
+  height: 32px;
+  margin: -16px;
+  z-index: 2;
+}
+.map-bottle i,
+.flask {
+  display: inline-block;
+  width: 11px;
+  height: 16px;
+  background: #297693;
+  border: 2px solid #fff7d8;
+  box-shadow: 0 1px 2px #22485660;
+  transform: rotate(27deg);
+  position: relative;
+  border-radius: 4px;
+}
+.map-bottle i::after,
+.flask::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 3px;
+  background: #e9964a;
+  border: 1px solid #fff4d6;
+  top: -5px;
+  left: 0;
+}
+.map-bottle:hover i {
+  transform: scale(1.33) rotate(24deg);
+}
+.you {
+  color: var(--ink);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #0b46594a);
+  transform: translate(-50%, -50%) rotate(calc(var(--az) - 45deg));
+  z-index: 4;
+}
+.you .glyph {
+  fill: var(--ink);
+  stroke: #fff8e2;
+  stroke-width: 1.85;
+}
+.chart-north {
+  flex-direction: column;
+  right: 5%;
+  top: 3%;
+  gap: 0;
+  color: var(--ink);
+  font-family: Digits;
+  font-weight: 1000;
+  line-height: 1;
+}
+.chart-list {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: space-between;
+  gap: 13px;
+}
+.chart-place {
+  padding: 12px 4px 10px;
+}
+.chart-place h3 {
+  margin: 4px 0;
+}
+.chart-place p {
+  line-height: 1.3;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.map-ports {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(7, minmax(36px, 1fr));
+}
+.map-row {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 11px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.map-row b,
+.map-row i {
+  font-family: Digits, Port, sans-serif;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 750;
+}
+.map-row i {
+  margin-left: auto;
+  font-style: normal;
+}
+.map-row.selected,
+.map-row:hover {
+  background: #efe6cf;
+}
+.map-row .glyph {
+  color: var(--signal);
+}
+.map-key,
+.map-key span {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  align-items: center;
+  margin-top: 2px;
+  color: #506f74;
+  font-size: 13px;
+  font-weight: 660;
+}
+.map-key span {
+  gap: 6px;
+}
+.map-key .flask {
+  margin-right: 3px;
+}
+@media (max-width: 720px), (max-height: 530px) {
+  dialog.map {
+    width: min(560px, calc(100vw - 31px));
+  }
+  .map .pages {
+    padding: 14px 16px 21px;
+  }
+  .map-view {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  .map-ports {
+    display: none;
+  }
+  .chart {
+    max-width: 100%;
+  }
+  .map-pin {
+    font-size: 11px;
+  }
+  .map-pin span {
+    padding: 5px 6px;
+    gap: 2px;
+    min-width: 42px;
+    border-radius: 7px;
+  }
+  .map-pin .glyph {
+    width: 11px;
+  }
+  .chart-list {
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+  }
+  .chart-place {
+    padding: 0 0 0 2px;
+  }
+  .chart-place h3 {
+    margin: 2px 0;
+  }
+  .chart-place p {
+    font-size: 12px;
+  }
+  .chart-place .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.055em;
+  }
+  .chart-list .button {
+    font-size: 13px;
+    padding: 0 11px;
+    gap: 5px;
+  }
+  .map-key {
+    grid-row: 2;
+    gap: 12px;
+    margin-top: 0;
+  }
+  .map-key span {
+    font-size: 11px;
+  }
+  .map-key .glyph {
+    width: 13px;
+  }
+  .chart-north svg {
+    width: 18px;
+    height: 26px;
+  }
+  .chart-north {
+    font-size: 12px;
+  }
+  .you .glyph {
+    width: 19px;
+    height: 19px;
+  }
+}
+.chart-actions {
+  display: grid;
+  gap: 6px;
+}
+.chart-auto {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 13px;
+  min-height: 28px;
+}
+.chart-auto:hover {
+  text-decoration: underline;
+}
+@media (max-width: 720px), (max-height: 530px) {
+  .chart-actions {
+    gap: 2px;
+  }
+  .chart-auto {
+    font-size: 12px;
+  }
+}
+.chart-destination {
+  position: absolute;
+  pointer-events: none;
+  color: var(--signal);
+  filter: drop-shadow(0 2px 2px #15455448);
+  transform: translate(-50%, -90%);
+  z-index: 2;
+}
+.chart-destination .glyph {
+  fill: #fff5d9;
+  stroke-width: 2.7;
+}
+@media (max-width: 360px) {
+  .map .journal-route {
+    padding: 8px;
+    font-size: 11px;
+  }
+  .map .sheet-top {
+    padding-inline: 12px;
+  }
+  .map .sheet-top h2 {
+    font-size: 16px;
+  }
+  .map .sheet-top h2 > .glyph {
+    display: none;
+  }
+  .map .chart-place h3 {
+    font-size: 20px;
+  }
+  .map .chart-place p {
+    font-size: 11px;
+  }
+  .map-key {
+    gap: 7px;
+  }
+  .map-key span {
+    gap: 3px;
+    font-size: 10.5px;
+  }
+  .map-pin span {
+    padding: 5px 4px;
+    min-width: 38px;
+  }
+  .map-bottle {
+    width: 24px;
+    height: 24px;
+    margin: -12px;
+    z-index: 4;
+  }
 }
 /* Keep the active bearing visible if two labels share a tiny chart. */
-.chart-destination{z-index:6}
-.map-pin{height:36px;margin-top:-18px}
-.map-pin:nth-child(2){margin-top:-29px}
-@media(max-width:720px),(max-height:530px){
- .map-pin{height:28px;margin-top:-14px;width:52px;margin-left:-26px}
- .map-pin:nth-child(2){margin-top:-25px}
- .map-bottle{z-index:4}
+.chart-destination {
+  z-index: 6;
+}
+.map-pin {
+  height: 36px;
+  margin-top: -18px;
+}
+.map-pin:nth-child(2) {
+  margin-top: -29px;
+}
+@media (max-width: 720px), (max-height: 530px) {
+  .map-pin {
+    height: 28px;
+    margin-top: -14px;
+    width: 52px;
+    margin-left: -26px;
+  }
+  .map-pin:nth-child(2) {
+    margin-top: -25px;
+  }
+  .map-bottle {
+    z-index: 4;
+  }
 }

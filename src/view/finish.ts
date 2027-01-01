@@ -1,11 +1,11 @@
 import * as T from 'three'
-const vertexShader=`
+const vertexShader = `
 varying vec2 tex;
 void main(){
  tex=uv;
  gl_Position=vec4(position,1.);
 }`
-const fragmentShader=`
+const fragmentShader = `
 varying vec2 tex;
 uniform sampler2D base,depth;
 uniform vec2 px;
@@ -59,28 +59,49 @@ void main(){
  gl_FragColor=vec4(c,orthogonal>.5?texture2D(base,tex).a:1.);
 }`
 export class Finish {
- private target=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),samples:4})
- private camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
- private material=new T.ShaderMaterial({
-   uniforms:{
-     base:{value:this.target.texture},depth:{value:this.target.depthTexture},
-     px:{value:new T.Vector2()},near:{value:0},far:{value:0},focus:{value:40},
-     orthogonal:{value:0},aperture:{value:.009},warmth:{value:0},night:{value:0}
-   },
-   vertexShader,fragmentShader,depthTest:false,depthWrite:false
- })
- private quad=new T.Mesh(new T.PlaneGeometry(2,2),this.material)
- render(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.PerspectiveCamera|T.OrthographicCamera,focus:T.Vector3,night:number,aperture=.01){
-   const w=renderer.domElement.width,h=renderer.domElement.height
-   this.target.setSize(w,h)
-   const u=this.material.uniforms
-   u.px.value.set(1/w,1/h);u.near.value=camera.near;u.far.value=camera.far
-   u.focus.value=camera.position.distanceTo(focus);u.night.value=night
-   u.aperture.value=aperture
-   u.orthogonal.value=camera instanceof T.OrthographicCamera?1:0
-   renderer.setRenderTarget(this.target)
-   renderer.render(scene,camera)
-   renderer.setRenderTarget(null)
-   renderer.render(this.quad,this.camera)
- }
+  private target = new T.WebGLRenderTarget(1, 1, { depthTexture: new T.DepthTexture(1, 1), samples: 4 })
+  private camera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  private material = new T.ShaderMaterial({
+    uniforms: {
+      base: { value: this.target.texture },
+      depth: { value: this.target.depthTexture },
+      px: { value: new T.Vector2() },
+      near: { value: 0 },
+      far: { value: 0 },
+      focus: { value: 40 },
+      orthogonal: { value: 0 },
+      aperture: { value: 0.009 },
+      warmth: { value: 0 },
+      night: { value: 0 },
+    },
+    vertexShader,
+    fragmentShader,
+    depthTest: false,
+    depthWrite: false,
+  })
+  private quad = new T.Mesh(new T.PlaneGeometry(2, 2), this.material)
+  render(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    camera: T.PerspectiveCamera | T.OrthographicCamera,
+    focus: T.Vector3,
+    night: number,
+    aperture = 0.01,
+  ) {
+    const w = renderer.domElement.width,
+      h = renderer.domElement.height
+    this.target.setSize(w, h)
+    const u = this.material.uniforms
+    u.px.value.set(1 / w, 1 / h)
+    u.near.value = camera.near
+    u.far.value = camera.far
+    u.focus.value = camera.position.distanceTo(focus)
+    u.night.value = night
+    u.aperture.value = aperture
+    u.orthogonal.value = camera instanceof T.OrthographicCamera ? 1 : 0
+    renderer.setRenderTarget(this.target)
+    renderer.render(scene, camera)
+    renderer.setRenderTarget(null)
+    renderer.render(this.quad, this.camera)
+  }
 }
