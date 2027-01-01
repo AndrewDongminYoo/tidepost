@@ -11,7 +11,6 @@ export class Controls{
  private hands=new Map<number,Hand>()
  private pinch=0
  private stick:HTMLElement
- private tap:((p:Pixel)=>void)|null=null
  enabled=true
  constructor(public log:Log,public cam:Rig,public view:SceneView,private action:(s:string)=>void){
    const el=view.el.parentElement!
@@ -36,7 +35,7 @@ export class Controls{
    el.addEventListener('pointerdown',e=>{
      if(view.unavailable||!this.enabled&&!cam.photo)return
      el.setPointerCapture(e.pointerId)
-     const type=cam.photo?(e.button===2||cam.light?'pan':'camera'):(e.button===2||e.button===1?'camera':'steer')
+     const type=cam.photo?(e.button===2||cam.light||e.pointerType==='touch'?'pan':'camera'):(e.button===2||e.button===1?'camera':'steer')
      this.hands.set(e.pointerId,{type,from:point(e),now:point(e),touch:e.pointerType!=='mouse',moved:false})
      if(this.hands.size>1){
        for(const h of this.hands.values()){h.moved=true;h.type='camera'}
@@ -76,10 +75,16 @@ export class Controls{
      const hand=this.hands.get(e.pointerId)
      if(!hand)return
      this.hands.delete(e.pointerId)
+     if(this.hands.size===1){
+       // Release a pinch without sending the boat towards the remaining finger.
+       for(const hand of this.hands.values()){
+         hand.from=hand.now
+         hand.type=cam.photo&&(hand.touch||cam.light)?'pan':'camera'
+       }
+     }
      this.stick.hidden=true
      if(hand.moved||e.button!==0||cam.photo||!this.enabled)return
      const pt=point(e)
-     if(this.tap){this.tap(pt);return}
      const p=this.view.pick(pt)
      if(!p)return
      if(dist(p,log.boat)<1.685){this.action('stop');return}

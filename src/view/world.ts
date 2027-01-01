@@ -1,3 +1,4 @@
+import {Blossom} from '../world/petals'
 import {Breeze} from '../game/wind'
 import {hullPose,forecast,surfaceAt} from '../game/weather'
 import {Wake} from '../game/wake'
@@ -20,6 +21,7 @@ import type {Boat} from '../game/boat'
 export class World implements SceneView {
  readonly finish=new Finish()
  readonly scene=new T.Scene()
+ private blossom=new Blossom(this.scene)
  readonly light=new Lighting()
  readonly ocean=new Ocean(this.light)
  readonly wake=new Wake()
@@ -119,6 +121,7 @@ export class World implements SceneView {
    camera.position.set(focus.x+d*Math.sin(cam.azimuth),focus.y+len*Math.sin(cam.pitch),focus.z+d*Math.cos(cam.azimuth))
    camera.lookAt(focus)
    camera.updateMatrixWorld()
+   this.blossom.update(focus,t,log,sky.night)
    this.wildlife.update(t,focus,this.alarm,log.chorus,sea)
    ocean.update(log,focus,sea,t)
    this.foam.mesh.visible=false

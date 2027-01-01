@@ -114,13 +114,17 @@ export class Studio{
  private viewfinder(){
    this.editing=false
    this.lastNames=''
+   const touch=matchMedia('(pointer:coarse)').matches
+   const hint=touch
+      ? this.cam.light?'밀어서 구도 이동 · 두 손가락으로 확대':'한 손가락으로 구도 이동 · 두 손가락으로 회전과 확대'
+      : (this.cam.light?'밀어서 구도 이동':'왼쪽 드래그로 회전 · 오른쪽 드래그로 구도 이동')+' · 휠로 확대'
    this.host.innerHTML=`<div class="shutter-head">
      <span>${icon('Camera',21)} 엽서 카메라</span>
      ${circle('escape','돌아가기','X')}
     </div>
     <div class="subject-names" hidden></div>
     <div class="finder-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="shutter-commands"><span class="advice">${this.cam.light?'밀어서 구도 이동':'왼쪽 드래그로 회전 · 오른쪽 드래그로 이동'} · 휠 또는 두 손가락으로 확대</span>
+    <div class="shutter-commands"><span class="advice">${hint}</span>
     <div class="flex">${circle('zoomOut','축소','Minus')}${circle('zoomIn','확대','Plus')}
     <button class="shutter" aria-label="사진 찍기" data-do="snap"></button>
     ${circle('resetCam','시점 초기화','RotateCcw')}${circle('grid','안내선','ScanLine')}</div></div>`

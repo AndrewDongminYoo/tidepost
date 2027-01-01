@@ -5,6 +5,7 @@ import {rafts} from '../game/shallows'
 import {floatingOtter,coralWater} from './lagoon'
 import {marineLife} from './creatures'
 import {drawMoonpool} from './moonpool'
+import {petals} from '../game/blossom'
 import {starWater} from './starlight'
 import {hullPose,forecast,surfaceAt,type SeaState} from '../game/weather'
 import {Wake} from '../game/wake'
@@ -126,6 +127,19 @@ export class Lightweight implements SceneView{
       c.drawImage(moon,pos.x-w*.5,pos.y-h*.5,w,h)
     }
     c.globalAlpha=1
+    if(index===4){
+       c.save()
+       for(const k of petals(this,t,log.sea,log.data.chapter>4,log.data.reduced)){
+         const p=this.project(k,k.height)
+         const size=k.size*s
+         c.fillStyle=k.index%4===0?'#ff8d9f':'#ffdae0'
+         c.globalAlpha=1-night*.38
+         c.beginPath()
+         c.ellipse(p.x,p.y,size,size*(.21+.467*Math.abs(Math.cos(k.tilt))),k.spin,0,TAU)
+         c.fill()
+       }
+       c.restore()
+    }
     if(index===1)millSails(c,this,s,this.breeze,night)
     if(log.data.chapter>index){
       const left=this.project(offset(k,k.yaw,-3.21,k.radius*.574),k.height+3.74)

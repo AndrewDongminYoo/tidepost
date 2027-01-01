@@ -25,7 +25,8 @@
     "film": "WIDTH=2816 FPS=24 FRAMES=artifacts/film2 BUNDLE=dist node tools/film.mjs",
     "trailer": "node tools/trailer.mjs",
     "test:recovery": "node tools/screen.mjs",
-    "test:stars": "node tools/stars.mjs"
+    "test:stars": "node tools/stars.mjs",
+    "test:gestures": "node tools/gestures.mjs"
   },
   "keywords": [
     "tidepost",
