@@ -269,7 +269,7 @@ export class Voyage {
      case 'select':
        if(d.current==='map'&&ISLANDS[i]){d.selection=i;d.refresh()}
        break
-     case 'map':case 'options':case 'journal':case 'help':case 'visit':case 'about':case 'ending':case 'restart':
+     case 'map':case 'options':case 'journal':case 'help':case 'visit':case 'about':case 'credits':case 'ending':case 'restart':
        if(key==='visit'&&!b.docked)break
        if(key==='ending'&&!l.done)break
        this.open(key);break

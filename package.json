@@ -1,7 +1,7 @@
 {
   "name": "tidepost",
   "version": "1.0.0",
-  "description": "",
+  "description": "파도우체국 · 폭풍이 지나간 일곱 섬을 잇는 작은 우편선 항해 게임",
   "directories": {
     "test": "tests"
   },
@@ -12,10 +12,21 @@
     "preview": "vite preview",
     "portable": "node tools/pack.mjs",
     "audit:routes": "tsx tools/route-audit.ts 3200",
-    "test:browser": "node tools/check.mjs && node tools/life.mjs && node tools/cards.mjs"
+    "test:browser": "node tools/check.mjs && node tools/life.mjs && node tools/cards.mjs",
+    "test:steering": "tsx tools/steer.ts",
+    "test:offline": "node tools/offline.mjs",
+    "test:routes": "tsx tools/route-audit.ts 3200 && tsx tools/steer.ts",
+    "test:features": "node tools/course.mjs && node tools/fonts.mjs && node tools/transfer.mjs && node tools/finale.mjs",
+    "test:graphics": "node tools/sea.mjs && node tools/lagoon.mjs",
+    "credits": "node tools/notices.mjs",
+    "bake:table": "WIDTH=3300 node tools/supper.mjs --publish"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "tidepost",
+    "three",
+    "sailing",
+    "korean"
+  ],
   "type": "module",
   "dependencies": {
     "lucide": "^0.545.0",
@@ -35,5 +46,6 @@
     "tsx": "^4.23.18",
     "typescript": "5.9",
     "vite": "^7.3.8"
-  }
+  },
+  "private": true
 }

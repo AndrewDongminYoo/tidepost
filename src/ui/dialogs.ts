@@ -1,3 +1,4 @@
+import thirdParty from '../assets/THIRD_PARTY_NOTICES.txt?raw'
 import {transferPanel,confirmTransfer} from './transfer'
 import type {Archive} from '../game/archive'
 import {supperPage} from './supper'
@@ -7,16 +8,16 @@ import {type Log} from '../game/log'
 import {ISLANDS} from '../game/chart'
 import {BOTTLES,CHAPTERS,nextPort} from '../game/mail'
 import {type Rig} from '../view/camera'
-import {icon,circle,pad,type Icon} from './icons'
+import {escapeHTML,icon,circle,pad,type Icon} from './icons'
 import {distanceText} from './hud'
 import {cancellation,stamp} from './stamps'
 import {atlas,drawChart} from './atlas'
 import './dialogs.css'
 import './atlas.css'
-export type Panel='transfer'|'incoming'|'field'|'letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
+export type Panel='credits'|'transfer'|'incoming'|'field'|'letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
 type Tabs='field'|'stamps'|'mail'|'bottles'
 const titles:Record<Panel,[Icon,string]>={
- transfer:['Save','항해 기록 옮기기'],incoming:['FolderOpen','기록 확인'],field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
+ credits:['BookOpen','제작과 라이선스'],transfer:['Save','항해 기록 옮기기'],incoming:['FolderOpen','기록 확인'],field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
  map:['Map','항해 지도'],journal:['NotebookTabs','우편 수첩'],options:['Settings2','항해 설정'],time:['Sun','시간과 날씨'],
  help:['CircleHelp','조작 방법'],visit:['Anchor','섬에 머물기'],collect:['Waves','유리병 편지'],
  about:['Ship','파도우체국'],ending:['Star','일곱 섬의 저녁 식탁'],restart:['RotateCcw','항해를 처음부터']
@@ -186,10 +187,15 @@ export class Dialogs{
       <p>나침반의 남색 화살표가 배의 앞머리예요. 붉은 바늘과 방향을 맞추고 앞으로 나아가세요. 암초 앞에서는 바늘이 돌아갈 길을 먼저 알려 줍니다. 부두에 멈추면 편지를 전할 수 있어요.</p>
       ${[['앞으로 · 후진','↑ ↓ 또는 W S'],['왼쪽 · 오른쪽','← → 또는 A D'],['손으로 조종','바다를 밀고 있기'],['나침반 설정','바다나 섬 누르기'],['자동 항해','지도 · 항해 중 배달표'],['정지','우편선 누르기 · 스페이스'],['배달 · 유리병 줍기','E · 화면 버튼'],['고래에게 인사','H · 뱃고동 울리기'],['지도 · 수첩 · 사진','M · J · P'],['확대 · 축소','두 손가락 · 휠 · + / −'],...this.cam.light?[]:[['시점 회전','오른쪽 드래그 · 두 손가락']],['시점 초기화','0'],['소리 · 닫기','V · Esc']].map(([a,b])=>'<div><strong>'+a+'</strong><span>'+b+'</span></div>').join('')}
       </div><footer>${primary('close','알겠어요','Check')}</footer>`
+    case 'credits':return `<div class="license-note">
+      <h3>파도우체국</h3><p>섬과 우편선, 우표는 이 항해를 위해 직접 만든 입체 모형과 그림입니다. 음악과 바다의 소리는 OpenAI Sound로 만들었습니다.</p>
+      <p>Three.js와 Lucide를 사용했습니다. 글꼴은 프리텐다드, 도현, 감자꽃, 고운바탕, Nunito입니다.</p>
+      <details><summary>오픈 소스 및 글꼴 이용 조건</summary><pre>${escapeHTML(thirdParty)}</pre></details></div>
+      <footer>${primary('about','소개로','ArrowLeft','light')}${primary('close','바다로','Ship')}</footer>`
     case 'about':return `<div class="introduction">
       <img src="${asset('seal.svg')}" width="80" alt=""><h3>파도우체국</h3><span class="eyebrow">TIDEPOST · 01</span>
       <p>폭풍이 지나간 아침, 일곱 섬의 시계가 조금씩 어긋났습니다. 우편선에 실린 첫 편지를 등대지기에게 전해 주세요.</p>
-      <p>바다에 떠다니는 유리병을 찾아도 좋고, 마음에 드는 풍경으로 나만의 엽서를 만들어도 좋아요.</p></div>
+      <p>바다에 떠다니는 유리병을 찾아도 좋고, 마음에 드는 풍경으로 나만의 엽서를 만들어도 좋아요.</p><button class="credit-link" data-do="credits">제작과 라이선스</button></div>
       <footer>${primary('help','조작 방법','CircleHelp','light')}${primary('close','바다로','Ship')}</footer>`
     case 'ending':return supperPage(this.seat)
     case 'restart':return `<div class="options-content"><p>배달한 편지 ${s.chapter}통, 모은 유리병 ${s.found.length}개, 관찰 사진 ${s.seen.length}장과 항해 기록이 이 브라우저에서 지워집니다. 내려받은 엽서는 그대로 남습니다.</p></div>

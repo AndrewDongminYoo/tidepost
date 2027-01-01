@@ -121,3 +121,9 @@ dialog.journal{width:min(594px,calc(100vw - 34px))}
 .writing-notes{font-family:Book,serif;margin:9px 0 16px}
 @media(max-width:530px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.tab-bar button{font-size:12px;letter-spacing:-.032em}.field-intro p{font-size:12px}}
 @media(max-width:357px){.tab-bar button{font-size:10.5px}.tab-bar{gap:2px}}
+
+.credit-link{margin:17px auto 0;text-decoration:underline;text-underline-offset:3px;color:var(--muted);font-size:13px}
+.license-note p{margin:10px auto;font-size:14px}
+.license-note details{margin-top:21px}
+.license-note summary{cursor:pointer;color:var(--fresh);font-size:14px;font-weight:720}
+.license-note pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.64 monospace;user-select:text}
