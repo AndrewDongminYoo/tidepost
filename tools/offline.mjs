@@ -24,6 +24,7 @@ try{
  await page.waitForSelector('html.loaded')
  const act=async code=>page.locator('button[data-do="'+code+'"]:visible').first().click()
  await page.screenshot({path:'artifacts/offline.png'})
+ await act('course')
  await act('go')
  await page.waitForSelector('#mission button[data-do=deliver]')
  await act('deliver')

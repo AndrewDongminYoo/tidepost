@@ -106,3 +106,44 @@
  .minimap{width:86px}.details{padding:7px 11px 11px}.knots{font-size:11px}
  .controls-guide{display:none}
 }
+.controls-guide{padding:0 17px;gap:14px}
+.controls-guide button{display:flex;align-items:center;font-size:inherit;color:inherit;gap:7px;min-height:43px}
+.controls-guide .arrow-keys{display:flex;gap:6px}
+.controls-guide .control-keys .desktop-only{gap:4px}
+.controls-guide kbd{font-family:Port;font-size:12px;line-height:1.56}
+.controls-guide .control-keys .touch-only{display:none}
+.controls-guide button:hover{color:#ffd66c}
+.ticket-act .quiet-pilot{background:#f1ead2;color:#294c59;border:1px solid #e4d7b8;box-shadow:none;padding:0 13px;font-size:13px;min-height:34px}
+#steer-hint,#greet{position:absolute;left:50%;bottom:var(--bottom);transform:translateX(-50%);white-space:nowrap;border-radius:26px;gap:8px;background:#123d50ed;color:var(--paper);font-size:14px;padding:7px 16px 7px 9px;box-shadow:0 3px 7px #07374f56;font-weight:660}
+#steer-hint .wheel{height:29px;width:29px;display:grid;place-items:center;border-radius:50%;background:var(--signal)}
+#steer-hint .wheel .glyph{fill:var(--paper);stroke-width:1.65px}
+#steer-hint .way{display:flex;align-items:center;gap:8px}
+#steer-hint kbd,#greet kbd{font-family:Port}
+#greet{left:auto;right:var(--edge);bottom:calc(var(--bottom) + 223px);transform:none;padding:9px 14px;background:#fff9e8;color:var(--ink)}
+#greet kbd{box-shadow:inset 0 0 0 1px #33526145}
+@media(max-width:1100px){
+ .controls-guide .control-keys .long-only{display:none}
+ #greet{bottom:calc(var(--bottom) + 204px)}
+}
+@media(max-width:920px){
+ #steer-hint{left:55%}
+ .controls-guide{gap:8px;padding:0 12px}
+ .controls-guide .control-keys .arrow-keys{display:none}
+}
+@media(max-width:720px),(max-height:560px){
+ #steer-hint{left:50%;bottom:calc(var(--bottom) + 154px);font-size:13px;padding:5px 12px 5px 6px}
+ #steer-hint .wheel{width:26px;height:26px}
+ #greet{bottom:calc(var(--bottom) + 192px);font-size:12px;padding:8px 10px}
+ .controls-guide button{min-height:37px}
+ .ticket-act .quiet-pilot{font-size:12px;padding:0 10px}
+ .ticket-act .button.primary{padding:0 10px;gap:4px}
+}
+@media(pointer:coarse){
+ .controls-guide .control-keys .desktop-only,.controls-guide kbd,#greet kbd,#steer-hint kbd{display:none}
+ .controls-guide .control-keys .touch-only{display:inline-flex}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #steer-hint{bottom:var(--bottom);left:55%;font-size:11px}
+ #greet{bottom:calc(var(--bottom) + 149px)}
+ .ticket-act .button.primary{padding:0 6px;font-size:12px}
+}

@@ -55,5 +55,5 @@ export function fieldPage(log:Log,id:number){
  ${seen?'<p class="writing-notes">'+f.story+'</p>':''}
  <div class="reply"><b>관찰 장소</b><p>${f.hint}</p></div>
  </div>
- <footer><button class="button light" data-do="tab-field">수첩으로</button><button class="button primary" data-do="spot-${id}">${icon('Navigation',16)} 관찰지로 항해</button></footer>`
+ <footer><button class="button light" data-do="tab-field">수첩으로</button><button class="button primary" data-do="spot-${id}">${icon('Compass',16)} 나침반 설정</button></footer>`
 }

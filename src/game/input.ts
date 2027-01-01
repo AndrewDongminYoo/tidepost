@@ -1,6 +1,7 @@
 import {type Helm} from './boat'
 import {clamp,dist} from './math'
 import {RIM,ISLANDS} from './chart'
+import {pushFree,safe} from './navigation'
 import type {Rig,Pixel,SceneView} from '../view/camera'
 import type {Log} from './log'
 
@@ -90,8 +91,9 @@ export class Controls{
        }
      }
      if(Math.hypot(p.x,p.z)>RIM){this.action('rim');return}
-     if(!log.boat.sail(p))this.action('noPath')
-     else this.action('sail')
+     const pos=pushFree(p,.18)
+     if(!safe(pos))this.action('noPath')
+     else {log.data.mark={kind:'point',pos};this.action('guide')}
    })
    for(const ev of ['pointercancel','lostpointercapture']){
      el.addEventListener(ev,e=>{this.hands.delete((e as PointerEvent).pointerId);this.stick.hidden=true})

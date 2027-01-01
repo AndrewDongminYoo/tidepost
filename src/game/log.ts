@@ -1,3 +1,4 @@
+import {Compass,type Mark,validMark,markInfo,portMark} from './compass'
 import {Chorus} from './wild'
 import {FIELD} from './field'
 import {SPAWN} from './chart'
@@ -10,6 +11,7 @@ export type Mode='auto'|'light'|'full'
 export type DayMode='auto'|'noon'|'dusk'|'night'
 export interface Save {
  version:1
+ mark:Mark|null
  chapter:number
  found:number[]
  seen:number[]
@@ -26,7 +28,7 @@ export interface Save {
 }
 export const STORAGE_KEY='tidepost-v1'
 export function initial():Save{
- return {version:1,chapter:0,found:[],seen:[],pos:{...SPAWN},distance:0,seconds:0,sailing:false,air:'clear',time:'auto',mode:'auto',sound:true,music:true,reduced:false}
+ return {version:1,mark:null,chapter:0,found:[],seen:[],pos:{...SPAWN},distance:0,seconds:0,sailing:false,air:'clear',time:'auto',mode:'auto',sound:true,music:true,reduced:false}
 }
 export function recover(raw:string|null):Save {
  const fallback=initial()
@@ -35,6 +37,7 @@ export function recover(raw:string|null):Save {
    const data=JSON.parse(raw)
    if(data?.version!==1)return fallback
    const n=(v:unknown,f:number)=>typeof v==='number'&&isFinite(v)?v:f
+   if(validMark(data.mark))fallback.mark=data.mark
    const p=data.pos
    if(p&&[p.x,p.z,p.yaw].every(Number.isFinite)&&safe(p))fallback.pos={x:p.x,z:p.z,yaw:p.yaw}
    fallback.chapter=clamp(Math.floor(n(data.chapter,0)),0,CHAPTERS.length)
@@ -55,7 +58,11 @@ export function fromBrowser(){
  try{return recover(localStorage.getItem(STORAGE_KEY))}catch{return initial()}
 }
 export class Log {
+ readonly compass=new Compass()
  readonly chorus=new Chorus()
+ get mark(){return this.data.mark??(this.letter?portMark(this.letter.island):null)}
+ get destination(){return this.mark?markInfo(this.mark):null}
+ get deliveryCourse(){return !this.done&&this.mark?.kind==='port'&&this.mark.id===this.letter.island}
  boat:Boat
  saved=true
  constructor(public data:Save=fromBrowser()){
@@ -71,12 +78,14 @@ export class Log {
  }
  deliver(expected:number){
   if(this.done||this.data.chapter!==expected||this.boat.docked?.id!==this.letter.island)return false
+  this.data.mark=null
   this.data.chapter++
   this.save()
   return true
  }
  takeBottle(index:number){
    if(index<0||index!==this.nearbyBottle)return false
+   if(this.data.mark?.kind==='bottle'&&this.data.mark.id===index)this.data.mark=null
    this.data.found.push(index)
    this.save()
    return true

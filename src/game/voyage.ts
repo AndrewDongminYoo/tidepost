@@ -1,3 +1,5 @@
+import {markInfo,portMark,type Mark} from './compass'
+import {dist} from './math'
 import {FIELD} from './field'
 import {clearPictures} from '../ui/observations'
 import {ISLANDS} from './chart'
@@ -24,7 +26,7 @@ export class Voyage {
  private pause=false
  private lastDraw=0
  private celebrate=false
- private spotting:number|null=null
+ private lastHint=-100
  private soundReady=false
  private fresh=false
  staticMode=false
@@ -77,9 +79,49 @@ export class Voyage {
    this.controls.enabled=true
    if(this.celebrate){this.celebrate=false;this.effects.cheer()}
  }
- private start(){
+ private guide(mark:Mark|null,automatic=false){
+   const l=this.log,b=l.boat
+   if(!mark){this.open('map');return}
+   const info=markInfo(mark)
+   if(mark.kind==='port'&&b.docked?.id===mark.id){
+      if(l.letter?.island===mark.id)this.action('deliver')
+      else this.open('visit')
+      return
+   }
+   if(mark.kind==='bottle'&&l.nearbyBottle===mark.id){this.action('collect');return}
+   b.cancel()
+   l.data.mark=mark
    this.close()
-   this.log.data.sailing=true
+   l.data.sailing=true
+   if(automatic){
+     if(!b.sail(info.position,info.port,mark.kind==='port'?'':info.name)){this.action('noPath');return}
+     this.hud.toast(info.name+'까지 자동 항해합니다')
+   }else if(mark.kind!=='point'||this.clock-this.lastHint>6){
+     this.hud.toast(info.name+' 방향으로 나침반을 맞췄어요')
+     this.lastHint=this.clock
+   }
+   l.save()
+ }
+ private checkArrival(){
+   const {log:l}=this
+   const b=l.boat,d=l.destination,mark=l.mark
+   if(!d||!mark)return
+   let msg=''
+   if(mark.kind==='port'&&b.docked?.id===mark.id){
+      if(b.target)return
+      if(!b.arrived&&!l.data.mark)return
+      msg=d.name+' 부두에 도착했습니다'
+   }else if(mark.kind==='bottle'&&l.nearbyBottle===mark.id){
+      if(b.arrived){this.action('collect');return}
+      if(!b.target)this.hud.toast('유리병을 발견했어요. E 키로 주워 보세요.')
+      else return
+   }else if(mark.kind==='field'&&!b.target&&dist(b,d.position)<4.86){
+      msg=d.name+' 관찰지에 도착했어요. '+(mark.id===1?'뱃고동을 울려 보세요.':'카메라를 열어 보세요.')
+   }else if(mark.kind==='point'&&!b.target&&dist(b,d.position)<1.65)msg='표시한 바다에 도착했습니다'
+   else return
+   if(msg)this.hud.toast(msg)
+   l.data.mark=null
+   l.save()
  }
  private reload(){
     const url=new URL(location.href)
@@ -109,30 +151,19 @@ export class Voyage {
        hud.show(false)
        this.studio.enter()
        break
-     case 'go':{
-        if(l.done){this.open('journal');break}
-        if(b.docked?.id===k.id)this.action('deliver')
-        else this.action('port-'+k.id)
+     case 'go':this.guide(l.mark,true);break
+     case 'course':this.guide(l.letter?portMark(k.id):null);break
+     case 'guide':this.guide(l.mark);break
+     case 'unmark':
+        b.cancel();s.mark=null;l.save();this.close()
+        info(l.done?'나침반 표시를 지웠습니다':'다음 편지의 배달지를 가리킵니다')
         break
-     }
-     case 'port':{
-       const port=ISLANDS[i]
-       if(!port)return
-       if(b.docked?.id===i){
-         if(letter?.island===i)this.action('deliver')
-         else this.open('visit')
-         return
-       }
-       if(b.sail(port.berth,i)){
-         this.start()
-         if(!this.log.data.reduced&&i!==0)info(port.name+' 부두로 출발합니다')
-       }else this.action('noPath')
+     case 'port':
+     case 'pilot':
+       if(ISLANDS[i])this.guide(portMark(i),key==='pilot')
        break
-     }
      case 'bottle':
-       if(l.nearbyBottle===i)this.action('collect')
-       else if(BOTTLES[i]&&b.sail(BOTTLES[i],null,'유리병 편지')){this.start();info('유리병을 향해 갑니다')}
-       else this.action('noPath')
+       if(BOTTLES[i])this.guide({kind:'bottle',id:i})
        break
      case 'collect':
         if(l.nearbyBottle!==-1){
@@ -144,7 +175,6 @@ export class Voyage {
      case 'read':
        if(s.found.includes(i)){d.bottle=i;this.open('collect')}
        break
-     case 'sail':this.start();break
      case 'stop':
        b.cancel();b.speed=0;this.close();info('배를 멈췄습니다')
        break
@@ -156,12 +186,12 @@ export class Voyage {
          if(b.docked.id===letter?.island)this.action('deliver')
          else this.open('visit')
        }else if(b.target)this.action('stop')
-       else this.action('go')
+       else this.action('guide')
        break
      case 'deliver':
        if(!l.done&&b.docked?.id===k.id){
         b.cancel();b.speed=0;b.turn=0;this.open('welcome')
-       }else if(!l.done)this.action('go')
+       }else if(!l.done)this.action('course')
        break
      case 'confirm':
        if(d.current==='welcome'&&l.deliver(i)){
@@ -177,15 +207,7 @@ export class Voyage {
      case 'field':
        if(FIELD[i]){d.specimen=i;this.open('field')}
        break
-     case 'spot':{
-       const field=FIELD[i]
-       if(!field)return
-       if(b.sail(field.anchor,field.land,field.name)){
-         this.start();this.spotting=i
-         info(field.name+' 관찰지로 출발합니다')
-       }else this.action('noPath')
-       break
-     }
+     case 'spot':if(FIELD[i])this.guide({kind:'field',id:i});break
      case 'archive':
        if(i<s.chapter&&i>=0){d.archive=i;this.open('archive')}
        break
@@ -252,6 +274,7 @@ export class Voyage {
    this.view.draw(log,cam,log.data.reduced?0:this.clock)
    this.effects.update(log,log.data.reduced?0:this.clock)
    if(cam.photo&&!this.studio.editing)this.studio.find()
+   log.compass.sight(log.boat,log.destination?.position??null,this.clock)
    this.hud.update(this.clock)
  }
  frame=(ms:number)=>{
@@ -265,16 +288,7 @@ export class Voyage {
        if(input.thrust||input.turn||input.brake)l.data.sailing=true
        if(l.data.sailing)l.data.seconds+=dt
        b.update(dt,input)
-       if(!b.arrived&&this.spotting!==null&&b.target!==FIELD[this.spotting].anchor&&(!b.target||Math.hypot(b.target.x-FIELD[this.spotting].anchor.x,b.target.z-FIELD[this.spotting].anchor.z)>.5))this.spotting=null
-       if(b.arrived){
-          if(this.spotting!==null){
-             this.hud.toast(FIELD[this.spotting].name+' 관찰지에 도착했어요. 카메라를 열어 보세요.')
-             this.spotting=null
-          }
-          else if(l.nearbyBottle!==-1)this.action('collect')
-          else if(b.docked)this.hud.toast(b.docked.name+' 부두에 도착했습니다')
-          l.save()
-       }
+       if(b.arrived||l.data.mark)this.checkArrival()
        if(this.clock-this.savedAt>3&&l.data.sailing){this.savedAt=this.clock;l.save()}
      }
      this.clock+=dt

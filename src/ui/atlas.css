@@ -43,3 +43,9 @@ dialog.map{width:min(870px,calc(100vw - 36px))}
  .chart-north svg{width:18px;height:26px}.chart-north{font-size:12px}
  .you .glyph{width:19px;height:19px}
 }
+.chart-actions{display:grid;gap:6px}
+.chart-auto{color:var(--muted);font-weight:650;font-size:13px;min-height:28px}
+.chart-auto:hover{text-decoration:underline}
+@media(max-width:720px),(max-height:530px){
+ .chart-actions{gap:2px}.chart-auto{font-size:12px}
+}

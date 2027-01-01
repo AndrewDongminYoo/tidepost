@@ -15,6 +15,7 @@ try{
    await action('tab-field')
    await click('field-'+i)
    await click('spot-'+i)
+   await action('go')
    const state=await page.evaluate(i=>{
      if(!boat.target)throw Error('no route for '+i)
      for(let n=0;n<660&&boat.target;n++)boat.update(1/8)

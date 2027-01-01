@@ -19,7 +19,8 @@ const modal=async name=>page.waitForSelector('dialog.'+name+'[open]')
 try{
  await open()
  await click('letter','#mission');await modal('letter');await screenshot('letter')
- await click('go')
+ await click('course')
+ await click('go','#mission')
  await page.waitForFunction(()=>boat.docked?.id===0)
  await screenshot('docked')
  for(let i=0;i<8;i++){
@@ -32,7 +33,7 @@ try{
   if(i===0)await screenshot('delivered')
   console.log('Letter',i+1,await page.evaluate(()=>[boat.x,boat.z,boat.distance,log.saved]))
   if(i!==7){
-    await click('go');await settle()
+    await click('course');await click('go','#mission');await settle()
   }
  }
  await click('ending');await modal('ending')
@@ -46,6 +47,7 @@ try{
  await click('tab-bottles')
  for(let i=0;i<7;i++){
    await click('bottle-'+i)
+   await click('go','#mission')
    await page.evaluate(()=>{
     for(let j=0;j<550&&boat.path.length&&log.nearbyBottle===-1;j++)boat.update(.12)
    })

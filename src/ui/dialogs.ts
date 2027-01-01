@@ -72,7 +72,7 @@ export class Dialogs{
  open(type:Panel,refresh=false){
    if(!this.current)this.focus=document.activeElement as HTMLElement
    const {data:s,boat:b}=this.log
-   if(type==='map'&&!refresh)this.selection=b.targetIsland??this.log.letter?.island??0
+   if(type==='map'&&!refresh)this.selection=this.log.destination?.port??this.log.letter?.island??0
    if(type==='visit')this.chosenTrip=b.docked?.id??0
    this.current=type
    const [ico,title]=titles[type]
@@ -117,7 +117,7 @@ export class Dialogs{
         </div>
         ${archive?'<div class="reply"><b>'+l.to+'</b><p>'+l.reply+'</p></div>':''}
         </article>
-        <footer>${archive?primary('journal','수첩으로','BookOpen','light'):type==='welcome'?primary('confirm-'+i,'편지 전하기','Send'):primary('go',b.docked?.id===k.id?'편지 전하기':k.name+'으로 항해','Navigation')}</footer>`
+        <footer>${archive?primary('journal','수첩으로','BookOpen','light'):type==='welcome'?primary('confirm-'+i,'편지 전하기','Send'):primary('course',b.docked?.id===k.id?'편지 전하기':k.name+' 나침반 설정','Compass')}</footer>`
     }
     case 'delivered':{
       const i=s.chapter-1,l=CHAPTERS[i],k=ISLANDS[l.island]
@@ -128,14 +128,14 @@ export class Dialogs{
        <div class="reply"><b>${l.to}</b><p>${l.reply}</p></div>
        <p class="effect">${icon('Sparkles',16)}${l.effect}</p>
       </div>
-      <footer>${primary('close','더 머물기','Anchor','light')}${log.done?primary('ending','식탁에 앉기','Star'):primary('go',nextPort(s.chapter).name+'으로 항해','Navigation')}</footer>`
+      <footer>${primary('close','더 머물기','Anchor','light')}${log.done?primary('ending','식탁에 앉기','Star'):primary('course',nextPort(s.chapter).name+' 나침반 설정','Compass')}</footer>`
     }
     case 'journal':{
       const stamps=CHAPTERS.map((l,i)=>`<button class="keepsake" data-do="archive-${i}" ${i>=s.chapter?'disabled':''}>
        ${i<s.chapter?stamp(i):'<span class="missing">'+pad(i+1)+'</span>'}
        <span>${i<s.chapter?l.stamp:ISLANDS[l.island].name}</span></button>`).join('')
       const mail=CHAPTERS.map((l,i)=>i<s.chapter?row('archive-'+i,'MailOpen',l.title,ISLANDS[l.island].name+' · '+l.to):i===s.chapter?row('letter','Mail',l.title,'지금 배달할 편지'): '').join('')
-      const bottles=BOTTLES.map((p,i)=>s.found.includes(i)?row('read-'+i,'MailOpen',p.title,p.name):row('bottle-'+i,'Waves','떠도는 편지 '+pad(i+1),distanceText(distTo(b,p))+' · 이곳으로 항해','Navigation')).join('')
+      const bottles=BOTTLES.map((p,i)=>s.found.includes(i)?row('read-'+i,'MailOpen',p.title,p.name):row('bottle-'+i,'Waves','떠도는 편지 '+pad(i+1),distanceText(distTo(b,p))+' · 나침반 설정','Navigation')).join('')
       return `<div class="tab-bar">${tabs.map(([key,title])=>`<button data-do="tab-${key}" aria-pressed="${this.tab===key}">${title}</button>`).join('')}</div>
       <div class="journal-content">${this.tab==='stamps'?'<div class="stamps">'+stamps+'</div>':this.tab==='mail'?mail:this.tab==='field'?observationList(log):bottles}</div>
       <footer class="journal-foot"><div><b>${s.chapter}/8</b> 배달 &nbsp; <b>${s.found.length}/7</b> 유리병 &nbsp; <b>${distanceText(b.distance)}</b></div>${log.done?primary('ending','결말 다시 보기','Star','light'):primary('map','지도 보기','Map','light')}</footer>`
@@ -151,7 +151,7 @@ export class Dialogs{
        return `<div class="island-card"><div class="island-photo"><img src="${asset('sprites/island-'+k.id+'.webp')}" alt="${k.name}"></div><span class="eyebrow">PORT ${pad(id+1)} · ${k.place}</span>
          <h3>${k.name}</h3>
          <p>${trips[id]}</p></div>
-         <footer>${primary('photo','엽서 찍기','Camera','light')}${log.done?primary('map','다른 섬으로','Map'):primary('go',nextPort(s.chapter).name+'으로 항해','Navigation')}</footer>`
+         <footer>${primary('photo','엽서 찍기','Camera','light')}${log.done?primary('map','다른 섬으로','Map'):primary('course',nextPort(s.chapter).name+' 나침반 설정','Compass')}</footer>`
     }
     case 'time':return `<div class="options-content">
       ${buttons('하늘빛','time',s.time,[['auto','자동','Clock3'],['noon','한낮','Sun'],['dusk','노을'],['night','밤','Moon']])}
@@ -159,7 +159,7 @@ export class Dialogs{
       <p class="note">자동으로 두면 항해하는 동안 약 9분마다 하루가 지나갑니다. 사진을 찍을 때는 시간이 잠시 멈춥니다.</p></div>
       <footer>${primary('close','항해로 돌아가기','Ship')}</footer>`
     case 'options':return `<div class="options-content">
-      ${row('help','CircleHelp','조작 방법','직접 조타 · 자동 항해 · 단축키')}
+      ${row('help','CircleHelp','조작 방법','방향키로 조종 · H 키로 뱃고동')}
       ${row('time','Sun','시간과 날씨','한낮, 노을, 밤과 바다의 날씨')}
       ${toggle('sound','Volume2','소리','바다와 배의 소리',s.sound)}
       ${toggle('music','Music2','배경 음악','항해 중 테마곡 재생',s.music)}
@@ -171,8 +171,8 @@ export class Dialogs{
       ${row('restart','RotateCcw','처음부터 다시 시작','현재 항해 기록 초기화')}
       </div>`
     case 'help':return `<div class="help-list">
-      <p>빨간 편지 표식을 따라 섬을 찾아가세요. 부두에 멈추면 편지를 전할 수 있습니다.</p>
-      ${[['자동 항해','바다나 섬 누르기'],['직접 조타','드래그 · WASD · 방향키'],['정지','우편선 누르기 · 스페이스'],['배달 · 유리병 줍기','E · 화면 버튼'],['뱃고동 울리기','H · 설정 메뉴'],['지도 · 수첩 · 사진','M · J · P'],['확대 · 축소','두 손가락 · 휠 · + / −'],...this.cam.light?[]:[['시점 회전','오른쪽 드래그 · 두 손가락']],['시점 초기화','0'],['소리 · 닫기','V · Esc']].map(([a,b])=>'<div><strong>'+a+'</strong><span>'+b+'</span></div>').join('')}
+      <p>나침반의 남색 화살표가 배의 앞머리예요. 붉은 바늘과 방향을 맞추고 앞으로 나아가세요. 암초 앞에서는 바늘이 돌아갈 길을 먼저 알려 줍니다. 부두에 멈추면 편지를 전할 수 있어요.</p>
+      ${[['앞으로 · 후진','↑ ↓ 또는 W S'],['왼쪽 · 오른쪽','← → 또는 A D'],['손으로 조종','바다를 밀고 있기'],['나침반 설정','바다나 섬 누르기'],['자동 항해','지도 · 항해 중 배달표'],['정지','우편선 누르기 · 스페이스'],['배달 · 유리병 줍기','E · 화면 버튼'],['고래에게 인사','H · 뱃고동 울리기'],['지도 · 수첩 · 사진','M · J · P'],['확대 · 축소','두 손가락 · 휠 · + / −'],...this.cam.light?[]:[['시점 회전','오른쪽 드래그 · 두 손가락']],['시점 초기화','0'],['소리 · 닫기','V · Esc']].map(([a,b])=>'<div><strong>'+a+'</strong><span>'+b+'</span></div>').join('')}
       </div><footer>${primary('close','알겠어요','Check')}</footer>`
     case 'about':return `<div class="introduction">
       <img src="${asset('seal.svg')}" width="80" alt=""><h3>파도우체국</h3><span class="eyebrow">TIDEPOST · 01</span>

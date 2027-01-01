@@ -3,7 +3,7 @@ import {ISLANDS,REEFS} from '../game/chart'
 import {BOTTLES,CHAPTERS,nextPort} from '../game/mail'
 import type {Log} from '../game/log'
 import {dist,clamp,type Point,TAU} from '../game/math'
-import {distanceAlong} from '../game/navigation'
+import {nurseries} from '../game/wild'
 import type {SceneView,Rig} from '../view/camera'
 import {circle,icon,pad} from './icons'
 import {stamp,cancellation} from './stamps'
@@ -35,6 +35,9 @@ export class HUD {
  private hour=''
  private day=''
  private lastFrame=-1
+ private advice:HTMLButtonElement
+ private greeting:HTMLButtonElement
+ private prompt:HTMLElement
  constructor(private log:Log,private view:SceneView,private cam:Rig){
    const root=document.querySelector('#app')!
    root.innerHTML=`<main id="hud">
@@ -62,6 +65,8 @@ export class HUD {
        <div class="zoom">${circle('zoomIn','확대','Plus','small',18)}${circle('zoomOut','축소','Minus','small',18)}</div>
     </div>
     <div id="bottom"></div>
+    <button id="steer-hint" data-do="help" hidden><span class="wheel"></span><span class="way"></span></button>
+    <button id="greet" data-do="horn" aria-label="뱃고동 울리기 (H)" hidden>${icon('Bell',18)}<kbd>H</kbd> 뱃고동</button>
     <div id="bottles"></div><div id="cursor"></div>
     <div id="joystick" hidden><span></span></div>
     <div id="toasts" role="status" aria-live="polite"></div>
@@ -77,6 +82,10 @@ export class HUD {
    this.pinName=this.pin.querySelector('.pin-name')!
    this.course=root.querySelector('#course')!
    this.bottom=root.querySelector('#bottom')!
+   this.advice=root.querySelector('#steer-hint')!
+   this.advice.querySelector('.wheel')!.innerHTML=icon('Navigation',17)
+   this.prompt=this.advice.querySelector('.way')!
+   this.greeting=root.querySelector('#greet')!
    const where=root.querySelector('#bottles')!
    this.flasks=BOTTLES.map((_,i)=>{
      const btn=document.createElement('button')
@@ -173,11 +182,12 @@ export class HUD {
      c.fillStyle='#226aa3';c.beginPath();c.arc(p.x,p.y,4,0,TAU);c.fill()
      c.lineWidth=2;c.strokeStyle='#fff8e6';c.stroke()
    }
-   const d=b.target??(!this.log.done?nextPort(this.log.data.chapter).berth:null)
+   const d=this.log.destination?.position
+   const compass=this.log.compass
    if(d){
      c.beginPath();c.moveTo(0,0)
      c.strokeStyle='#cc533c';c.lineWidth=4.5;c.setLineDash([4,7])
-     for(const q of b.path.length?b.path:[d]){
+     for(const q of compass.path.length?compass.path:[d]){
        const p=map(q)
        c.lineTo(p.x,p.y)
      }
@@ -186,6 +196,16 @@ export class HUD {
      const f=Math.min(1,139/(Math.hypot(q.x,q.y)||1))
      c.fillStyle='#f05839';c.beginPath();c.arc(q.x*f,q.y*f,10,0,TAU);c.fill()
      c.strokeStyle='#fff1ce';c.lineWidth=3;c.stroke()
+     // The vermilion needle suggests the next safe course. The dark arrow
+     // shows the ship's heading and remains independent of the suggested course.
+     if(compass.distance>3.8){
+       c.save()
+       c.rotate(Math.PI-compass.bearing)
+       c.beginPath();c.moveTo(0,-162);c.lineTo(19,-122);c.lineTo(0,-132);c.lineTo(-19,-122);c.closePath()
+       c.fillStyle='#ee4c2a';c.fill()
+       c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#fff5d6';c.stroke()
+       c.restore()
+     }
    }
    c.rotate(Math.PI-b.yaw)
    c.fillStyle='#193f52';c.beginPath();c.moveTo(0,-26);c.lineTo(16,17);c.lineTo(0,10);c.lineTo(-16,17);c.closePath()
@@ -198,16 +218,18 @@ export class HUD {
    const {boat:b,data:s,done,letter}=this.log
    const k=nextPort(s.chapter)
    const docked=b.docked
-   const canDeliver=!done&&docked?.id===k.id
+   const canDeliver=!done&&docked?.id===k.id&&this.log.deliveryCourse
    const sailing=!!b.target
    const pickBottle=this.log.nearbyBottle>=0
    const index=s.chapter
-   const label=sailing?'자동 항해 중':canDeliver?'배달 준비 완료':done?'자유 항해':'배달할 편지'
-   const action=sailing?'stop':canDeliver?'deliver':done?'journal':'go'
-   const text=sailing?'정지':canDeliver?'편지 전하기':done?'수첩 열기':'자동 항해'
-   const detour=sailing&&(b.targetIsland!==k.id||done||!!b.targetName)
+   const {destination:d,deliveryCourse}=this.log
+   const detour=!!d&&!deliveryCourse
+   const active=s.sailing&&!!d&&!canDeliver
+   const label=sailing?'자동 항해 중':canDeliver?'배달 준비 완료':active?'나침반 안내 중':done?'자유 항해':'배달할 편지'
+   const action=sailing?'stop':canDeliver?'deliver':active?'go':done?'journal':'course'
+   const text=sailing?'정지':canDeliver?'편지 전하기':active?'자동 항해':done?'수첩 열기':'나침반 따라가기'
    const address=detour?(done?'우편 수첩':'다음 편지 · '+k.name):done?'일곱 섬의 이웃들':letter.to
-   const title=detour?(b.targetName||(b.targetIsland!==null?ISLANDS[b.targetIsland].name:'선택한 바다')):done?'배달을 마쳤어요':k.name
+   const title=detour?d.name:done?'배달을 마쳤어요':k.name
    this.ticket.innerHTML=`<div class="rail"></div><div class="details">
      <button type="button" class="ticket-body" data-do="${done?'journal':'letter'}" aria-label="${done?'우편 수첩 열기':'현재 편지 확인'}">
        <span class="ticket-stamp">${stamp(done?7:index)}${cancellation('파도우체국','NO. '+pad(Math.min(index+1,8)))}</span>
@@ -218,36 +240,54 @@ export class HUD {
        </span>
      </button>
      <div class="ticket-act"><span>${icon(sailing?'Navigation':done?'Stamp':'MapPin',16)}<span id="distance"></span></span>
-     <button type="button" class="button ${sailing?'':'primary'}" data-do="${action}">${icon(sailing?'Pause':canDeliver?'MailOpen':done?'BookOpen':'Navigation',16)}${text}</button></div>
+     <button type="button" class="button ${sailing||active?'quiet-pilot':'primary'}" data-do="${action}">${icon(sailing?'Pause':canDeliver?'MailOpen':active?'Navigation':done?'BookOpen':'Compass',16)}${text}</button></div>
    </div>`
-   const instructions='<span class="desk-guide"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 직접 조타</span><i></i><span>'+icon('MousePointerClick',17)+' 바다를 눌러 이동</span>'
-   const bubble=pickBottle?['collect','유리병 편지 줍기','MailOpen'] as const:canDeliver?['deliver',letter.title,'MailOpen'] as const:docked&&!sailing?['visit',docked.name+' 둘러보기','Anchor'] as const:null
+   const instructions='<button data-do="help" class="control-keys"><span class="arrow-keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="desktop-only">방향키 <span class="long-only">또는 WASD </span>조종</span><span class="touch-only">밀어서 조종</span></button><i></i><button data-do="horn">'+icon('Bell',16)+'<kbd>H</kbd> 뱃고동</button>'
+   const bubble=pickBottle?['collect','유리병 편지 줍기','MailOpen'] as const:canDeliver?['deliver',letter.title,'MailOpen'] as const:docked&&!sailing&&!active?['visit',docked.name+' 둘러보기','Anchor'] as const:null
    this.bottom.innerHTML=bubble?
     '<button type="button" class="action-bubble" data-do="'+bubble[0]+'">'+icon(bubble[2],19)+bubble[1]+' <kbd>E</kbd></button>':
-    !s.sailing?'<button class="controls-guide" data-do="help">'+instructions+'</button>':''
+    !s.sailing?'<div class="controls-guide">'+instructions+'</div>':''
  }
  update(t:number){
    if(this.dom.hidden)return
    const {boat:b,data:s,done}=this.log
    const k=nextPort(s.chapter)
-   const id=b.targetIsland
-   const signature=[s.chapter,s.sailing,b.docked?.id,b.target?'on':'off',id,b.targetName,this.log.nearbyBottle,s.found.length].join(',')
+   const d=this.log.destination
+   const id=d?.port??null
+   const signature=[s.chapter,s.sailing,b.docked?.id,b.target?'on':'off',id,d?.name,this.log.nearbyBottle,s.found.length].join(',')
    if(signature!==this.signature){
      this.signature=signature
      this.makeTicket()
    }
-   if(!done&&(!b.target||id===k.id)){
-     const docked=b.docked?.id===k.id
-     this.marker(k.dock,docked?'deliver':b.target?'stop':'go',docked?'편지 전하기':k.name,t)
+   const docked=b.docked?.id===k.id&&!done&&this.log.deliveryCourse
+   if(docked){
+      this.marker(k.dock,'deliver','편지 전하기',t)
    }else if(id!==null){
       const island=ISLANDS[id]
-      this.marker(island.dock,'stop',island.name,t)
+      this.marker(island.dock,b.target?'stop':s.sailing?'map':'course',island.name,t)
    }else{this.pin.hidden=true;this.course.hidden=true}
-   if(b.target&&id===null){
-     const v=this.view.project(b.target)
+   if(d&&id===null&&this.log.mark?.kind!=='bottle'){
+     const v=this.view.project(d.position)
      this.nudge.style.transform='translate('+v.x+'px,'+v.y+'px)'
      this.nudge.hidden=!!v.clipped
    }else this.nudge.hidden=true
+   const guide=this.log.compass
+   const nearWhales=nurseries.some(n=>dist(n,b)<32)
+   this.greeting.hidden=!s.sailing||!nearWhales||!!b.docked
+   this.advice.hidden=!s.sailing||!d||!!b.target||docked||this.log.nearbyBottle!==-1
+   if(!this.advice.hidden){
+     const a=guide.correction
+     const near=guide.distance<(this.log.mark?.kind==='point'?1.42:this.log.mark?.kind==='bottle'?3.21:4.31)+Math.abs(b.speed)*.174
+     const turn=a>0?'왼쪽':'오른쪽'
+     const delta=near?'속도를 줄이세요':Math.abs(a)<.204?'곧장 앞으로':turn+'으로 돌기'
+     const arrow=near?'정지':Math.abs(a)<.204?'↑':a>0?'←':'→'
+     this.advice.querySelector<HTMLElement>('.wheel')!.style.transform='rotate('+(-a-.785)+'rad)'
+     this.advice.setAttribute('aria-label',delta+' · 조작 방법')
+     if(this.prompt.dataset.text!==delta){
+       this.prompt.dataset.text=delta
+       this.prompt.innerHTML=delta+' <kbd>'+(near?'Space':arrow)+'</kbd>'
+     }
+   }
    const hour=timeText(this.log.hours)
    if(this.hour!==hour||this.day!==s.air){
      this.hour=hour;this.day=s.air
@@ -256,7 +296,7 @@ export class HUD {
    if(t-this.lastFrame>.08||t<this.lastFrame){
     this.lastFrame=t
     this.navigation()
-    this.ticket.querySelector('#distance')!.textContent=b.target?distanceText(distanceAlong(b,b.path)):done?'8 / 8':b.docked?.id===k.id?'도착':distanceText(dist(b,k.berth))
+    this.ticket.querySelector('#distance')!.textContent=docked?'도착':d?distanceText(guide.distance):'8 / 8'
     this.readout.innerHTML=Math.abs(b.speed*1.94).toFixed(1)+' <small>kn</small>'
     // Keep the same element from pointerdown through pointerup, even while sailing.
     for(const [i,bottle] of BOTTLES.entries()){

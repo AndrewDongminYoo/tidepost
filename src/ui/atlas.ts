@@ -14,7 +14,7 @@ export function atlas(log:Log,selection:number){
  const near=b.docked?.id===selection
  const main=log.letter?.island===selection
  const active=b.targetIsland===selection
- const btn=near?main?'편지 전하기':'섬 둘러보기':active?'항해 멈추기':'여기로 항해'
+ const btn=near?main?'편지 전하기':'섬 둘러보기':active?'항해 멈추기':'나침반 설정'
  const path=route(b,k.berth)
  return `<div class="map-view">
  <div class="chart">
@@ -22,7 +22,7 @@ export function atlas(log:Log,selection:number){
   ${ISLANDS.map((i,j)=>`<button class="map-pin ${selection===j?'selected':''} ${log.letter?.island===j?'current':''}" data-do="select-${j}" style="${dot(i)}" aria-pressed="${selection===j}">
     <span>${log.letter?.island===j?icon('Mail',14):j<s.chapter?icon('Check',14):''}${i.name}</span>
   </button>`).join('')}
-  ${BOTTLES.map((p,i)=>s.found.includes(i)?'':`<button data-do="bottle-${i}" style="${dot(p)}" class="map-bottle" aria-label="유리병 편지 ${i+1}로 항해" title="유리병 편지로 항해"><i></i></button>`).join('')}
+  ${BOTTLES.map((p,i)=>s.found.includes(i)?'':`<button data-do="bottle-${i}" style="${dot(p)}" class="map-bottle" aria-label="유리병 편지 ${i+1}에 나침반 맞추기" title="유리병 편지에 나침반 맞추기"><i></i></button>`).join('')}
   <div class="you" style="${dot(b)};--az:${Math.PI-b.yaw}rad">${icon('Navigation',25,2.4)}</div>
   <div class="chart-north">N<svg width="27" height="34" viewBox="0 0 20 32"><path d="M10 0l10 21-10-5-10 5z" fill="#b33d2b"/><path d="M10 0v16L0 21Z" fill="#f6674a"/><path d="M10 32L4 19l6-3 6 3z" fill="#1e5061"/></svg></div>
  </div>
@@ -34,7 +34,10 @@ export function atlas(log:Log,selection:number){
   <div class="map-ports">
     ${ISLANDS.map((i,j)=>`<button data-do="select-${j}" class="map-row ${selection===j?'selected':''}" aria-pressed="${selection===j}"><b>${pad(j+1)}</b><span>${i.name}</span>${log.letter?.island===j?icon('Mail',17):j<s.chapter?icon('Check',15):''}<i>${distanceText(dist(b,i.berth))}</i></button>`).join('')}
   </div>
-  <button class="button primary" data-do="${near?main?'deliver':'visit':active?'stop':'port-'+selection}">${icon(near?main?'MailOpen':'Anchor':active?'Pause':'Navigation',17)}${btn}</button>
+  <div class="chart-actions">
+  <button class="button primary" data-do="${near?main?'deliver':'visit':active?'stop':'port-'+selection}">${icon(near?main?'MailOpen':'Anchor':active?'Pause':'Compass',17)}${btn}</button>
+  ${near||active?'':'<button class="chart-auto" data-do="pilot-'+selection+'">'+icon('Navigation',14)+' 자동 항해</button>'}
+  </div>
  </aside>
  <div class="map-key"><span>${icon('Navigation',15)}우편선</span><span>${icon('Mail',15)}배달지</span><span><i class="flask"></i>유리병</span><span>${icon('Check',16)}배달 완료</span></div>
  </div>`
