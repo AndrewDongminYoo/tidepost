@@ -49,7 +49,7 @@
    const a=fade(u)*.24+u*.76
    let t=time
    if(previous!==shot){
-     app.effects.trail=[];app.effects.steam=[]
+     world.wake?.reset();app.effects.steam=[]
      app.effects.lastSmoke=-10
    }
    previous=shot

@@ -25,9 +25,7 @@ const boatColor='#fdf7dc'
 export class Effects{
  readonly layer:HTMLCanvasElement
  private c:CanvasRenderingContext2D
- private trail:Plume[]=[]
  private steam:Plume[]=[]
- private last:Point={x:999,z:999}
  private lastSmoke=0
  soundAt=-10
  private animals:Animals
@@ -96,33 +94,12 @@ export class Effects{
  private swirl(log:Log,t:number){
    const b=log.boat,c=this.c,s=this.rig.scale
    const speed=clamp(Math.abs(b.speed)/8.3)
-   if(speed>.083&&dist(b,this.last)>.125){
-     this.last={x:b.x,z:b.z}
-     for(const side of [-1,1]){
-       const length=clamp(speed*.58+.52)
-       for(let j=0;j<8;j++){
-        const p=offset(b,b.yaw,side*(j<3?1.09:rng(.64,1.131)),j<3?1.236:rng(-2.36,-1.856))
-        const v=offset({x:0,z:0},b.yaw,side*rng(.689,2.736),rng(-1.87,-.635))
-        this.trail.push({...p,vx:v.x*length,vz:v.z*length,born:t,r:rng(.029,.123)*length,life:rng(.76,1.85)*length,spray:j<3})
-       }
-     }
-   }
    if(t-this.lastSmoke>mix(.487,.145,speed)){
      this.lastSmoke=t
      const p=offset(b,b.yaw,0,-.47)
      this.steam.push({...p,vx:rng(.28,.633),vz:rng(-.48,-.063),r:rng(.133,.247),born:t,life:rng(1.23,2.137),spray:false})
    }
-   this.trail=this.trail.filter(p=>t-p.born<p.life)
    this.steam=this.steam.filter(p=>t-p.born<p.life)
-   const col=this.night>.556?'#7ae4ee':'#f0ffff'
-   for(const p of this.trail){
-    const dt=t-p.born,u=dt/p.life
-    const height=p.spray?Math.max(0,dt*3.76-dt*dt*7.986):.047
-    const projected=this.view.project({x:p.x+p.vx*dt,z:p.z+p.vz*dt},height)
-    c.globalAlpha=.84*(1-u)**1.3
-    const size=s*p.r*(.73+u*1.592)
-    this.ellipse(projected,size,height>.1?size*.91:size*.53,col,p.vz*.182)
-   }
    for(const p of this.steam){
     const dt=t-p.born,u=dt/p.life
     const pos=this.view.project({x:p.x+p.vx*dt+.46*dt*dt,z:p.z+p.vz*dt},3.813+dt*1.85-dt*dt*.161)

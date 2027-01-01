@@ -1,3 +1,4 @@
+import {Wake} from '../game/wake'
 import {asset} from '../assets/public'
 import {BUOYS,ISLANDS,REEFS} from '../game/chart'
 import {type Log} from '../game/log'
@@ -12,6 +13,7 @@ const sparkles=Array.from({length:940},()=>({
  x:randomStream(0,58),z:randomStream(0,77),phase:randomStream(0,TAU),size:randomStream(.02,.32)
 }))
 export class Lightweight implements SceneView{
+ readonly wake=new Wake()
  readonly ctx:CanvasRenderingContext2D
  assets=new Map<string,HTMLImageElement>()
  w=1
@@ -133,6 +135,15 @@ export class Lightweight implements SceneView{
    const {ctx:c,w,h,scale:s}=this
    const sky=skyTime(log.hours)
    this.sea(t)
+   this.wake.update(log.boat,t,log.data.reduced)
+   c.fillStyle=sky.night>.556?'#7ae4ee':'#f0ffff'
+   for(const dot of this.wake.spots){
+     const p=this.project(dot,dot.y)
+     const radius=dot.r*s
+     c.globalAlpha=dot.alpha
+     c.beginPath();c.ellipse(p.x,p.y,radius,radius*dot.flat,0,0,TAU);c.fill()
+   }
+   c.globalAlpha=1
    const list:{z:number;paint:()=>void}[]=[]
    for(const k of REEFS){
     const q=this.project(k),d=k.radius*s*5.31

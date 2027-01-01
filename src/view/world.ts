@@ -1,3 +1,5 @@
+import {Wake} from '../game/wake'
+import {WakePoints} from './wake'
 import {Wildlife} from '../world/wildlife'
 import {type Rig,type Pixel,type SceneView} from './camera'
 import {type Log} from '../game/log'
@@ -18,6 +20,8 @@ export class World implements SceneView {
  readonly scene=new T.Scene()
  readonly light=new Lighting()
  readonly ocean=new Ocean(this.light)
+ readonly wake=new Wake()
+ readonly foam=new WakePoints()
  readonly ship=mailBoat().mesh(this.light.solid)
  readonly wildlife=new Wildlife(this.scene,this.light.solid)
  private alarm=-10
@@ -29,7 +33,7 @@ export class World implements SceneView {
  private buoys:T.Mesh[]=[]
  constructor(readonly el:HTMLCanvasElement){
    this.renderer=new T.WebGLRenderer({canvas:el,antialias:true,alpha:false,powerPreference:'high-performance'})
-   this.scene.add(this.ocean.mesh,this.ship)
+   this.scene.add(this.ocean.mesh,this.ship,this.foam.mesh)
    this.scene.add(...this.islands.map(i=>i.root))
    for(const r of REEFS){
      const m=new Model()
@@ -91,10 +95,13 @@ export class World implements SceneView {
    camera.updateMatrixWorld()
    this.wildlife.update(t,focus,this.alarm,boat)
    ocean.update(boat,focus)
+   this.foam.mesh.visible=false
    ocean.mesh.visible=false
    light.shadows(renderer,scene,focus)
    ocean.reflect(renderer,scene,camera,focus)
    ocean.mesh.visible=true
+   this.wake.update(boat,t,log.data.reduced)
+   this.foam.update(this.wake.spots,this.el.height,sky.night,t)
    renderer.setClearColor(new T.Color().fromArray(light.uniforms.mist.value.toArray()).convertSRGBToLinear())
    this.finish.render(renderer,scene,camera,focus,sky.night)
  }
