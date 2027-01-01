@@ -1,0 +1,46 @@
+import * as T from 'three'
+import common from '../view/light.glsl?raw'
+import waterVS from './water.vert?raw'
+import waterFS from './water.frag?raw'
+import {shallows,SPAN} from './shore'
+import type { Lighting } from '../view/lighting'
+import type { Boat } from '../game/boat'
+
+export class Ocean {
+ readonly mesh:T.Mesh<T.PlaneGeometry,T.ShaderMaterial>
+ private mirror=new T.WebGLRenderTarget(640,400)
+ private camera=new T.PerspectiveCamera()
+ constructor(private light:Lighting){
+   const surface=new T.PlaneGeometry(210,210,200,200)
+   surface.rotateX(-Math.PI/2)
+   const paint=new T.ShaderMaterial({
+     uniforms:{...light.uniforms,coast:{value:shallows()},span:{value:SPAN},reflectVP:{value:new T.Matrix4()},mirror:{value:this.mirror.texture},ship:{value:new T.Vector2()},heading:{value:0}},
+     defines:{SOFT:1},vertexShader:waterVS,fragmentShader:common+waterFS
+   })
+   this.mesh=new T.Mesh(surface,paint)
+   this.mesh.renderOrder=2
+ }
+ update(boat:Boat,focus:T.Vector3){
+   this.mesh.position.set(Math.round(focus.x),0,Math.round(focus.z))
+   const u=this.mesh.material.uniforms
+   u.ship.value.set(boat.x,boat.z);u.heading.value=boat.yaw
+ }
+ reflect(renderer:T.WebGLRenderer,scene:T.Scene,view:T.PerspectiveCamera,focus:T.Vector3){
+   const sub=this.camera
+   sub.copy(view)
+   sub.fov=view.fov*1.11
+   sub.position.y*=-1
+   sub.up.set(0,-1,0)
+   sub.lookAt(focus.x,-focus.y,focus.z)
+   sub.updateProjectionMatrix()
+   sub.updateMatrixWorld()
+   this.mesh.material.uniforms.reflectVP.value.multiplyMatrices(sub.projectionMatrix,sub.matrixWorldInverse)
+   const u=this.light.uniforms
+   u.reflection.value=1
+   renderer.setRenderTarget(this.mirror)
+   renderer.setClearColor(0x000000,0)
+   renderer.render(scene,sub)
+   renderer.setRenderTarget(null)
+   u.reflection.value=0
+ }
+}
