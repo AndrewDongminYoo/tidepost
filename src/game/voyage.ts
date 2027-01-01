@@ -143,6 +143,7 @@ export class Voyage {
         if(d.current==='archive'||d.current==='field'||d.current==='travel')this.open('journal')
         else if(d.current)this.close()
         else if(b.target)this.action('stop')
+        else if(s.mark&&!l.deliveryCourse)this.action('unmark')
         else this.open('options')
         break
      case 'travel':this.open('travel');break

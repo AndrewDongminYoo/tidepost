@@ -38,7 +38,7 @@ export class Compass {
  distance=0
  sight(boat:Boat,destination:Point|null,t:number){
     if(!destination){this.path=[];this.origin=this.target=undefined;this.distance=0;return}
-    if(boat.target)this.path=boat.path
+    if(boat.target){this.path=boat.path;this.origin=this.target=undefined}
     else{
       const moved=this.origin?dist(boat,this.origin):Infinity
       if(!this.target||dist(destination,this.target)>.01||!this.path.length||

@@ -49,3 +49,26 @@ dialog.map{width:min(870px,calc(100vw - 36px))}
 @media(max-width:720px),(max-height:530px){
  .chart-actions{gap:2px}.chart-auto{font-size:12px}
 }
+.chart-destination{position:absolute;pointer-events:none;color:var(--signal);filter:drop-shadow(0 2px 2px #15455448);transform:translate(-50%,-90%);z-index:2}
+.chart-destination .glyph{fill:#fff5d9;stroke-width:2.7}
+@media(max-width:360px){
+ .map .journal-route{padding:8px;font-size:11px}
+ .map .sheet-top{padding-inline:12px}
+ .map .sheet-top h2{font-size:16px}
+ .map .sheet-top h2>.glyph{display:none}
+ .map .chart-place h3{font-size:20px}
+ .map .chart-place p{font-size:11px}
+ .map-key{gap:7px}
+ .map-key span{gap:3px;font-size:10.5px}
+ .map-pin span{padding:5px 4px;min-width:38px}
+ .map-bottle{width:24px;height:24px;margin:-12px;z-index:4}
+}
+/* Keep the active bearing visible if two labels share a tiny chart. */
+.chart-destination{z-index:6}
+.map-pin{height:36px;margin-top:-18px}
+.map-pin:nth-child(2){margin-top:-29px}
+@media(max-width:720px),(max-height:530px){
+ .map-pin{height:28px;margin-top:-14px;width:52px;margin-left:-26px}
+ .map-pin:nth-child(2){margin-top:-25px}
+ .map-bottle{z-index:4}
+}

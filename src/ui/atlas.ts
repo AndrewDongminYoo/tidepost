@@ -1,21 +1,28 @@
 import {ISLANDS,REEFS,RIM} from '../game/chart'
-import {BOTTLES,nextPort} from '../game/mail'
+import {BOTTLES} from '../game/mail'
 import {type Log} from '../game/log'
 import {type Point,dist,TAU,random} from '../game/math'
 import {route,distanceAlong} from '../game/navigation'
 import {icon,pad} from './icons'
 import {distanceText} from './hud'
 
-const span=338
+const span=358
 const px=(v:number)=>50+v*100/span+'%'
 function dot(p:Point){return 'left:'+px(p.x)+';top:'+px(p.z)}
 export function atlas(log:Log,selection:number){
  const {boat:b,data:s}=log,k=ISLANDS[selection]
- const near=b.docked?.id===selection
+ const detour=selection<0?log.destination:null
+ const near=!!k&&b.docked?.id===selection
  const main=log.letter?.island===selection
- const active=b.targetIsland===selection
- const btn=near?main?'편지 전하기':'섬 둘러보기':active?'항해 멈추기':'나침반 설정'
- const path=route(b,k.berth)
+ const active=!!b.target&&(!!detour||log.mark?.kind==='port'&&b.targetIsland===selection)
+ const btn=near?main?'편지 전하기':'섬 둘러보기':active?'항해 멈추기':detour?'방향 따라가기':'나침반 설정'
+ const goal=detour?detour.position:k.berth
+ const caption=detour?log.mark?.kind==='field'?'바다 관찰지':log.mark?.kind==='bottle'?'떠도는 편지':'바다 위의 표시':k.subtitle
+ const path=active?b.path:route(b,goal)
+ const name=detour?detour.name:k.name
+ const selected=near?main?'deliver':'visit':active?'stop':detour?'close':'port-'+selection
+ const tag=detour?'나침반':'PORT '+pad(k.id+1)
+ const distance=distanceText(path.length?distanceAlong(b,path):dist(b,goal))
  return `<div class="map-view">
  <div class="chart">
   <canvas width="1352" height="1352" aria-label="일곱 섬과 우편선의 현재 위치"></canvas>
@@ -23,20 +30,21 @@ export function atlas(log:Log,selection:number){
     <span>${log.letter?.island===j?icon('Mail',14):j<s.chapter?icon('Check',14):''}${i.name}</span>
   </button>`).join('')}
   ${BOTTLES.map((p,i)=>s.found.includes(i)?'':`<button data-do="bottle-${i}" style="${dot(p)}" class="map-bottle" aria-label="유리병 편지 ${i+1}에 나침반 맞추기" title="유리병 편지에 나침반 맞추기"><i></i></button>`).join('')}
+  ${detour&&log.mark?.kind!=='bottle'?'<div class="chart-destination" style="'+dot(goal)+'" aria-label="'+name+'">'+icon('MapPin',24)+'</div>':''}
   <div class="you" style="${dot(b)};--az:${Math.PI-b.yaw}rad">${icon('Navigation',25,2.4)}</div>
   <div class="chart-north">N<svg width="27" height="34" viewBox="0 0 20 32"><path d="M10 0l10 21-10-5-10 5z" fill="#b33d2b"/><path d="M10 0v16L0 21Z" fill="#f6674a"/><path d="M10 32L4 19l6-3 6 3z" fill="#1e5061"/></svg></div>
  </div>
  <aside class="chart-list">
   <div class="chart-place">
-   <span class="eyebrow">PORT ${pad(k.id+1)} · ${near?'정박 중':distanceText(distanceAlong(b,path))}</span>
-   <h3>${k.name}</h3><p>${k.subtitle}</p>
+   <span class="eyebrow">${tag} · ${near?'정박 중':distance}</span>
+   <h3>${name}</h3><p>${caption}</p>
   </div>
   <div class="map-ports">
     ${ISLANDS.map((i,j)=>`<button data-do="select-${j}" class="map-row ${selection===j?'selected':''}" aria-pressed="${selection===j}"><b>${pad(j+1)}</b><span>${i.name}</span>${log.letter?.island===j?icon('Mail',17):j<s.chapter?icon('Check',15):''}<i>${distanceText(dist(b,i.berth))}</i></button>`).join('')}
   </div>
   <div class="chart-actions">
-  <button class="button primary" data-do="${near?main?'deliver':'visit':active?'stop':'port-'+selection}">${icon(near?main?'MailOpen':'Anchor':active?'Pause':'Compass',17)}${btn}</button>
-  ${near||active?'':'<button class="chart-auto" data-do="pilot-'+selection+'">'+icon('Navigation',14)+' 자동 항해</button>'}
+  <button class="button primary" data-do="${selected}">${icon(near?main?'MailOpen':'Anchor':active?'Pause':'Compass',17)}${btn}</button>
+  ${near||active?'':'<button class="chart-auto" data-do="'+(detour?'go':'pilot-'+selection)+'">'+icon('Navigation',14)+' 자동 항해</button>'}
   </div>
  </aside>
  <div class="map-key"><span>${icon('Navigation',15)}우편선</span><span>${icon('Mail',15)}배달지</span><span><i class="flask"></i>유리병</span><span>${icon('Check',16)}배달 완료</span></div>
@@ -47,7 +55,7 @@ export function drawChart(canvas:HTMLCanvasElement,log:Log,selection:number){
  const s=canvas.width/span
  c.setTransform(s,0,0,s,canvas.width/2,canvas.height/2)
  const rand=random(725)
- c.fillStyle='#b8dfda';c.fillRect(-169,-169,338,338)
+ c.fillStyle='#b8dfda';c.fillRect(-span/2,-span/2,span,span)
  for(let i=0;i<480;i++){
     c.fillStyle='rgba(80,144,152,'+rand(.008,.035)+')'
     c.beginPath();c.arc(rand(-169,169),rand(-169,169),rand(1,36),0,TAU);c.fill()
@@ -55,7 +63,7 @@ export function drawChart(canvas:HTMLCanvasElement,log:Log,selection:number){
  for(let i=0;i<2;i++){
   c.strokeStyle='#22718132';c.lineWidth=.4
   for(let j=-9;j<=9;j++){
-    c.beginPath();c.moveTo(j*20,-169);c.lineTo(j*20,169);c.stroke()
+    c.beginPath();c.moveTo(j*20,-span/2);c.lineTo(j*20,span/2);c.stroke()
   }
   c.rotate(Math.PI/2)
  }
@@ -93,7 +101,10 @@ export function drawChart(canvas:HTMLCanvasElement,log:Log,selection:number){
   c.beginPath();c.moveTo(k.x,k.z);c.lineTo(k.dock.x,k.dock.z)
   c.lineWidth=2.7;c.strokeStyle='#a76a43';c.stroke()
  }
- const path=route(log.boat,ISLANDS[selection].berth)
+ const goal=ISLANDS[selection]?.berth??log.destination?.position
+ if(!goal)return
+ const b=log.boat
+ const path=b.target&&dist(b.target,goal)<.001?b.path:route(b,goal)
  c.lineJoin='round';c.setLineDash([2,3]);c.lineCap='round'
  c.beginPath();c.moveTo(log.boat.x,log.boat.z)
  for(const p of path)c.lineTo(p.x,p.z)

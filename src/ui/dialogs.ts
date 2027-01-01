@@ -82,7 +82,10 @@ export class Dialogs{
    if(type!=='incoming')this.incoming=null
    if(!this.current)this.focus=document.activeElement as HTMLElement
    const {data:s,boat:b}=this.log
-   if(type==='map'&&!refresh)this.selection=this.log.destination?.port??this.log.letter?.island??0
+   if(type==='map'&&!refresh){
+     const target=this.log.mark
+     this.selection=target?target.kind==='port'?target.id:-1:b.docked?.id??0
+   }
    if(type==='travel'&&!refresh)this.darkSea=this.log.hours>=19||this.log.hours<6
    if(type==='ending'&&!refresh)this.seat=-1
    if(type==='visit')this.chosenTrip=b.docked?.id??0
@@ -96,6 +99,7 @@ export class Dialogs{
    <div class="sheet-top">
      <h2 id="dialog-title">${icon(ico,22,2.2)}${title}</h2>
      <div class="spacer"></div>
+     ${type==='map'&&s.mark&&!this.log.deliveryCourse?'<button data-do="unmark" class="journal-route">'+icon('RotateCcw',15)+(this.log.done?'표시 지우기':'배달지 안내')+'</button>':''}
      ${type==='journal'?'<button class="journal-route" data-do="travel">'+icon('Compass',17)+' 나의 항해도</button>':''}
      ${circle('close','닫기','X','small',20)}
    </div>
@@ -103,6 +107,7 @@ export class Dialogs{
    if(type==='travel')void fillTravel(this.dlg,this.log,this.darkSea)
    if(type==='map')drawChart(this.dlg.querySelector('canvas')!,this.log,this.selection)
    if(!this.dlg.open)this.dlg.showModal()
+   else if(!refresh)this.dlg.querySelector<HTMLElement>('.sheet-top [data-do=close]')?.focus({preventScroll:true})
    if(refresh){
     this.dlg.querySelector('.pages')!.scrollTop=scroll
     if(focusAction)this.dlg.querySelector<HTMLElement>('[data-do="'+focusAction+'"]')?.focus({preventScroll:true})

@@ -226,7 +226,8 @@ export class HUD {
    const {boat:b,data:s,done,letter}=this.log
    const k=nextPort(s.chapter)
    const docked=b.docked
-   const canDeliver=!done&&docked?.id===k.id&&this.log.deliveryCourse
+   const atRecipient=!done&&docked?.id===k.id
+   const canDeliver=atRecipient&&this.log.deliveryCourse
    const sailing=!!b.target
    const pickBottle=this.log.nearbyBottle>=0
    const index=s.chapter
@@ -251,7 +252,7 @@ export class HUD {
      <button type="button" class="button ${sailing||active?'quiet-pilot':'primary'}" data-do="${action}">${icon(sailing?'Pause':canDeliver?'MailOpen':active?'Navigation':done?'BookOpen':'Compass',16)}${text}</button></div>
    </div>`
    const instructions='<button data-do="help" class="control-keys"><span class="arrow-keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="desktop-only">방향키 <span class="long-only">또는 WASD </span>조종</span><span class="touch-only">밀어서 조종</span></button><i></i><button data-do="horn">'+icon('Bell',16)+'<kbd>H</kbd> 뱃고동</button>'
-   const bubble=pickBottle?['collect','유리병 편지 줍기','MailOpen'] as const:canDeliver?['deliver',letter.title,'MailOpen'] as const:docked&&!sailing&&!active?['visit',docked.name+' 둘러보기','Anchor'] as const:null
+   const bubble=pickBottle?['collect','유리병 편지 줍기','MailOpen'] as const:atRecipient&&!sailing?['deliver',letter.title,'MailOpen'] as const:docked&&!sailing&&!active?['visit',docked.name+' 둘러보기','Anchor'] as const:null
    this.bottom.innerHTML=bubble?
     '<button type="button" class="action-bubble" data-do="'+bubble[0]+'">'+icon(bubble[2],19)+bubble[1]+' <kbd>E</kbd></button>':
     !s.sailing?'<div class="controls-guide">'+instructions+'</div>':''
@@ -267,14 +268,14 @@ export class HUD {
      this.signature=signature
      this.makeTicket()
    }
-   const docked=b.docked?.id===k.id&&!done&&this.log.deliveryCourse
+   const docked=b.docked?.id===k.id&&!done&&!b.target
    if(docked){
       this.marker(k.dock,'deliver','편지 전하기',t)
-   }else if(id!==null){
+   }else if(id!==null&&this.log.mark?.kind==='port'){
       const island=ISLANDS[id]
       this.marker(island.dock,b.target?'stop':s.sailing?'map':'course',island.name,t)
    }else{this.pin.hidden=true;this.course.hidden=true}
-   if(d&&id===null&&this.log.mark?.kind!=='bottle'){
+   if(d&&(this.log.mark?.kind==='field'||this.log.mark?.kind==='point')){
      const v=this.view.project(d.position)
      this.nudge.style.transform='translate('+v.x+'px,'+v.y+'px)'
      this.nudge.hidden=!!v.clipped
@@ -314,7 +315,7 @@ export class HUD {
      this.breeze.setAttribute('aria-label',this.breeze.title+' · 시간과 날씨 열기')
     }
     this.vane.style.transform='rotate('+(Math.PI-weather.direction+this.cam.azimuth-.785)+'rad)'
-    this.ticket.querySelector('#distance')!.textContent=docked?'도착':d?distanceText(guide.distance):'8 / 8'
+    this.ticket.querySelector('#distance')!.textContent=docked&&this.log.deliveryCourse?'도착':d?distanceText(guide.distance):'8 / 8'
     this.readout.innerHTML=Math.abs(b.speed*1.94).toFixed(1)+' <small>kn</small>'
     // Keep the same element from pointerdown through pointerup, even while sailing.
     for(const [i,bottle] of BOTTLES.entries()){

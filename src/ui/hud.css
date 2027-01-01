@@ -164,3 +164,10 @@
 @media(max-height:560px) and (orientation:landscape){
  .breeze{width:90px;font-size:10px}
 }
+@media(prefers-reduced-motion:reduce){
+ .toast{animation:none;opacity:1}
+}
+body.still .toast{animation:none;opacity:1}
+@media(max-width:400px),(max-height:525px){
+ .ticket-text strong{font-size:19px;word-break:keep-all}
+}
