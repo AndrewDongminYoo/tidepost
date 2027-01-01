@@ -7,7 +7,8 @@ export interface SceneView {
  readonly unavailable?:boolean
  el:HTMLCanvasElement
  resize():void
- draw(log:Log,cam:Rig,t:number):void
+ observe?(ms:number,active:boolean):void
+ draw(log:Log,cam:Rig,t:number,shutter?:boolean):void
  project(p:Point,y?:number):Pixel
  pick(p:Pixel):Point|null
  horn?(t:number):void

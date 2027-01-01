@@ -1,3 +1,4 @@
+import {Resolution} from './resolution'
 import {Blossom} from '../world/petals'
 import {Breeze} from '../game/wind'
 import {hullPose,forecast,surfaceAt} from '../game/weather'
@@ -19,6 +20,7 @@ import {Ocean} from '../sea/ocean'
 
 
 export class World implements SceneView {
+ private resolution=new Resolution()
  readonly finish=new Finish()
  readonly scene=new T.Scene()
  private blossom=new Blossom(this.scene)
@@ -68,10 +70,16 @@ export class World implements SceneView {
    }
    this.resize()
  }
+ observe(ms:number,active:boolean){this.resolution.observe(ms,active)}
+ private buffer(shutter=false){
+   const w=innerWidth,h=innerHeight,ratio=this.resolution.ratio(w,h,devicePixelRatio,shutter)
+   if(this.el.width!==Math.floor(w*ratio)||this.el.height!==Math.floor(h*ratio)||this.renderer.getPixelRatio()!==ratio){
+      this.renderer.setDrawingBufferSize(w,h,ratio)
+   }
+ }
  resize(){
    const w=innerWidth,h=innerHeight
-   this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
-   this.renderer.setSize(w,h,false)
+   this.buffer()
    this.camera.aspect=w/h
    this.camera.updateProjectionMatrix()
  }
@@ -85,7 +93,8 @@ export class World implements SceneView {
    const hit=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0)),new T.Vector3())
    return hit?{x:hit.x,z:hit.z}:null
  }
- draw(log:Log,cam:Rig,t:number){
+ draw(log:Log,cam:Rig,t:number,shutter=false){
+   this.buffer(shutter)
    const {boat,hours}=log
 
    const {renderer,scene,ship,camera,focus,light,ocean}=this

@@ -156,8 +156,9 @@ export class Studio{
     const source=this.view.el
     const out=this.snapshot
     const c=out.getContext('2d')!
-    out.width=source.width;out.height=source.height
     this.capture()
+    if(this.view.unavailable)return
+    out.width=source.width;out.height=source.height
     c.drawImage(source,0,0)
     for(const layer of document.querySelectorAll<HTMLCanvasElement>('#spray,#weather')){
        if(!layer.hidden)c.drawImage(layer,0,0,out.width,out.height)

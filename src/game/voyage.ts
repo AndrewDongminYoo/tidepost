@@ -42,7 +42,7 @@ export class Voyage {
    this.controls=new Controls(log,cam,view,this.action)
    this.dialogs=new Dialogs(log,cam,this.action)
    this.audio=new Sounds(log)
-   this.studio=new Studio(log,view,cam,()=>this.draw(0),()=>[log.data.reduced?0:this.clock,this.effects.soundAt],()=>{
+   this.studio=new Studio(log,view,cam,()=>this.draw(0,true),()=>[log.data.reduced?0:this.clock,this.effects.soundAt],()=>{
      this.close()
      this.hud.show(true)
    })
@@ -373,10 +373,10 @@ export class Voyage {
      case 'resetCam':cam.reset();break
    }
  }
- private draw(dt:number){
+ private draw(dt:number,shutter=false){
    const {cam,log}=this
    cam.update(log,dt,innerWidth,innerHeight)
-   this.view.draw(log,cam,log.data.reduced?0:this.clock)
+   this.view.draw(log,cam,log.data.reduced?0:this.clock,shutter)
    this.effects.update(log,log.data.reduced?0:this.clock)
    if(cam.photo&&!this.studio.editing)this.studio.find()
    log.compass.sight(log.boat,log.destination?.position??null,this.clock)
@@ -386,6 +386,7 @@ export class Voyage {
    const dt=this.prior?Math.min(.143,Math.max(0,(ms-this.prior)/1000)):1/60
    this.prior=ms
    const {log:l}=this
+   if(!this.staticMode)this.view.observe?.(ms,!document.hidden&&!this.pause&&!this.view.unavailable)
    if(!document.hidden&&!this.view.unavailable){
      const b=l.boat
      if(!this.pause){

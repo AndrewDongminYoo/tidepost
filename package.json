@@ -26,7 +26,8 @@
     "trailer": "node tools/trailer.mjs",
     "test:recovery": "node tools/screen.mjs",
     "test:stars": "node tools/stars.mjs",
-    "test:gestures": "node tools/gestures.mjs"
+    "test:gestures": "node tools/gestures.mjs",
+    "test:quality": "node tools/quality.mjs"
   },
   "keywords": [
     "tidepost",

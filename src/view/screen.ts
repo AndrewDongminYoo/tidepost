@@ -77,10 +77,11 @@ export class Screen implements SceneView{
   project(p:Point,y?:number){return this.current.project(p,y)}
   resize(){if(!this.unavailable)this.current.resize()}
   horn(t:number){this.current.horn?.(t)}
-  draw(log:Log,cam:Rig,t:number){
+  observe(ms:number,active:boolean){this.current.observe?.(ms,active)}
+  draw(log:Log,cam:Rig,t:number,shutter=false){
     if(this.unavailable)return
     try{
-      this.current.draw(log,cam,t)
+      this.current.draw(log,cam,t,shutter)
     }catch(error){
       if(cam.light)throw error
       console.warn('3D rendering interrupted',error)
