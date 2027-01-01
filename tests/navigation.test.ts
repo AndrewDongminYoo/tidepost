@@ -1,11 +1,23 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Boat } from '../src/game/boat'
+import { Boat, neutral } from '../src/game/boat'
 import { ISLANDS, SPAWN, RIM } from '../src/game/chart'
 import { clearLine, safe } from '../src/game/navigation'
 import { dist, random } from '../src/game/math'
 test('start and every port are clear', () => {
   for (const p of [SPAWN, ...ISLANDS.map((k) => k.berth)]) assert.ok(safe(p, 0.05), JSON.stringify(p))
+})
+test('short key presses trim the course and a sustained key reaches full rudder', () => {
+  const b = new Boat()
+  b.update(0.25, { ...neutral, turn: 1 })
+  assert.ok(b.turn > 1.3 && b.turn < 1.5)
+  b.update(0.75, { ...neutral, turn: 1 })
+  assert.ok(b.turn > 2 && b.turn < 2.051)
+  b.update(0.3, { ...neutral, turn: -1 })
+  assert.ok(b.turn < -1 && b.turn > -1.4)
+  b.update(1, neutral)
+  b.update(0.25, { ...neutral, turn: -1 })
+  assert.ok(b.turn < -1.3 && b.turn > -1.5)
 })
 test('every pair of harbors can be sailed between without getting stuck', () => {
   for (const a of [SPAWN, ...ISLANDS.map((k) => k.berth)])

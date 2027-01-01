@@ -445,13 +445,16 @@ export class HUD {
       this.log.callStar || !s.sailing || !d || !!b.target || docked || this.log.nearbyBottle !== -1
     if (!this.advice.hidden) {
       const a = guide.correction
-      const near =
-        guide.distance <
-        (this.log.mark?.kind === 'point' ? 1.42 : this.log.mark?.kind === 'bottle' ? 3.21 : 4.31) +
-          Math.abs(b.speed) * 0.174
-      const turn = a > 0 ? '왼쪽' : '오른쪽'
-      const delta = near ? '속도를 줄이세요' : Math.abs(a) < 0.204 ? '곧장 앞으로' : turn + '으로 돌기'
-      const arrow = near ? '정지' : Math.abs(a) < 0.204 ? '↑' : a > 0 ? '←' : '→'
+      const near = guide.brakeHint(b.speed, this.log.mark?.kind)
+      const turn = guide.turnHint
+      const delta = near
+        ? '속도를 줄이세요'
+        : !turn
+          ? '곧장 앞으로'
+          : turn > 0
+            ? '왼쪽으로 돌기'
+            : '오른쪽으로 돌기'
+      const arrow = !turn ? '↑' : turn > 0 ? '←' : '→'
       this.advice.querySelector<HTMLElement>('.wheel')!.style.transform =
         'rotate(' + (-a - 0.785) + 'rad)'
       this.advice.setAttribute('aria-label', delta + ' · 조작 방법')

@@ -1,5 +1,5 @@
 import { ISLANDS, SPAWN } from './chart'
-import { approach, bearing, clamp, dist, offset, wrapAngle, type Point } from './math'
+import { approach, bearing, clamp, dist, offset, smoothstep, wrapAngle, type Point } from './math'
 import { pushFree, route, safe } from './navigation'
 export const CRUISE = 8.3
 export type Helm = { thrust: number; turn: number; brake: boolean; heading?: number }
@@ -10,6 +10,8 @@ export class Boat {
   yaw: number
   speed = 0
   turn = 0
+  private heldTurn = 0
+  private turnTime = 0
   distance = 0
   path: Point[] = []
   targetName = ''
@@ -46,6 +48,9 @@ export class Boat {
   update(dt: number, input: Helm = neutral) {
     this.arrived = false
     if (input.thrust || input.turn || input.brake || input.heading !== undefined) this.cancel()
+    const key = input.heading === undefined ? Math.sign(input.turn) : 0
+    if (!key || key !== this.heldTurn) this.turnTime = 0
+    this.heldTurn = key
     while (dt > 0) {
       const step = Math.min(dt, 1 / 60)
       if (this.path.length) this.autopilot(step)
@@ -63,10 +68,13 @@ export class Boat {
   }
   private manual(dt: number, input: Helm) {
     const thrust = input.brake ? 0 : input.thrust
+    // A tap makes a small course correction. Holding the same key opens up
+    // the rudder for a full turn. The thumbstick already has a target angle.
+    if (this.heldTurn) this.turnTime = Math.min(0.55, this.turnTime + dt)
     const spin =
       input.heading !== undefined
         ? clamp(wrapAngle(input.heading - this.yaw) * 4, -2.6, 2.6)
-        : input.turn * 2.05
+        : input.turn * (1.65 + 0.4 * smoothstep(0.3, 0.55, this.turnTime))
     this.turn = approach(this.turn, spin, dt, 7)
     this.yaw = wrapAngle(this.yaw + this.turn * dt)
     const desired = thrust * (thrust < 0 ? CRUISE * 0.47 : CRUISE)

@@ -35,5 +35,36 @@ for (const home of [SPAWN, ...ISLANDS.map((k) => ({ ...k.berth, yaw: k.yaw }))])
     }
   }
 }
-console.log({ successes, failures, steps })
+console.log('Combined keys', { successes, failures, steps })
+// Also follow the HUD literally, one key at a time. Sampling a little
+// slower used to send the rudder oscillating past the desired bearing.
+for (const interval of [0.12, 0.27, 0.35, 0.4, 0.45, 0.5]) {
+  let reached = 0
+  const frames = Math.round(60 * interval)
+  for (const home of [SPAWN, ...ISLANDS.map((k) => ({ ...k.berth, yaw: k.yaw }))]) {
+    for (const island of ISLANDS) {
+      if (dist(island.berth, home) < 3) continue
+      const boat = new Boat(home)
+      const guide = new Compass()
+      for (let t = 0; t < 55 && boat.docked?.id !== island.id;) {
+        guide.sight(boat, island.berth, t)
+        const brake = guide.brakeHint(boat.speed)
+        const turn = brake ? 0 : guide.turnHint
+        const input = { thrust: +(!turn && !brake), turn, brake }
+        for (let j = 0; j < frames; j++) {
+          boat.update(interval / frames, input)
+          t += interval / frames
+          if (boat.docked?.id === island.id) break
+        }
+        if (boat.target || !safe(boat)) throw Error('invalid passage')
+      }
+      if (boat.docked?.id === island.id) reached++
+      else {
+        failures++
+        console.log('Missed HUD approach', interval, home, island.name)
+      }
+    }
+  }
+  console.log('Single key at a time', interval, 'seconds', reached, 'harbors')
+}
 if (failures) process.exitCode = 1

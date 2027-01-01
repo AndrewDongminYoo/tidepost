@@ -55,6 +55,15 @@ export class Compass {
   bearing = 0
   correction = 0
   distance = 0
+  // The needle is precise. The key prompt allows enough room for the
+  // rudder to settle before asking the player to turn the other way.
+  get turnHint() {
+    return Math.abs(this.correction) < 0.33 ? 0 : Math.sign(this.correction)
+  }
+  brakeHint(speed: number, target: Mark['kind'] = 'port') {
+    const reach = target === 'point' ? 1.42 : target === 'bottle' ? 3.21 : 4.31
+    return this.distance < reach + Math.abs(speed) * 0.174
+  }
   sight(boat: Boat, destination: Point | null, t: number) {
     if (!destination) {
       this.path = []
