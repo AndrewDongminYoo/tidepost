@@ -1,3 +1,4 @@
+import {asset} from '../assets/public'
 import {stamps} from './stamps'
 import {random} from '../game/math'
 import {timeText} from './hud'
@@ -90,7 +91,7 @@ const pictures=new Map<number,HTMLImageElement>()
 export async function artwork(id:number){
  if(!pictures.has(id)){
   const img=new Image()
-  img.src=id>=0?stamps[id]:new URL('./seal.svg',document.baseURI).href
+  img.src=id>=0?stamps[id]:asset('seal.svg')
   pictures.set(id,img)
  }
  const pic=pictures.get(id)!

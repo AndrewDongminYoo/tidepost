@@ -9,7 +9,10 @@
     "test": "tsx --test tests/*.test.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "portable": "node tools/pack.mjs",
+    "audit:routes": "tsx tools/route-audit.ts 3200",
+    "test:browser": "node tools/check.mjs && node tools/life.mjs && node tools/cards.mjs"
   },
   "keywords": [],
   "author": "",

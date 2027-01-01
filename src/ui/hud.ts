@@ -1,3 +1,4 @@
+import {asset} from '../assets/public'
 import {ISLANDS,REEFS} from '../game/chart'
 import {BOTTLES,CHAPTERS,nextPort} from '../game/mail'
 import type {Log} from '../game/log'
@@ -38,7 +39,7 @@ export class HUD {
    const root=document.querySelector('#app')!
    root.innerHTML=`<main id="hud">
     <header class="mast">
-      <button data-do="about" class="brand" aria-label="파도우체국 도움말"><img src="./seal.svg" alt=""><span>파도우체국<small>TIDEPOST</small></span></button>
+      <button data-do="about" class="brand" aria-label="파도우체국 도움말"><img src="${asset('seal.svg')}" alt=""><span>파도우체국<small>TIDEPOST</small></span></button>
       <div class="tools">
        <button type="button" id="clock" data-do="time" data-hint="시간과 날씨" aria-label="시간과 날씨"></button>
        ${circle('map','항해 지도 (M)','Map','menu-map')}

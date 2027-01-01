@@ -1,3 +1,4 @@
+import {asset} from '../assets/public'
 import {BUOYS,ISLANDS,REEFS} from '../game/chart'
 import {type Log} from '../game/log'
 import {clamp,dist,offset,random,TAU,type Point} from '../game/math'
@@ -26,7 +27,7 @@ export class Lightweight implements SceneView{
  async load(){
    await Promise.all(['sea','boat',...ISLANDS.map(k=>'island-'+k.id),...meta.rock.map((_,i)=>'rock-'+i)].map(async name=>{
     const image=new Image()
-    image.src=new URL('./sprites/'+name+'.webp',document.baseURI).href
+    image.src=asset('sprites/'+name+'.webp')
     await image.decode()
     this.assets.set(name,image)
    }))

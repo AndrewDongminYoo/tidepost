@@ -1,3 +1,4 @@
+import {asset} from '../assets/public'
 import {observationList,fieldPage} from './observations'
 import {type Log} from '../game/log'
 import {ISLANDS} from '../game/chart'
@@ -147,7 +148,7 @@ export class Dialogs{
     }
     case 'visit':{
        const id=this.chosenTrip,k=ISLANDS[id]
-       return `<div class="island-card"><div class="island-photo"><img src="./sprites/island-${k.id}.webp" alt="${k.name}"></div><span class="eyebrow">PORT ${pad(id+1)} · ${k.place}</span>
+       return `<div class="island-card"><div class="island-photo"><img src="${asset('sprites/island-'+k.id+'.webp')}" alt="${k.name}"></div><span class="eyebrow">PORT ${pad(id+1)} · ${k.place}</span>
          <h3>${k.name}</h3>
          <p>${trips[id]}</p></div>
          <footer>${primary('photo','엽서 찍기','Camera','light')}${log.done?primary('map','다른 섬으로','Map'):primary('go',nextPort(s.chapter).name+'으로 항해','Navigation')}</footer>`
@@ -174,7 +175,7 @@ export class Dialogs{
       ${[['자동 항해','바다나 섬 누르기'],['직접 조타','드래그 · WASD · 방향키'],['정지','우편선 누르기 · 스페이스'],['배달 · 유리병 줍기','E · 화면 버튼'],['뱃고동 울리기','H · 설정 메뉴'],['지도 · 수첩 · 사진','M · J · P'],['확대 · 축소','두 손가락 · 휠 · + / −'],...this.cam.light?[]:[['시점 회전','오른쪽 드래그 · 두 손가락']],['시점 초기화','0'],['소리 · 닫기','V · Esc']].map(([a,b])=>'<div><strong>'+a+'</strong><span>'+b+'</span></div>').join('')}
       </div><footer>${primary('close','알겠어요','Check')}</footer>`
     case 'about':return `<div class="introduction">
-      <img src="./seal.svg" width="80" alt=""><h3>파도우체국</h3><span class="eyebrow">TIDEPOST · 01</span>
+      <img src="${asset('seal.svg')}" width="80" alt=""><h3>파도우체국</h3><span class="eyebrow">TIDEPOST · 01</span>
       <p>폭풍이 지나간 아침, 일곱 섬의 시계가 조금씩 어긋났습니다. 우편선에 실린 첫 편지를 등대지기에게 전해 주세요.</p>
       <p>바다에 떠다니는 유리병을 찾아도 좋고, 마음에 드는 풍경으로 나만의 엽서를 만들어도 좋아요.</p></div>
       <footer>${primary('help','조작 방법','CircleHelp','light')}${primary('close','바다로','Ship')}</footer>`

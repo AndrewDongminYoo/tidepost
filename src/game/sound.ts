@@ -1,8 +1,9 @@
+import {asset} from '../assets/public'
 import {type Save} from './log'
 import {clamp} from './math'
 
 function sound(source:string,volume:number,loop=false){
- const clip=new Audio('./audio/'+source+'.mp3')
+ const clip=new Audio(asset('audio/'+source+'.mp3'))
  clip.preload='none'
  clip.volume=volume
  clip.loop=loop
