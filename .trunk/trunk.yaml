@@ -1,0 +1,42 @@
+# This file controls the behavior of Trunk: https://docs.trunk.io/cli
+# To learn more about the format of this file, see https://docs.trunk.io/reference/trunk-yaml
+version: 0.1
+cli:
+  version: 1.31.0
+# Linters and shared linter configs come from quality-configs.
+# Both sources are pinned to a commit, because a tag can move.
+plugins:
+  sources:
+    - id: quality-configs
+      ref: 2b762df4e8fa21602d96bdd84c122062e1c64a00
+      uri: https://github.com/AndrewDongminYoo/quality-configs
+    - id: trunk
+      ref: 9af958b42dbbba64977d4f91d8db3cd98f675f16
+      uri: https://github.com/AndrewDongminYoo/trunk-plugins
+runtimes:
+  enabled:
+    - node@24.24.0
+    - python@3.14.4
+lint:
+  enabled:
+    # Keep equal to the prettier version in package-lock.json.
+    - prettier@3.10.3
+  ignore:
+    # tools/bake.mjs and tools/supper.mjs write these files.
+    - linters: [prettier]
+      paths:
+        - src/sea/sprites.json
+        - src/ui/seats.json
+    # CLAUDE.md is one import line, not a document, so it has no heading.
+    - linters: [markdownlint]
+      paths:
+        - CLAUDE.md
+actions:
+  disabled:
+    - trunk-check-pre-push
+    - trunk-fmt-pre-commit
+  enabled:
+    - trunk-announce
+    # Unlike trunk-check-pre-push, this action also runs when a push has no TTY.
+    - trunk-check-pre-push-always
+    - trunk-upgrade-available
