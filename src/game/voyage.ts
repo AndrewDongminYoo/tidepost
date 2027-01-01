@@ -1,6 +1,7 @@
 import {ISLANDS} from './chart'
 import {BOTTLES,nextPort} from './mail'
 import {Controls} from './input'
+import {Effects} from '../view/effects'
 import {Studio} from '../ui/studio'
 import {Log,STORAGE_KEY,type Mode,type DayMode,type Save} from './log'
 import {Sounds} from './sound'
@@ -14,6 +15,7 @@ export class Voyage {
  readonly dialogs:Dialogs
  readonly audio:Sounds
  readonly studio:Studio
+ readonly effects:Effects
  clock=0
  private prior=0
  private savedAt=0
@@ -24,6 +26,7 @@ export class Voyage {
  staticMode=false
 
  constructor(readonly log:Log,readonly view:SceneView,readonly cam:Rig){
+   this.effects=new Effects(view,cam)
    this.hud=new HUD(log,view,cam)
    this.controls=new Controls(log,cam,view,this.action)
    this.dialogs=new Dialogs(log,cam,this.action)
@@ -55,6 +58,7 @@ export class Voyage {
  }
  private resize(){
     this.view.resize()
+    this.effects.resize()
     if(this.staticMode)this.draw(0)
  }
  private open(panel:Panel){
@@ -67,6 +71,7 @@ export class Voyage {
    if(this.dialogs.current)this.dialogs.close()
    this.pause=false
    this.controls.enabled=true
+   if(this.pausedByUser){this.pausedByUser=false;this.effects.cheer()}
  }
  private start(){
    this.close()
@@ -156,6 +161,7 @@ export class Voyage {
        break
      case 'confirm':
        if(d.current==='welcome'&&l.deliver(i)){
+          this.pausedByUser=true
           if(l.done){s.time='night';l.save()}
           this.open('delivered')
        }
@@ -205,7 +211,7 @@ export class Voyage {
        l.save()
        break
      case 'horn':
-       this.close();this.audio.horn();info('뿌우우 —')
+       this.close();this.effects.ring();this.audio.horn();info('뿌우우 —')
        break
      case 'erase':
        if(d.current==='restart'){
@@ -223,6 +229,7 @@ export class Voyage {
    const {cam,log}=this
    cam.update(log,dt,innerWidth,innerHeight)
    this.view.draw(log,cam,log.data.reduced?0:this.clock)
+   this.effects.update(log,log.data.reduced?0:this.clock)
    this.hud.update(this.clock)
  }
  frame=(ms:number)=>{
