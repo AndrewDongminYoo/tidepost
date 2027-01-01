@@ -52,11 +52,11 @@ export class Rig{
    const near=boat.near
    const look=boat.speed*.57
    let fx=boat.x+Math.sin(boat.yaw)*look, fz=boat.z+Math.cos(boat.yaw)*look
-   if(near&&!this.photo){
-     const ratio=portrait?.15:.326
+   if(near){
+     const ratio=portrait?.196:.402
      fx=mix(fx,near.x,ratio);fz=mix(fz,near.z,ratio)
    }
-   this.intro=lerp(this.intro,log.data.sailing||this.photo?0:1,.58)
+   this.intro=lerp(this.intro,log.data.sailing?0:1,.58)
    const introX=portrait?-2.271:.14
    const introZ=portrait?-3.689:-2.39
    fx=mix(fx,introX,this.intro)+this.shiftX

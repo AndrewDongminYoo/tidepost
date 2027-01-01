@@ -1,0 +1,207 @@
+import {type Log} from '../game/log'
+import {ISLANDS} from '../game/chart'
+import {clamp,dist} from '../game/math'
+import type {Rig,SceneView} from '../view/camera'
+import {circle,icon,escapeHTML} from './icons'
+import {stamp} from './stamps'
+import {type PrintOptions,artwork,downloadCanvas,preloadPrint,printCard} from './print'
+import './studio.css'
+
+const styles=['따뜻한 미색','복숭아색','파스텔 연두','연보라색']
+const papers=['#fff3ca','#f7bca9','#aeddbb','#c8b1e8']
+const layouts=['classic','instant','photo'] as const
+export class Studio{
+ private host=document.querySelector<HTMLElement>('#photoUI')!
+ private snapshot=document.createElement('canvas')
+ private canvas=document.createElement('canvas')
+ private opts:PrintOptions={cropX:.5,cropY:.21,magnification:1,message:'너에게 이 바다를 보내.',sender:'',time:10,stamp:-1,place:'등불섬',skin:0,layout:'classic'}
+ private serial=0
+ private settings={angle:0,pitch:.58,zoom:1}
+ private oldFocus:HTMLElement|null=null
+ private ready=false
+ private busy=false
+ editing=false
+ constructor(private log:Log,private view:SceneView,private cam:Rig,private capture:()=>void,private close:()=>void){
+   this.canvas.setAttribute('aria-label','내가 만든 엽서 미리보기')
+   let dragX=0,dragY=0
+   this.canvas.addEventListener('pointerdown',e=>{
+     if(this.opts.layout==='photo')return
+     dragX=e.clientX;dragY=e.clientY
+     this.canvas.setPointerCapture(e.pointerId)
+   })
+   this.canvas.addEventListener('pointermove',e=>{
+      if(!this.canvas.hasPointerCapture(e.pointerId))return
+      const x=e.clientX,y=e.clientY
+      this.opts.cropX=clamp(this.opts.cropX-(x-dragX)*2.2/this.canvas.clientWidth)
+      this.opts.cropY=clamp(this.opts.cropY-(y-dragY)*2.2/this.canvas.clientHeight)
+      dragX=x;dragY=y
+      void this.paint()
+   })
+   this.host.addEventListener('input',e=>{
+    const field=e.target
+    if(field instanceof HTMLTextAreaElement){
+      this.opts.message=field.value
+      this.host.querySelector('.counter')!.textContent=field.value.length+'/72'
+      void this.paint()
+    }else if(field instanceof HTMLInputElement&&field.type==='range'){
+      this.opts.magnification=field.valueAsNumber
+      void this.paint()
+    }else if(field instanceof HTMLInputElement){
+      this.opts.sender=field.value;void this.paint()
+    }
+   })
+   window.addEventListener('keydown',event=>{
+     if(!this.cam.photo||this.editing||event.defaultPrevented)return
+     if(event.code==='Enter'||event.code==='Space'){
+       if(event.target instanceof HTMLButtonElement)return
+       event.preventDefault();void this.snap()
+     }
+   })
+ }
+ enter(){
+   this.oldFocus=document.activeElement as HTMLElement
+   this.settings={angle:this.cam.targetAzimuth,pitch:this.cam.targetPitch,zoom:this.cam.targetZoom}
+   this.cam.photo=true
+   this.host.hidden=false
+   const b=this.log.boat
+   const nearest=[...ISLANDS].sort((a,k)=>dist(a,b)-dist(k,b))[0]
+   this.opts.place=dist(nearest,b)<nearest.radius+29?nearest.name:'먼바다'
+   this.opts.time=this.log.hours
+   this.opts.layout=innerWidth<innerHeight?'instant':'classic'
+   this.opts.magnification=1
+   this.opts.cropX=.5;this.opts.cropY=innerWidth<innerHeight?.5:.21
+   this.opts.stamp=this.log.data.chapter-1
+   if(this.opts.stamp<0)this.opts.stamp=-1
+   this.viewfinder()
+   void preloadPrint()
+ }
+ leave(){
+   this.cam.photo=false
+   this.cam.targetPitch=this.settings.pitch;this.cam.targetZoom=this.settings.zoom;this.cam.targetAzimuth=this.settings.angle
+   this.cam.shiftX=this.cam.shiftZ=0
+   this.serial++
+   this.host.hidden=true
+   this.host.replaceChildren()
+   this.editing=false
+   this.oldFocus?.focus({preventScroll:true})
+   this.close()
+ }
+ private viewfinder(){
+   this.editing=false
+   this.host.innerHTML=`<div class="shutter-head">
+     <span>${icon('Camera',21)} 엽서 카메라</span>
+     ${circle('escape','돌아가기','X')}
+    </div>
+    <div class="finder-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="shutter-commands"><span class="advice">${this.cam.light?'밀어서 구도 이동':'왼쪽 드래그로 회전 · 오른쪽 드래그로 이동'} · 휠 또는 두 손가락으로 확대</span>
+    <div class="flex">${circle('zoomOut','축소','Minus')}${circle('zoomIn','확대','Plus')}
+    <button class="shutter" aria-label="사진 찍기" data-do="snap"></button>
+    ${circle('resetCam','시점 초기화','RotateCcw')}${circle('grid','안내선','ScanLine')}</div></div>`
+ }
+ private async snap(){
+   if(this.busy||this.editing)return
+   this.busy=true
+   try{
+    const source=this.view.el
+    const out=this.snapshot
+    const c=out.getContext('2d')!
+    out.width=source.width;out.height=source.height
+    this.capture()
+    c.drawImage(source,0,0)
+    for(const layer of document.querySelectorAll<HTMLCanvasElement>('#spray,#weather')){
+       if(!layer.hidden)c.drawImage(layer,0,0,out.width,out.height)
+    }
+    this.editing=true
+    this.editor()
+    await this.paint()
+   }finally{this.busy=false}
+ }
+ private editor(){
+   this.host.innerHTML=`<div class="studio-backdrop">
+    <section class="editor" aria-label="엽서 편집" role="dialog" aria-modal="true">
+     <div class="sheet-top"><h2>${icon('Pencil',22)} 엽서 만들기</h2>
+      <div class="spacer"></div>
+      <button data-do="retake" class="retake">${icon('Camera',17)} 다시 찍기</button>
+      ${circle('escape','편집 닫기','X','small',18)}
+     </div>
+     <div class="workbench">
+      <div class="proof"><div class="crop-controls"><span>드래그로 구도 이동</span>${icon('ZoomOut',15)}<input type="range" min="1" max="2.2" step=".025" aria-label="사진 확대" value="${this.opts.magnification}">${icon('ZoomIn',15)}</div></div>
+      <div class="edit-form">
+       <div class="segments">${layouts.map((layout,i)=>`<button data-do="layout-${i}" aria-pressed="${this.opts.layout===layout}">${['가로 엽서','즉석 사진','원본'][i]}</button>`).join('')}</div>
+       <div class="decorations">
+         <label class="write">보낼 말 <span class="counter">${this.opts.message.length}/72</span>
+          <textarea rows="3" maxlength="72" placeholder="바다에서 쓴 한마디" spellcheck="false">${escapeHTML(this.opts.message)}</textarea>
+         </label>
+         <label class="write">보낸 이<input maxlength="18" placeholder="이름 또는 별명" value="${escapeHTML(this.opts.sender)}"></label>
+         <fieldset class="inks"><legend>종이 색</legend>
+         ${papers.map((color,i)=>`<button aria-pressed="${this.opts.skin===i}" data-do="paper-${i}" aria-label="${styles[i]}" style="background:${color}">${icon('Check',16)}</button>`).join('')}
+         </fieldset>
+         <fieldset class="labels"><legend>우표 <span>${this.log.data.chapter}/8</span></legend>
+          <div><button data-do="seal" aria-label="파도우체국 소인" aria-pressed="${this.opts.stamp===-1}"><img alt="" src="./seal.svg"></button>
+          ${Array.from({length:this.log.data.chapter},(_,i)=>`<button data-do="stamp-${i}" aria-pressed="${i===this.opts.stamp}">${stamp(i)}</button>`).join('')}</div>
+          ${!this.log.data.chapter?'<p>편지를 전하면 섬의 그림 우표를 쓸 수 있어요.</p>':''}
+         </fieldset>
+       </div>
+       <div class="spacer"></div>
+       <button class="button primary save-print" data-do="download" disabled>${icon('Download',19)} PNG 저장</button>
+       <div class="save-hint" role="status">이 기기에만 저장됩니다.</div>
+      </div>
+     </div>
+    </section>
+   </div>`
+   this.host.querySelector('.proof')!.prepend(this.canvas)
+   this.host.querySelector<HTMLElement>('.editor .circle')!.focus({preventScroll:true})
+ }
+ private async paint(){
+   const n=++this.serial
+   const draw=this.host.querySelector<HTMLButtonElement>('.save-print')!
+   this.host.querySelector<HTMLElement>('.decorations')!.hidden=this.opts.layout==='photo'
+   this.host.querySelector<HTMLElement>('.crop-controls')!.hidden=this.opts.layout==='photo'
+   this.canvas.style.cursor=this.opts.layout==='photo'?'auto':'move'
+   this.ready=false
+   draw.disabled=true
+   try{
+     const [pic]=await Promise.all([artwork(this.opts.stamp),preloadPrint()])
+     if(!this.editing||n!==this.serial)return
+     printCard(this.canvas,this.snapshot,this.opts,pic)
+     this.ready=true;draw.disabled=false
+   }catch{
+     if(this.editing&&n===this.serial){
+       this.host.querySelector('.save-hint')!.textContent='엽서 준비 중 문제가 생겼어요. 다시 촬영해 주세요.'
+     }
+   }
+ }
+ async action(cmd:string){
+   const [key,code]=cmd.split('-'),id=Number(code)
+   switch(key){
+    case 'escape':
+       this.leave();return
+    case 'retake':this.viewfinder();return
+    case 'grid':this.host.querySelector('.finder-frame')?.classList.toggle('grid');return
+    case 'zoomIn':this.cam.magnify(1.23);return
+    case 'zoomOut':this.cam.magnify(1/1.23);return
+    case 'resetCam':this.cam.reset();return
+    case 'snap':await this.snap();return
+    case 'seal':this.opts.stamp=-1;break
+    case 'stamp':this.opts.stamp=id;break
+    case 'layout':this.opts.layout=layouts[id];if(this.opts.magnification===1)this.opts.cropY=id===0&&innerWidth>=innerHeight?.21:.50;break
+    case 'paper':this.opts.skin=id;break
+    case 'download':{
+       if(!this.ready||this.busy)return
+       this.busy=true
+       try{
+        const saved=await downloadCanvas(this.canvas,'Tidepost-'+this.opts.place+'-'+Date.now())
+        const hint=this.host.querySelector('.save-hint')
+        if(hint)hint.textContent=saved?'PNG 다운로드를 시작했습니다.':'파일을 만들 수 없었어요.'
+       }finally{this.busy=false}
+       return
+    }
+    default:return
+   }
+   const group=key==='seal'||key==='stamp'?'.labels':key==='paper'?'.inks':'.segments'
+   for(const b of this.host.querySelectorAll<HTMLButtonElement>(group+' button')){
+      b.setAttribute('aria-pressed',String(b.dataset.do===cmd))
+   }
+   await this.paint()
+ }
+}

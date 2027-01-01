@@ -1,6 +1,7 @@
 import {ISLANDS} from './chart'
 import {BOTTLES,nextPort} from './mail'
 import {Controls} from './input'
+import {Studio} from '../ui/studio'
 import {Log,STORAGE_KEY,type Mode,type DayMode,type Save} from './log'
 import {Sounds} from './sound'
 import type {Rig,SceneView} from '../view/camera'
@@ -12,6 +13,7 @@ export class Voyage {
  readonly controls:Controls
  readonly dialogs:Dialogs
  readonly audio:Sounds
+ readonly studio:Studio
  clock=0
  private prior=0
  private savedAt=0
@@ -26,6 +28,10 @@ export class Voyage {
    this.controls=new Controls(log,cam,view,this.action)
    this.dialogs=new Dialogs(log,cam,this.action)
    this.audio=new Sounds(log.data)
+   this.studio=new Studio(log,view,cam,()=>this.draw(0),()=>{
+     this.close()
+     this.hud.show(true)
+   })
    document.body.classList.toggle('still',log.data.reduced)
    const unlock=()=>{
     if(!this.soundReady){
@@ -73,6 +79,7 @@ export class Voyage {
     location.replace(url.href)
  }
  action=(cmd:string)=>{
+   if(this.cam.photo){void this.studio.action(cmd);return}
    const [key,value]=cmd.split('-'),i=Number(value)
    const {log:l,cam,hud,dialogs:d}=this
    const {boat:b,data:s,letter}=l
@@ -85,6 +92,14 @@ export class Voyage {
         else if(b.target)this.action('stop')
         else this.open('options')
         break
+     case 'photo':
+       this.close()
+       this.pause=true
+       this.controls.clear()
+       this.controls.enabled=false
+       hud.show(false)
+       this.studio.enter()
+       break
      case 'go':{
         if(l.done){this.open('journal');break}
         if(b.docked?.id===k.id)this.action('deliver')
@@ -229,7 +244,7 @@ export class Voyage {
        if(this.clock-this.savedAt>3&&l.data.sailing){this.savedAt=this.clock;l.save()}
      }
      this.clock+=dt
-     this.draw(dt)
+     if(!this.studio.editing)this.draw(dt)
      this.audio.update(dt,Math.abs(b.speed),this.pause)
    }
    if(!this.staticMode)requestAnimationFrame(this.frame)
