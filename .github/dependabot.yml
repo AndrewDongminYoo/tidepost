@@ -1,0 +1,54 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: thursday
+      timezone: Asia/Seoul
+    open-pull-requests-limit: 3
+    groups:
+      github-actions-minor-patch:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      github-actions-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Seoul
+    open-pull-requests-limit: 3
+    # update-types limits each rule to version updates; security updates still open.
+    ignore:
+      # Three.js is 0.x, so a breaking release counts as a minor update.
+      # Move both packages together by hand and run npm run verify, because CI does not check the 3D view.
+      - dependency-name: three
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+      - dependency-name: '@types/three'
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+      # The type definitions follow the Node.js major in .nvmrc.
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
+    groups:
+      npm-minor-patch:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
