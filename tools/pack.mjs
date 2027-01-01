@@ -36,9 +36,9 @@ for (const file of await fs.readdir('public', { recursive: true })) {
 }
 const html = String(index.source)
   .replace(/<script[^>]+src="[^"]+"[^>]*><\/script>/, '')
-  .replace(/<link [^>]*rel="stylesheet"[^>]*>/g, '')
-  .replace(/<link [^>]*rel="modulepreload"[^>]*>/g, '')
-  .replace(/<link [^>]*rel="preload"[^>]*>/g, '')
+  .replace(/<link\s[^>]*rel="stylesheet"[^>]*>/g, '')
+  .replace(/<link\s[^>]*rel="modulepreload"[^>]*>/g, '')
+  .replace(/<link\s[^>]*rel="preload"[^>]*>/g, '')
   .replaceAll('./seal.svg', bundle['seal.svg'])
 const css = String(stylesheet.source).replace(/url\(["']?([^"')]+)["']?\)/g, (original, file) => {
   const key = file.replace(/^(\.\.?\/|\/)+/, '')
