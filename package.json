@@ -16,7 +16,7 @@
     "test:steering": "tsx tools/steer.ts",
     "test:offline": "node tools/offline.mjs",
     "test:routes": "tsx tools/route-audit.ts 3200 && tsx tools/steer.ts",
-    "test:features": "node tools/course.mjs && node tools/fonts.mjs && node tools/transfer.mjs && node tools/finale.mjs",
+    "test:features": "node tools/course.mjs && node tools/fonts.mjs && node tools/transfer.mjs && node tools/finale.mjs && node tools/travel.mjs",
     "test:graphics": "node tools/sea.mjs && node tools/lagoon.mjs",
     "credits": "node tools/notices.mjs",
     "bake:table": "WIDTH=3300 node tools/supper.mjs --publish"

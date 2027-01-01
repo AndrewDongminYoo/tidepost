@@ -1,3 +1,4 @@
+import {travelPage,fillTravel,printTravel} from './travel'
 import thirdParty from '../assets/THIRD_PARTY_NOTICES.txt?raw'
 import {transferPanel,confirmTransfer} from './transfer'
 import type {Archive} from '../game/archive'
@@ -14,10 +15,10 @@ import {cancellation,stamp} from './stamps'
 import {atlas,drawChart} from './atlas'
 import './dialogs.css'
 import './atlas.css'
-export type Panel='credits'|'transfer'|'incoming'|'field'|'letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
+export type Panel='travel'|'credits'|'transfer'|'incoming'|'field'|'letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
 type Tabs='field'|'stamps'|'mail'|'bottles'
 const titles:Record<Panel,[Icon,string]>={
- credits:['BookOpen','제작과 라이선스'],transfer:['Save','항해 기록 옮기기'],incoming:['FolderOpen','기록 확인'],field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
+ travel:['Compass','나의 항해도'],credits:['BookOpen','제작과 라이선스'],transfer:['Save','항해 기록 옮기기'],incoming:['FolderOpen','기록 확인'],field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
  map:['Map','항해 지도'],journal:['NotebookTabs','우편 수첩'],options:['Settings2','항해 설정'],time:['Sun','시간과 날씨'],
  help:['CircleHelp','조작 방법'],visit:['Anchor','섬에 머물기'],collect:['Waves','유리병 편지'],
  about:['Ship','파도우체국'],ending:['Star','일곱 섬의 저녁 식탁'],restart:['RotateCcw','항해를 처음부터']
@@ -52,6 +53,7 @@ export class Dialogs{
  bottle=0
  specimen=0
  seat=-1
+ darkSea=false
  incoming:Archive|null=null
  fileMessage=""
  private host:HTMLElement
@@ -81,6 +83,7 @@ export class Dialogs{
    if(!this.current)this.focus=document.activeElement as HTMLElement
    const {data:s,boat:b}=this.log
    if(type==='map'&&!refresh)this.selection=this.log.destination?.port??this.log.letter?.island??0
+   if(type==='travel'&&!refresh)this.darkSea=this.log.hours>=19||this.log.hours<6
    if(type==='ending'&&!refresh)this.seat=-1
    if(type==='visit')this.chosenTrip=b.docked?.id??0
    this.current=type
@@ -93,9 +96,11 @@ export class Dialogs{
    <div class="sheet-top">
      <h2 id="dialog-title">${icon(ico,22,2.2)}${title}</h2>
      <div class="spacer"></div>
+     ${type==='journal'?'<button class="journal-route" data-do="travel">'+icon('Compass',17)+' 나의 항해도</button>':''}
      ${circle('close','닫기','X','small',20)}
    </div>
    <div class="pages">${body}</div>`
+   if(type==='travel')void fillTravel(this.dlg,this.log,this.darkSea)
    if(type==='map')drawChart(this.dlg.querySelector('canvas')!,this.log,this.selection)
    if(!this.dlg.open)this.dlg.showModal()
    if(refresh){
@@ -103,10 +108,12 @@ export class Dialogs{
     if(focusAction)this.dlg.querySelector<HTMLElement>('[data-do="'+focusAction+'"]')?.focus({preventScroll:true})
    }else this.dlg.querySelector('.pages')!.scrollTop=0
  }
+ print(){if(this.current==='travel')void printTravel(this.dlg)}
  refresh(){if(this.current)this.open(this.current,true)}
  private contents(type:Panel){
    const log=this.log,{data:s,boat:b}=log
    switch(type){
+    case 'travel':return travelPage(log,this.darkSea)
     case 'transfer':return transferPanel(log,this.fileMessage)
     case 'incoming':return confirmTransfer(this.incoming!)
     case 'field':return fieldPage(this.log,this.specimen)

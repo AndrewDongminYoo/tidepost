@@ -20,7 +20,7 @@ const inks=['#16465b','#994836','#226567','#483441']
 const paperColors=['#fff6da','#ffdcd0','#e2f2d7','#f2e3fc']
 const redColors=['#d84229','#d45033','#b25722','#ac4367']
 const paperCache=new Map<number,HTMLCanvasElement>()
-function paper(skin:number){
+export function paper(skin:number){
  if(paperCache.has(skin))return paperCache.get(skin)!
  const tile=document.createElement('canvas')
  tile.width=tile.height=256
@@ -36,7 +36,7 @@ function paper(skin:number){
  paperCache.set(skin,tile)
  return tile
 }
-function postmark(c:CanvasRenderingContext2D,x:number,y:number,place:string,hours:number,ink:string){
+export function postmark(c:CanvasRenderingContext2D,x:number,y:number,place:string,hours:number,ink:string){
  c.save()
  c.translate(x,y);c.rotate(-.198)
  c.strokeStyle=ink;c.lineWidth=4.7;c.globalAlpha=.79

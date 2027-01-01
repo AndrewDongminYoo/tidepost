@@ -140,11 +140,14 @@ export class Voyage {
    const info=(msg:string)=>hud.toast(msg)
    switch(key){
      case 'escape':case 'close':
-        if(d.current==='archive'||d.current==='field')this.open('journal')
+        if(d.current==='archive'||d.current==='field'||d.current==='travel')this.open('journal')
         else if(d.current)this.close()
         else if(b.target)this.action('stop')
         else this.open('options')
         break
+     case 'travel':this.open('travel');break
+     case 'ink':if(d.current==='travel'){d.darkSea=value==='night';d.refresh()}break
+     case 'printChart':d.print();break
      case 'transfer':
        d.fileMessage='항해 기록은 선택한 기기에만 저장됩니다.';this.open('transfer');break
      case 'backup':
@@ -339,7 +342,7 @@ export class Voyage {
        const input=this.controls.read()
        if(input.thrust||input.turn||input.brake)l.data.sailing=true
        if(l.data.sailing)l.data.seconds+=dt
-       b.update(dt,input)
+       l.step(dt,input)
        if(b.arrived||l.data.mark)this.checkArrival()
        if(this.clock-this.savedAt>3&&l.data.sailing){this.savedAt=this.clock;l.save()}
      }

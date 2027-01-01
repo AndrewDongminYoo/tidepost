@@ -3,7 +3,8 @@ import {Compass,type Mark,validMark,markInfo,portMark} from './compass'
 import {Chorus} from './wild'
 import {FIELD} from './field'
 import {SPAWN} from './chart'
-import {Boat} from './boat'
+import {Boat,type Helm} from './boat'
+import {newTrail,restoreTrail,recordPassage,type Trail} from './trail'
 import {CHAPTERS,BOTTLES} from './mail'
 import {clamp,dist,type Point} from './math'
 import {safe} from './navigation'
@@ -12,6 +13,7 @@ export type Mode='auto'|'light'|'full'
 export type DayMode='auto'|'noon'|'dusk'|'night'
 export interface Save {
  version:1
+ trail:Trail
  mark:Mark|null
  chapter:number
  found:number[]
@@ -30,7 +32,7 @@ export interface Save {
 }
 export const STORAGE_KEY='tidepost-v1'
 export function initial():Save{
- return {version:1,mark:null,chapter:0,found:[],seen:[],pos:{...SPAWN},distance:0,seconds:0,sailing:false,wind:'auto',air:'clear',time:'auto',mode:'auto',sound:true,music:true,reduced:false}
+ return {version:1,trail:newTrail(),mark:null,chapter:0,found:[],seen:[],pos:{...SPAWN},distance:0,seconds:0,sailing:false,wind:'auto',air:'clear',time:'auto',mode:'auto',sound:true,music:true,reduced:false}
 }
 export function recover(raw:string|null):Save {
  const fallback=initial()
@@ -44,6 +46,7 @@ export function recover(raw:string|null):Save {
    if(p&&[p.x,p.z,p.yaw].every(Number.isFinite)&&safe(p))fallback.pos={x:p.x,z:p.z,yaw:p.yaw}
    fallback.chapter=clamp(Math.floor(n(data.chapter,0)),0,CHAPTERS.length)
    fallback.distance=Math.max(0,n(data.distance,0))
+   fallback.trail=restoreTrail(data.trail,fallback.distance)??newTrail()
    fallback.seconds=Math.max(0,n(data.seconds,0))
    if(Array.isArray(data.found))fallback.found=BOTTLES.map((_,i)=>i).filter(i=>data.found.includes(i))
    if(Array.isArray(data.seen))fallback.seen=FIELD.map((_,i)=>i).filter(i=>data.seen.includes(i))
@@ -72,6 +75,12 @@ export class Log {
  constructor(public data:Save=fromBrowser()){
    this.boat=new Boat(data.pos)
    this.boat.distance=data.distance
+ }
+ step(dt:number,input:Helm){
+   const b=this.boat
+   const {x,z,distance}=b
+   b.update(dt,input)
+   if(b.distance>distance)recordPassage(this.data.trail,{x,z},b,b.distance-distance,!!b.target||b.arrived)
  }
  get letter(){return CHAPTERS[this.data.chapter]}
  get done(){return this.data.chapter>=CHAPTERS.length}
