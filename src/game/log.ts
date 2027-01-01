@@ -1,0 +1,87 @@
+import {SPAWN} from './chart'
+import {Boat} from './boat'
+import {CHAPTERS,BOTTLES} from './mail'
+import {clamp,dist,type Point} from './math'
+import {safe} from './navigation'
+
+export type Mode='auto'|'light'|'full'
+export type DayMode='auto'|'noon'|'dusk'|'night'
+export interface Save {
+ version:1
+ chapter:number
+ found:number[]
+ pos:Point&{yaw:number}
+ distance:number
+ seconds:number
+ sailing:boolean
+ air:'clear'|'rain'|'snow'
+ time:DayMode
+ mode:Mode
+ sound:boolean
+ music:boolean
+ reduced:boolean
+}
+export const STORAGE_KEY='tidepost-v1'
+export function initial():Save{
+ return {version:1,chapter:0,found:[],pos:{...SPAWN},distance:0,seconds:0,sailing:false,air:'clear',time:'auto',mode:'auto',sound:true,music:true,reduced:false}
+}
+export function recover(raw:string|null):Save {
+ const fallback=initial()
+ if(!raw)return fallback
+ try{
+   const data=JSON.parse(raw)
+   if(data?.version!==1)return fallback
+   const n=(v:unknown,f:number)=>typeof v==='number'&&isFinite(v)?v:f
+   const p=data.pos
+   if(p&&[p.x,p.z,p.yaw].every(Number.isFinite)&&safe(p))fallback.pos={x:p.x,z:p.z,yaw:p.yaw}
+   fallback.chapter=clamp(Math.floor(n(data.chapter,0)),0,CHAPTERS.length)
+   fallback.distance=Math.max(0,n(data.distance,0))
+   fallback.seconds=Math.max(0,n(data.seconds,0))
+   if(Array.isArray(data.found))fallback.found=BOTTLES.map((_,i)=>i).filter(i=>data.found.includes(i))
+   for(const key of ['music','sound','reduced','sailing'] as const){
+     if(typeof data[key]==='boolean') fallback[key]=data[key]
+   }
+   if(['auto','noon','dusk','night'].includes(data.time))fallback.time=data.time
+   if(['auto','light','full'].includes(data.mode))fallback.mode=data.mode
+   if(['clear','rain','snow'].includes(data.air))fallback.air=data.air
+   return fallback
+ }catch{return fallback}
+}
+export function fromBrowser(){
+ try{return recover(localStorage.getItem(STORAGE_KEY))}catch{return initial()}
+}
+export class Log {
+ boat:Boat
+ saved=true
+ constructor(public data:Save=fromBrowser()){
+   this.boat=new Boat(data.pos)
+   this.boat.distance=data.distance
+ }
+ get letter(){return CHAPTERS[this.data.chapter]}
+ get done(){return this.data.chapter>=CHAPTERS.length}
+ get nearbyBottle(){return BOTTLES.findIndex((p,i)=>!this.data.found.includes(i)&&dist(this.boat,p)<3.4)}
+ get hours(){
+  const {time,seconds}=this.data
+  return time==='auto'?(10.08333+seconds*.046)%24:time==='noon'?12:time==='dusk'?18.2:22
+ }
+ deliver(expected:number){
+  if(this.done||this.data.chapter!==expected||this.boat.docked?.id!==this.letter.island)return false
+  this.data.chapter++
+  this.save()
+  return true
+ }
+ takeBottle(index:number){
+   if(index<0||index!==this.nearbyBottle)return false
+   this.data.found.push(index)
+   this.save()
+   return true
+ }
+ save(){
+   const {x,z,yaw,distance}=this.boat
+   Object.assign(this.data,{distance,pos:{x,z,yaw}})
+   try{
+     localStorage.setItem(STORAGE_KEY,JSON.stringify(this.data))
+     this.saved=true
+   }catch{this.saved=false}
+ }
+}

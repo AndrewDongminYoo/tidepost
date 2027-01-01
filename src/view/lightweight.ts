@@ -1,0 +1,191 @@
+import {BUOYS,ISLANDS,REEFS} from '../game/chart'
+import {type Log} from '../game/log'
+import {clamp,dist,offset,random,TAU,type Point} from '../game/math'
+import meta from '../sea/sprites.json'
+import {type Rig,type Pixel,type SceneView} from './camera'
+import {skyTime} from './lighting'
+
+const cos=Math.cos(35*Math.PI/180),sin=Math.sin(35*Math.PI/180)
+const randomStream=random(313)
+const sparkles=Array.from({length:940},()=>({
+ x:randomStream(0,58),z:randomStream(0,77),phase:randomStream(0,TAU),size:randomStream(.02,.32)
+}))
+export class Lightweight implements SceneView{
+ readonly ctx:CanvasRenderingContext2D
+ assets=new Map<string,HTMLImageElement>()
+ w=1
+ h=1
+ scale=1
+ x=0
+ z=0
+ height=0
+ constructor(readonly el:HTMLCanvasElement){
+   this.ctx=el.getContext('2d',{alpha:false})!
+   this.resize()
+ }
+ async load(){
+   await Promise.all(['sea','boat',...ISLANDS.map(k=>'island-'+k.id),...meta.rock.map((_,i)=>'rock-'+i)].map(async name=>{
+    const image=new Image()
+    image.src=new URL('./sprites/'+name+'.webp',document.baseURI).href
+    await image.decode()
+    this.assets.set(name,image)
+   }))
+ }
+ resize(){
+   const ratio=Math.min(devicePixelRatio,1.67)
+   this.w=innerWidth;this.h=innerHeight
+   this.el.width=this.w*ratio;this.el.height=this.h*ratio
+   this.ctx.setTransform(this.el.width/this.w,0,0,this.el.height/this.h,0,0)
+ }
+ project(p:Point,y=0):Pixel{
+   const s=this.scale
+   return {x:this.w*.5+(p.x-this.x)*s,y:this.h*.5+((p.z-this.z)*sin-(y-this.height)*cos)*s}
+ }
+ pick(p:Pixel){
+   return {x:this.x+(p.x-this.w*.5)/this.scale,z:this.z+((p.y-this.h*.5)/this.scale-this.height*cos)/sin}
+ }
+ private sea(t:number){
+   const {ctx:c,scale:s,w,h}=this
+   const a=this.project({x:0,z:0})
+   const tile=this.assets.get('sea')!,tw=s*48,th=tw*tile.height/tile.width
+   let x0=(a.x+Math.sin(t*.24)*s*.36)%tw
+   let y0=(a.y+Math.cos(t*.39)*s*.106)%th
+   if(x0>0)x0-=tw
+   if(y0>0)y0-=th
+   for(let x=x0;x<w;x+=tw)for(let y=y0;y<h;y+=th)c.drawImage(tile,x,y,tw+1,th+1)
+   c.fillStyle='#fffddd'
+   const minX=this.x-w/(2*s),maxX=this.x+w/(2*s)
+   const minZ=this.z-h/(2*s*sin)-this.height*cos/sin,maxZ=minZ+h/(s*sin)
+   for(const k of sparkles){
+     const q=Math.sin(t*(1.86+k.size*4)+k.phase)
+     if(q<.27)continue
+     const x=k.x+Math.sin(t*.648+k.phase)*.34,z=k.z+Math.sin(t*.66+k.phase)*.17
+     const r=k.size*s*q
+     c.globalAlpha=(q-.27)*.85
+     for(let i=x+Math.ceil((minX-x)/58)*58;i<maxX;i+=58)for(let j=z+Math.ceil((minZ-z)/77)*77;j<maxZ;j+=77){
+       const x1=a.x+s*i,y1=a.y+s*j*sin
+       c.beginPath();c.ellipse(x1,y1,r,Math.max(.41,r*.163),-.157,0,TAU);c.fill()
+       if(q>.972&&k.size>.277){
+        c.beginPath();c.ellipse(x1,y1,r*.084,r*.674,.182,0,TAU);c.fill()
+       }
+     }
+   }
+   c.globalAlpha=1
+ }
+ private land(index:number,log:Log,t:number){
+    const {ctx:c,scale:s}=this
+    const k=ISLANDS[index],m=meta.island[index]
+    const pos=this.project(k,m.h),w=s*m.width,h=s*m.height
+    c.drawImage(this.assets.get('island-'+index)!,pos.x-w*.5,pos.y-h*.5,w,h)
+    if(log.data.chapter>index){
+      const left=this.project(offset(k,k.yaw,-3.21,k.radius*.574),k.height+3.74)
+      const right=this.project(offset(k,k.yaw,3.21,k.radius*.574),k.height+3.74)
+      c.strokeStyle='#453934';c.lineWidth=.043*s
+      for(const sign of [-1,1]){
+        const p=this.project(offset(k,k.yaw,sign*3.21,k.radius*.574),k.height+3.74)
+        c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x,p.y+3.74*cos*s);c.stroke()
+      }
+      const cord=(u:number)=>({x:left.x+(right.x-left.x)*u,y:left.y+(right.y-left.y)*u+s*.63*Math.sin(u*Math.PI)})
+      for(let j=0;j<17;j++){
+       const a=cord(j/17),b=cord((j+1)/17)
+       c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()
+       c.lineTo((a.x+b.x)*.5+.11*s*Math.sin(j+t*2),(a.y+b.y)*.5+.426*s)
+       c.fillStyle=['#fff7ca','#fdbf29','#ee4527','#209b9b'][j%4]
+       c.fill()
+      }
+    }
+ }
+ private boat(log:Log,t:number){
+   const {ctx:c,scale:s}=this
+   const b=log.boat
+   const sprite=this.assets.get('boat')!
+   const frame=(Math.round(b.yaw/TAU*48)+48)%48
+   const sx=frame%8*320,sy=Math.floor(frame/8)*320
+   const p=this.project(b,meta.boat[0].h+.068*Math.sin(t*2.057))
+   const waterline=this.project(b)
+   c.save()
+   c.translate(waterline.x,waterline.y)
+   c.scale(1,sin)
+   c.rotate(-b.yaw)
+   c.fillStyle='#002e4794'
+   c.beginPath();c.ellipse(.13,0,1.27*s,2.68*s,0,0,TAU);c.fill()
+   c.strokeStyle='#d8fffb99';c.lineWidth=.043*s
+   for(let j=0;j<14;j++){
+     const a=j*TAU/14,d=1.19+Math.sin(j*7+t*2.73)*.172
+     c.beginPath();c.ellipse(0,0,d*s,1.991*d*s,0,a,a+.31);c.stroke()
+   }
+   c.restore()
+   c.save()
+   c.translate(waterline.x,waterline.y)
+   c.globalAlpha=.182
+   c.scale(1,-.627)
+   c.drawImage(sprite,sx,sy,320,320,-4*s,p.y-waterline.y-3.162*s,8*s,8*s)
+   c.restore()
+   c.save()
+   c.translate(p.x,p.y)
+   c.rotate(Math.sin(t*1.991)*.018+b.turn*.012)
+   c.drawImage(sprite,sx,sy,320,320,-4*s,-4*s,8*s,8*s)
+   c.restore()
+ }
+ draw(log:Log,cam:Rig,t:number){
+   this.x=cam.x;this.z=cam.z;this.height=cam.height;this.scale=cam.scale
+   const {ctx:c,w,h,scale:s}=this
+   const sky=skyTime(log.hours)
+   this.sea(t)
+   const list:{z:number;paint:()=>void}[]=[]
+   for(const k of REEFS){
+    const q=this.project(k),d=k.radius*s*5.31
+    if(q.x<-d/2||q.y<-d/2||q.x>w+d/2||q.y>h+d/2)continue
+    list.push({z:k.z,paint:()=>{
+       const i=k.green?0:1+(k.seed%4)
+       c.drawImage(this.assets.get('rock-'+i)!,q.x-d*.5,q.y-d*.5,d,d)
+    }})
+   }
+   for(const k of ISLANDS){
+    const q=this.project(k),d=s*meta.island[k.id].width*.54
+    if(q.x<-d||q.y<-d||q.x>w+d||q.y>h+d) continue
+    list.push({z:k.z,paint:()=>this.land(k.id,log,t)})
+   }
+   for(const k of BUOYS){
+    const q=this.project(k)
+    if(q.x<0||q.y<0||q.x>w||q.y>h+64)continue
+    list.push({z:k.z,paint:()=>{
+       c.save()
+       c.translate(q.x,q.y+Math.sin(t*2+k.x)*s*.056);c.scale(s,s);c.rotate(.06*Math.cos(t+k.z))
+       c.fillStyle='#0347629c';c.beginPath();c.ellipse(.179,.105,.552,.263,-.48,0,TAU);c.fill()
+       c.fillStyle=k.hue;c.beginPath();c.moveTo(-.467,-.1);c.lineTo(-.149,-.66);c.lineTo(.155,-.66);c.lineTo(.47,-.103);c.fill()
+       c.beginPath();c.ellipse(0,-.11,.467,.276,0,0,TAU);c.fill()
+       c.fillStyle='#fff1c1';c.beginPath();c.ellipse(0,-.375,.317,.129,0,0,TAU);c.fill()
+       c.fillStyle=k.hue;c.beginPath();c.ellipse(0,-.548,.221,.152,0,0,TAU);c.fill()
+       c.fillStyle='#294451';c.fillRect(-.048,-1.262,.092,.661)
+       c.fillStyle='#ffbd1f';c.beginPath();c.arc(0,-1.281,.127,0,TAU);c.fill();c.restore()
+    }})
+   }
+   list.push({z:log.boat.z,paint:()=>this.boat(log,t)})
+   list.sort((a,b)=>a.z-b.z).forEach(k=>k.paint())
+   if(sky.sunset>.01){
+     const g=c.createLinearGradient(0,0,w,h)
+     g.addColorStop(0,'#ff994b');g.addColorStop(.68,'#c55342');g.addColorStop(1,'#58275f')
+     c.globalAlpha=sky.sunset*.46;c.fillStyle=g;c.fillRect(0,0,w,h)
+   }
+   if(sky.night>.01){
+     c.globalAlpha=sky.night*.603;c.fillStyle='#001738';c.fillRect(0,0,w,h)
+     c.globalAlpha=sky.night;c.globalCompositeOperation='screen'
+     for(const k of ISLANDS){
+       const p=this.project(k,k.height+1.161)
+       if(p.x<-s*20||p.x>w+s*20)continue
+       for(let j=0;j<6;j++){
+        const x=p.x+Math.sin(j*4.76)*s*3.26,y=p.y+Math.cos(j*2.24)*s*2.012
+        const g=c.createRadialGradient(x,y,0,x,y,s)
+        g.addColorStop(0,'#fff3ac');g.addColorStop(.22,'#ff983b93');g.addColorStop(1,'#ff903900')
+        c.fillStyle=g;c.fillRect(x-s,y-s,2*s,2*s)
+       }
+     }
+     c.globalCompositeOperation='source-over'
+   }
+   c.globalAlpha=1
+   const vig=c.createRadialGradient(w*.5,h*.5,h*.173,w*.5,h*.5,Math.hypot(w,h)*.535)
+   vig.addColorStop(0,'#00497800');vig.addColorStop(1,'#00324835')
+   c.fillStyle=vig;c.fillRect(0,0,w,h)
+ }
+}

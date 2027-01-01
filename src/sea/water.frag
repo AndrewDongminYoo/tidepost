@@ -3,7 +3,8 @@ uniform sampler2D coast,mirror;
 uniform mat4 reflectVP;
 uniform vec2 ship;
 uniform float heading;
-uniform float span;
+uniform float span,cutout;
+uniform vec2 center;
 
 vec3 seaColor(vec2 p,float t,vec3 view,float dist){
  vec2 a=vec2(.60,.82);
@@ -75,5 +76,12 @@ void main(){
  vec3 v=normalize(cameraPosition-wp);
  vec3 col=seaColor(wp.xz,seconds,v,d);
  col+=(hash(gl_FragCoord.xy)-.5)*.015;
- gl_FragColor=vec4(haze(col,d),1.);
+ float a=1.;
+ if(cutout>.0){
+  float r=distance(wp.xz,center);
+  float depth=texture2D(coast,wp.xz/span+.5).r*16.-2.;
+  if(cutout<8.)depth=clamp((r/cutout-1.)*4.5,.0,7.);
+  a=(1.-smoothstep(.53,6.5,depth))*(1.-smoothstep(cutout+3.,cutout+5.,r));
+ }
+ gl_FragColor=vec4(haze(col,d),a);
 }

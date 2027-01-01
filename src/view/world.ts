@@ -1,16 +1,18 @@
+import {type Rig,type Pixel,type SceneView} from './camera'
+import {type Log} from '../game/log'
 import {Finish} from './finish'
 import * as T from 'three'
 import {ISLANDS,BUOYS,REEFS} from '../game/chart'
-import {random} from '../game/math'
+import {random,type Point} from '../game/math'
 import {dock,land,reef} from '../world/coast'
 import {Model,CREAM,INK,LAMP} from '../world/model'
 import {mailBoat} from '../world/ship'
-import {lanternIsland} from '../world/village'
+import {buildIsland} from '../world/island'
 import {Lighting,skyTime} from './lighting'
 import {Ocean} from '../sea/ocean'
 import type {Boat} from '../game/boat'
 
-export class World {
+export class World implements SceneView {
  readonly finish=new Finish()
  readonly scene=new T.Scene()
  readonly light=new Lighting()
@@ -19,18 +21,12 @@ export class World {
  readonly camera=new T.PerspectiveCamera(35,1,.32,190)
  readonly renderer:T.WebGLRenderer
  readonly focus=new T.Vector3(.22,2.6,-2.35)
+ readonly islands=ISLANDS.map(k=>buildIsland(k,this.light.solid))
  private buoys:T.Mesh[]=[]
  constructor(readonly el:HTMLCanvasElement){
    this.renderer=new T.WebGLRenderer({canvas:el,antialias:true,alpha:false,powerPreference:'high-performance'})
    this.scene.add(this.ocean.mesh,this.ship)
-   for(const k of ISLANDS){
-     const rand=random(k.seed),m=new Model()
-     land(m,k,rand);dock(m,k,rand)
-     m.group([0,k.height,0],0,()=>lanternIsland(m,k,rand))
-     const island=m.mesh(this.light.solid)
-     island.position.set(k.x,0,k.z);island.rotation.y=k.yaw
-     this.scene.add(island)
-   }
+   this.scene.add(...this.islands.map(i=>i.root))
    for(const r of REEFS){
      const m=new Model()
      reef(m,r)
@@ -60,7 +56,19 @@ export class World {
    this.camera.aspect=w/h
    this.camera.updateProjectionMatrix()
  }
- render(boat:Boat,t:number,hours:number){
+ project(p:Point,y=0):Pixel{
+   const v=new T.Vector3(p.x,y,p.z).project(this.camera)
+   return {x:(v.x+1)*innerWidth/2,y:(1-v.y)*innerHeight/2}
+ }
+ pick(p:Pixel){
+   const ray=new T.Raycaster()
+   ray.setFromCamera(new T.Vector2(p.x/innerWidth*2-1,1-2*p.y/innerHeight),this.camera)
+   const hit=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0)),new T.Vector3())
+   return hit?{x:hit.x,z:hit.z}:null
+ }
+ draw(log:Log,cam:Rig,t:number){
+   const {boat,hours}=log
+
    const {renderer,scene,ship,camera,focus,light,ocean}=this
    const sky=skyTime(hours)
    light.update(sky,t)
@@ -70,7 +78,11 @@ export class World {
      b.position.y=Math.sin(2*t+i)*.081
      b.rotation.z=Math.sin(1.834*t+i*3)*.124
    }
-   camera.position.set(focus.x,focus.y+24,focus.z+37)
+   this.islands.forEach((i,j)=>i.update(t,log.data.chapter>j))
+   focus.set(cam.x,cam.height,cam.z)
+   const len=innerHeight/(cam.scale*2*Math.tan(camera.fov*Math.PI/360))
+   const d=len*Math.cos(cam.pitch)
+   camera.position.set(focus.x+d*Math.sin(cam.azimuth),focus.y+len*Math.sin(cam.pitch),focus.z+d*Math.cos(cam.azimuth))
    camera.lookAt(focus)
    camera.updateMatrixWorld()
    ocean.update(boat,focus)

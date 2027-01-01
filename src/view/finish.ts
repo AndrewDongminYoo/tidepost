@@ -9,9 +9,10 @@ const fragmentShader=`
 varying vec2 tex;
 uniform sampler2D base,depth;
 uniform vec2 px;
-uniform float near,far,focus,aperture,warmth,night;
+uniform float near,far,focus,aperture,warmth,night,orthogonal;
 float depthAt(vec2 uv) {
  float d=texture2D(depth,uv).r;
+ if(orthogonal>.5)return near+d*(far-near);
  return near*far/(far-d*(far-near));
 }
 float hash(vec2 p){
@@ -55,7 +56,7 @@ void main(){
  c+=vec3(.008,.006,.001);
  c+=warmth*vec3(.07,.015,-.048);
  c+=(hash(gl_FragCoord.yx+328.9)-.5)*.021;
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(c,orthogonal>.5?texture2D(base,tex).a:1.);
 }`
 export class Finish {
  private target=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),samples:4})
@@ -64,18 +65,19 @@ export class Finish {
    uniforms:{
      base:{value:this.target.texture},depth:{value:this.target.depthTexture},
      px:{value:new T.Vector2()},near:{value:0},far:{value:0},focus:{value:40},
-     aperture:{value:.009},warmth:{value:0},night:{value:0}
+     orthogonal:{value:0},aperture:{value:.009},warmth:{value:0},night:{value:0}
    },
    vertexShader,fragmentShader,depthTest:false,depthWrite:false
  })
  private quad=new T.Mesh(new T.PlaneGeometry(2,2),this.material)
- render(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.PerspectiveCamera,focus:T.Vector3,night:number,aperture=.01){
+ render(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.PerspectiveCamera|T.OrthographicCamera,focus:T.Vector3,night:number,aperture=.01){
    const w=renderer.domElement.width,h=renderer.domElement.height
    this.target.setSize(w,h)
    const u=this.material.uniforms
    u.px.value.set(1/w,1/h);u.near.value=camera.near;u.far.value=camera.far
    u.focus.value=camera.position.distanceTo(focus);u.night.value=night
    u.aperture.value=aperture
+   u.orthogonal.value=camera instanceof T.OrthographicCamera?1:0
    renderer.setRenderTarget(this.target)
    renderer.render(scene,camera)
    renderer.setRenderTarget(null)
