@@ -23,6 +23,7 @@ export class Studio{
  private observed:number[]=[]
  private settings={angle:0,pitch:.58,zoom:1}
  private oldFocus:HTMLElement|null=null
+ private draft:PrintOptions|null=null
  private ready=false
  private busy=false
  editing=false
@@ -80,7 +81,22 @@ export class Studio{
    this.viewfinder()
    void preloadPrint()
  }
+ remember(photo:HTMLImageElement,line:{message:string;sender:string}){
+   this.draft={...this.opts}
+   this.opts={...this.opts,...line,layout:'classic',time:21,place:'등불섬',stamp:7,cropX:.5,cropY:.5,magnification:1}
+   this.observed=[]
+   this.snapshot.width=photo.naturalWidth
+   this.snapshot.height=photo.naturalHeight
+   this.snapshot.getContext('2d')!.drawImage(photo,0,0)
+   this.editing=true
+   this.editor()
+   void this.paint()
+ }
+ private restoreDraft(){
+   if(this.draft){this.opts=this.draft;this.draft=null}
+ }
  leave(){
+   this.restoreDraft()
    this.cam.photo=false
    this.cam.targetPitch=this.settings.pitch;this.cam.targetZoom=this.settings.zoom;this.cam.targetAzimuth=this.settings.angle
    this.cam.shiftX=this.cam.shiftZ=0
@@ -212,7 +228,7 @@ export class Studio{
    switch(key){
     case 'escape':
        this.leave();return
-    case 'retake':this.viewfinder();return
+    case 'retake':this.restoreDraft();this.viewfinder();return
     case 'grid':this.host.querySelector('.finder-frame')?.classList.toggle('grid');return
     case 'zoomIn':this.cam.magnify(1.23);return
     case 'zoomOut':this.cam.magnify(1/1.23);return

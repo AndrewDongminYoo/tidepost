@@ -65,22 +65,28 @@ function fit(c:CanvasRenderingContext2D,s:string,x:number,y:number,w:number,size
 }
 function write(c:CanvasRenderingContext2D,text:string,x:number,y:number,width:number,size:number,lines=2){
  const rows:string[]=[]
- const chars=Array.from(text.replace(/\n+/g,'\n').trim())
- for(let f=size;f>=19;f-=1){
-  c.font='400 '+f+'px Pen,Port,sans-serif'
-  rows.length=0
-  let line=''
-  for(const ch of chars){
-    if(ch==='\n'||c.measureText(line+ch).width>width){
-       rows.push(line.trim())
-       line=ch==='\n'?'':ch
-    }else line+=ch
-  }
-  if(line)rows.push(line.trim())
-  if(rows.length<=lines)break
+ const paragraphs=text.replace(/\n+/g,'\n').trim().split('\n')
+ let typeSize=size
+ for(let f=size;f>=19;f--){
+   c.font='400 '+f+'px Pen,Port,sans-serif'
+   rows.length=0
+   typeSize=f
+   for(const paragraph of paragraphs){
+     let row=''
+     for(const word of paragraph.split(/(\s+)/)){
+       if(!word.trim()){if(row)row+=' ';continue}
+       if(c.measureText(row+word).width>width&&row.trim()){rows.push(row.trim());row=''}
+       for(const ch of Array.from(word)){
+         if(c.measureText(row+ch).width>width){rows.push(row.trim());row=''}
+         row+=ch
+       }
+     }
+     if(row.trim())rows.push(row.trim())
+   }
+   if(rows.length<=lines)break
  }
  if(rows.length>lines)rows.splice(lines-1,rows.length,rows.slice(lines-1).join(' '))
- rows.forEach((line,j)=>c.fillText(line,x,y+(j-(rows.length-1)/2)*size*1.19,width))
+ rows.forEach((line,j)=>c.fillText(line,x,y+(j-(rows.length-1)/2)*typeSize*1.102,width))
 }
 function cover(c:CanvasRenderingContext2D,src:HTMLCanvasElement,x:number,y:number,w:number,h:number,options:PrintOptions){
  const s=Math.max(w/src.width,h/src.height)*options.magnification
@@ -134,7 +140,7 @@ export function printCard(out:HTMLCanvasElement,src:HTMLCanvasElement,opts:Print
  c.font='1000 21px Digits, sans-serif'
  c.fillText('P O S T C A R D     /     T I D E P O S T',x,bottom+45)
  c.fillStyle=ink
- write(c,message,x,bottom+(instant?161:129),instant?784:1250,instant?52:56,instant?3:2)
+ write(c,message,x,bottom+(instant?156:116),instant?784:1250,instant?52:56,instant?3:2)
  if(sender){
    c.fillStyle=ink
    fit(c,'— '+sender,x,height-(instant?67:64),instant?657:948,41)

@@ -1,3 +1,4 @@
+import {guestCount,inscription} from '../ui/supper'
 import {markInfo,portMark,type Mark} from './compass'
 import {dist} from './math'
 import {FIELD} from './field'
@@ -143,6 +144,25 @@ export class Voyage {
         else if(b.target)this.action('stop')
         else this.open('options')
         break
+     case 'seat':
+       if(l.done&&d.current==='ending'&&i>=0&&i<=guestCount){
+         const turn=(document.activeElement as HTMLElement)?.getAttribute('aria-label')
+         d.seat=i===guestCount?-1:i;d.refresh()
+         if(turn==='다음 이야기'||turn==='이전 이야기')document.querySelector<HTMLElement>('.turn-page [aria-label="'+turn+'"]')?.focus({preventScroll:true})
+       }
+       break
+     case 'souvenir':{
+       if(d.current!=='ending'||!l.done)break
+       const photo=document.querySelector<HTMLImageElement>('.supper-photo img')!
+       const line=inscription(d.seat)
+       if(!photo.complete||!photo.naturalWidth){
+         void photo.decode().then(()=>{if(this.dialogs.current==='ending')this.action('souvenir')}).catch(()=>this.close())
+         break
+       }
+       this.action('photo')
+       this.studio.remember(photo,line)
+       break
+     }
      case 'photo':
        this.close()
        this.pause=true

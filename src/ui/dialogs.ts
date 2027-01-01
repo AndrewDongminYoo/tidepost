@@ -1,3 +1,4 @@
+import {supperPage} from './supper'
 import {asset} from '../assets/public'
 import {observationList,fieldPage} from './observations'
 import {type Log} from '../game/log'
@@ -16,7 +17,7 @@ const titles:Record<Panel,[Icon,string]>={
  field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
  map:['Map','항해 지도'],journal:['NotebookTabs','우편 수첩'],options:['Settings2','항해 설정'],time:['Sun','시간과 날씨'],
  help:['CircleHelp','조작 방법'],visit:['Anchor','섬에 머물기'],collect:['Waves','유리병 편지'],
- about:['Ship','파도우체국'],ending:['Star','마지막 배달'],restart:['RotateCcw','항해를 처음부터']
+ about:['Ship','파도우체국'],ending:['Star','일곱 섬의 저녁 식탁'],restart:['RotateCcw','항해를 처음부터']
 }
 const trips=[
  '불빛은 섬과 섬 사이에서 건네는 인사입니다. 해가 지면 등대가 바다 위로 긴 인사를 보냅니다.',
@@ -47,6 +48,7 @@ export class Dialogs{
  archive=0
  bottle=0
  specimen=0
+ seat=-1
  private host:HTMLElement
  private dlg:HTMLDialogElement
  private focus:HTMLElement|null=null
@@ -73,6 +75,7 @@ export class Dialogs{
    if(!this.current)this.focus=document.activeElement as HTMLElement
    const {data:s,boat:b}=this.log
    if(type==='map'&&!refresh)this.selection=this.log.destination?.port??this.log.letter?.island??0
+   if(type==='ending'&&!refresh)this.seat=-1
    if(type==='visit')this.chosenTrip=b.docked?.id??0
    this.current=type
    const [ico,title]=titles[type]
@@ -180,12 +183,7 @@ export class Dialogs{
       <p>폭풍이 지나간 아침, 일곱 섬의 시계가 조금씩 어긋났습니다. 우편선에 실린 첫 편지를 등대지기에게 전해 주세요.</p>
       <p>바다에 떠다니는 유리병을 찾아도 좋고, 마음에 드는 풍경으로 나만의 엽서를 만들어도 좋아요.</p></div>
       <footer>${primary('help','조작 방법','CircleHelp','light')}${primary('close','바다로','Ship')}</footer>`
-    case 'ending':return `<div class="introduction end"><div class="final-stamps">${[0,1,2,3,4,5,6,7].map(i=>stamp(i)).join('')}</div>
-      <span class="eyebrow">08 / 08 &nbsp; 배달 완료</span><h3>식탁 끝에서 끝까지</h3>
-      <p>저녁 아홉 시. 일곱 섬의 사람들이 한 식탁에 모여 한 덩이의 빵을 나누었습니다. 빵은 식탁 이 끝에서 저 끝까지 천천히, 한 사람의 손도 거르지 않고 건너갔습니다.</p>
-      <p>그날 선장님이 마지막으로 건넨 것은<br>두툼한 귤 껍질이 든 빵 한 조각이었습니다.</p>
-      <p class="note">이제 자유롭게 항해할 수 있어요. 수첩에 모은 우표로 이 밤을 엽서에 남겨 보세요.</p></div>
-      <footer>${primary('close','자유 항해','Ship','light')}${primary('photo','엽서 만들기','Camera')}</footer>`
+    case 'ending':return supperPage(this.seat)
     case 'restart':return `<div class="options-content"><p>배달한 편지 ${s.chapter}통, 모은 유리병 ${s.found.length}개, 관찰 사진 ${s.seen.length}장과 항해 기록이 이 브라우저에서 지워집니다. 내려받은 엽서는 그대로 남습니다.</p></div>
      <footer>${primary('options','취소','ArrowLeft','light')}${primary('erase','기록 지우고 시작','RotateCcw')}</footer>`
    }
