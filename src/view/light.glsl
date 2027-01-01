@@ -1,5 +1,5 @@
 uniform vec3 sunlight,skyLight,bounce,sunDir,mist;
-uniform float seconds,night,sunset;
+uniform float seconds,night,sunset,focusOffset;
 uniform mat4 shadowMatrix;
 uniform sampler2D shadowDepth,grain;
 uniform float shadowStep;
@@ -31,6 +31,8 @@ float shadow(vec3 p,vec3 normal){
  return mix(lit,1.,smoothstep(.415,.5,edge));
 }
 vec3 haze(vec3 c, float d){
- float t=max(0.,d-38.)*.011;
- return mix(c,mist,1.-exp(-t*t));
+ float distancePastFocus=d-focusOffset;
+ float t=max(0.,distancePastFocus-38.)*.011;
+ float fog=max(1.-exp(-t*t),smoothstep(132.,199.,distancePastFocus));
+ return mix(c,mist,fog);
 }

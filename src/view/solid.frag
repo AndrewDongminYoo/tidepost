@@ -2,7 +2,7 @@ varying vec3 wp,wn,paint;
 varying float kind;
 uniform float reflection;
 void main(){
- if(reflection>.5&&(wp.y<.018||distance(cameraPosition,wp)>74.))discard;
+ if(reflection>.5&&(wp.y<.018||distance(cameraPosition,wp)>74.+focusOffset))discard;
  vec3 n=normalize(wn);
  if(!gl_FrontFacing)n=-n;
  vec3 eye=normalize(cameraPosition-wp);

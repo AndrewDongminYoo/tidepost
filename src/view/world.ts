@@ -105,6 +105,16 @@ export class World implements SceneView {
    this.islands.forEach((i,j)=>i.update(t,log.data.chapter>j,air.rotor))
    focus.set(cam.x,cam.height,cam.z)
    const len=innerHeight/(cam.scale*2*Math.tan(camera.fov*Math.PI/360))
+   // Portrait cameras pull back much farther on zoom-out. Fog is relative
+   // to the focused area so it never erases the boat from a wide view.
+   const extra=Math.max(0,len-62)
+   const far=225+extra
+   if(camera.far!==far){
+     camera.far=far
+     camera.near=Math.max(.32,far/1056)
+     camera.updateProjectionMatrix()
+   }
+   light.uniforms.focusOffset.value=extra
    const d=len*Math.cos(cam.pitch)
    camera.position.set(focus.x+d*Math.sin(cam.azimuth),focus.y+len*Math.sin(cam.pitch),focus.z+d*Math.cos(cam.azimuth))
    camera.lookAt(focus)
@@ -118,7 +128,7 @@ export class World implements SceneView {
    ocean.mesh.visible=true
    this.wake.update(boat,t,log.data.reduced)
    this.foam.update(this.wake.spots,this.el.height,sky.night,t,sea)
-   renderer.setClearColor(new T.Color().fromArray(light.uniforms.mist.value.toArray()).convertSRGBToLinear())
+   renderer.setClearColor(new T.Color().fromArray(light.uniforms.mist.value.toArray()))
    this.finish.render(renderer,scene,camera,focus,sky.night)
  }
 }

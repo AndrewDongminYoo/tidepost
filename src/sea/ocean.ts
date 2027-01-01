@@ -17,6 +17,13 @@ export class Ocean {
  private camera:T.PerspectiveCamera|T.OrthographicCamera=new T.PerspectiveCamera()
  constructor(private light:Lighting){
    const surface=new T.PlaneGeometry(210,210,200,200)
+   // Keep short, dense crests around the ship. Only the outer rows stretch
+   // into the fog, well beyond the far plane at the lowest viewing angle.
+   const vertices=surface.getAttribute('position')
+   const stretch=(v:number)=>v+Math.sign(v)*.254*Math.max(0,Math.abs(v)-70)**2
+   for(let i=0;i<vertices.count;i++){
+     vertices.setXY(i,stretch(vertices.getX(i)),stretch(vertices.getY(i)))
+   }
    surface.rotateX(-Math.PI/2)
    const coral=new T.CanvasTexture(coralTexture(0))
    coral.flipY=false

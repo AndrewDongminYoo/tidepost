@@ -42,7 +42,7 @@ function noiseTexture(){
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 export class Lighting{
  readonly uniforms={
-  wind:{value:new T.Vector2(1,0)},seconds:{value:0},night:{value:0},sunset:{value:0},reflection:{value:0},
+  focusOffset:{value:0},wind:{value:new T.Vector2(1,0)},seconds:{value:0},night:{value:0},sunset:{value:0},reflection:{value:0},
   sunlight:{value:v()},skyLight:{value:v()},bounce:{value:v()},mist:{value:v()},
   sunDir:{value:v(-.56,.78,.34).normalize()},
   shadowMatrix:{value:new T.Matrix4()},shadowDepth:{value:null as T.Texture|null},
