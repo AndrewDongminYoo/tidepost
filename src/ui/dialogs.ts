@@ -1,3 +1,5 @@
+import {transferPanel,confirmTransfer} from './transfer'
+import type {Archive} from '../game/archive'
 import {supperPage} from './supper'
 import {asset} from '../assets/public'
 import {observationList,fieldPage} from './observations'
@@ -11,10 +13,10 @@ import {cancellation,stamp} from './stamps'
 import {atlas,drawChart} from './atlas'
 import './dialogs.css'
 import './atlas.css'
-export type Panel='field'|'letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
+export type Panel='transfer'|'incoming'|'field'|'letter'|'welcome'|'delivered'|'archive'|'map'|'journal'|'options'|'time'|'help'|'visit'|'collect'|'about'|'ending'|'restart'
 type Tabs='field'|'stamps'|'mail'|'bottles'
 const titles:Record<Panel,[Icon,string]>={
- field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
+ transfer:['Save','항해 기록 옮기기'],incoming:['FolderOpen','기록 확인'],field:['Binoculars','바다 관찰 일지'],letter:['MailOpen','배달할 편지'],welcome:['MailOpen','도착한 편지'],delivered:['Stamp','배달 완료'],archive:['MailOpen','지난 편지'],
  map:['Map','항해 지도'],journal:['NotebookTabs','우편 수첩'],options:['Settings2','항해 설정'],time:['Sun','시간과 날씨'],
  help:['CircleHelp','조작 방법'],visit:['Anchor','섬에 머물기'],collect:['Waves','유리병 편지'],
  about:['Ship','파도우체국'],ending:['Star','일곱 섬의 저녁 식탁'],restart:['RotateCcw','항해를 처음부터']
@@ -49,6 +51,8 @@ export class Dialogs{
  bottle=0
  specimen=0
  seat=-1
+ incoming:Archive|null=null
+ fileMessage=""
  private host:HTMLElement
  private dlg:HTMLDialogElement
  private focus:HTMLElement|null=null
@@ -72,6 +76,7 @@ export class Dialogs{
     this.focus=null
  }
  open(type:Panel,refresh=false){
+   if(type!=='incoming')this.incoming=null
    if(!this.current)this.focus=document.activeElement as HTMLElement
    const {data:s,boat:b}=this.log
    if(type==='map'&&!refresh)this.selection=this.log.destination?.port??this.log.letter?.island??0
@@ -101,6 +106,8 @@ export class Dialogs{
  private contents(type:Panel){
    const log=this.log,{data:s,boat:b}=log
    switch(type){
+    case 'transfer':return transferPanel(log,this.fileMessage)
+    case 'incoming':return confirmTransfer(this.incoming!)
     case 'field':return fieldPage(this.log,this.specimen)
     case 'map':return atlas(log,this.selection)
     case 'welcome':case 'letter':case 'archive':{
@@ -172,6 +179,7 @@ export class Dialogs{
       <p class="note">변경하면 저장한 위치에서 다시 시작합니다. 실시간 3D는 시점 회전과 건물 애니메이션을 지원합니다.</p>
       ${row('horn','Bell','뱃고동 울리기','근처 바다에 인사하기')}
       ${row('about','Ship','파도우체국 소개',log.saved?'이 브라우저에 자동 저장 중':'저장소를 사용할 수 없어 이번 항해만 유지됩니다.')}
+      ${row('transfer','Save','항해 기록 옮기기','파일로 저장하거나 다른 기기에서 이어가기')}
       ${row('restart','RotateCcw','처음부터 다시 시작','현재 항해 기록 초기화')}
       </div>`
     case 'help':return `<div class="help-list">

@@ -1,3 +1,4 @@
+import {importVoyage,storeVoyage,applyVoyage} from '../ui/transfer'
 import {guestCount,inscription} from '../ui/supper'
 import {markInfo,portMark,type Mark} from './compass'
 import {dist} from './math'
@@ -144,6 +145,34 @@ export class Voyage {
         else if(b.target)this.action('stop')
         else this.open('options')
         break
+     case 'transfer':
+       d.fileMessage='항해 기록은 선택한 기기에만 저장됩니다.';this.open('transfer');break
+     case 'backup':
+       storeVoyage(l)
+       if(d.current==='transfer'){
+          d.fileMessage='항해 기록 다운로드를 시작했습니다.';d.refresh()
+       }else if(d.current==='incoming'){
+          const note=document.querySelector('dialog [role=status]')
+          if(note)note.textContent='현재 항해 기록 다운로드를 시작했습니다.'
+       }
+       break
+     case 'restore':
+       importVoyage(a=>{
+          if(d.current!=='transfer')return
+          d.incoming=a;this.open('incoming')
+       },msg=>{
+         if(d.current==='transfer'){d.fileMessage=msg;d.refresh()}
+       });break
+     case 'loadVoyage':
+       if(d.current==='incoming'&&d.incoming){
+         const saved=applyVoyage(l,d.incoming)
+         d.incoming=null
+         this.cam.reset()
+         this.close()
+         this.draw(3)
+         info(saved?'항해 기록을 불러왔어요.':'이 기기의 저장 공간이 부족해 이번 항해에서만 기록을 볼 수 있어요.')
+       }
+       break
      case 'seat':
        if(l.done&&d.current==='ending'&&i>=0&&i<=guestCount){
          const turn=(document.activeElement as HTMLElement)?.getAttribute('aria-label')

@@ -1,3 +1,4 @@
+import {pictureUrl,type Archive} from '../game/archive'
 import {FIELD} from '../game/field'
 import {type Log} from '../game/log'
 import {type SceneView} from '../view/camera'
@@ -5,12 +6,12 @@ import {icon} from './icons'
 
 const PREFIX='tidepost-encounter-'
 const inMemory=new Map<number,string>()
-function loadPicture(id:number){
+export function loadPicture(id:number){
  const copy=inMemory.get(id)
  if(copy)return copy
  try{
   const data=localStorage.getItem(PREFIX+id)
-  if(data?.startsWith('data:image/jpeg;base64,')&&/^[A-Za-z0-9+/=]+$/.test(data.slice(23)))return data
+  if(pictureUrl(data))return data
  }catch{}
  return null
 }
@@ -19,6 +20,15 @@ export function clearPictures(){
  for(let i=0;i<FIELD.length;i++){
    try{localStorage.removeItem(PREFIX+i)}catch{}
  }
+}
+export function restorePictures(photos:Archive['photos']){
+ clearPictures()
+ let saved=true
+ for(const {id,jpeg} of photos){
+    inMemory.set(id,jpeg)
+    try{localStorage.setItem(PREFIX+id,jpeg)}catch{saved=false}
+ }
+ return saved
 }
 export function storePicture(id:number,src:HTMLCanvasElement,point:{x:number;y:number}){
  const canvas=document.createElement('canvas')

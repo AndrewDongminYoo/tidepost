@@ -30,6 +30,7 @@ export class Chorus {
  private notes:Note[]=[]
  private nextVoice=Infinity
  private pod=-1
+ reset(){this.notes=[];this.nextVoice=Infinity;this.pod=-1}
  get responding(){return this.pod!==-1}
  call(t:number,boat:Point){
    const pod=nurseries.findIndex(n=>dist(n,boat)<38)
