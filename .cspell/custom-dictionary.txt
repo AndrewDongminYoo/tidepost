@@ -49,6 +49,7 @@ Megaptera
 moonpool
 Morishita
 movflags
+mozjpeg
 mult
 mydas
 nostdin
