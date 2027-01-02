@@ -176,6 +176,9 @@ interface Resident {
   cheer: number
   yaw: number
   since: number | null
+  // The last horn, and whether it sounded within earshot.
+  horn: number
+  heard: boolean
   // The waving hand: 0 left, 1 right.
   hand: 0 | 1
 }
@@ -188,6 +191,8 @@ export class Neighbors {
     cheer: 0,
     yaw: 0,
     since: null,
+    horn: -100,
+    heard: false,
     hand: 1,
   }))
   private last = -Infinity
@@ -209,7 +214,11 @@ export class Neighbors {
       if (range > LEAVE) r.since = null
       else if (range < ARRIVE) r.since ??= t
       if (r.since !== null && r.since > t) r.since = t
-      const answering = range < HEAR && t - alarm > 0.35 && t - alarm < 4.4
+      if (alarm !== r.horn) {
+        r.horn = alarm
+        r.heard = range < HEAR
+      }
+      const answering = r.heard && t - alarm > 0.35 && t - alarm < 4.4
       const greeting = answering || (r.since !== null && (still || (t - r.since) % ROUND < GREETING))
       const ease = (a: number, b: number, rate: number) => (jump ? b : approach(a, b, dt, rate))
       // Wave with the hand on the side of the default camera, unless it holds the headphones.

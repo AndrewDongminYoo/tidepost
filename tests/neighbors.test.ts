@@ -101,3 +101,17 @@ test('the two pupils keep their distance while a slow boat comes and goes', () =
   }
   assert.ok(least > 1.2, 'Closest: ' + least)
 })
+test('only the neighbors who were near when the horn sounded answer it', () => {
+  const k = ISLANDS[0]
+  const answer = (start: number, speed: number) => {
+    const people = new Neighbors()
+    let most = 0
+    for (let t = 0; t < 5; t += 1 / 30) {
+      const boat = offset(k, k.yaw, 0, 5.9 + start + t * speed)
+      most = Math.max(most, raised(people.update(t, boat, t < 1 ? -100 : 1)[0]))
+    }
+    return most > 1.6
+  }
+  assert.ok(answer(28, 5), 'The boat left after the horn')
+  assert.ok(!answer(49, -5), 'The boat came near after the horn')
+})
