@@ -30,6 +30,11 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm run format:check
+      # A dependency update can change a license text that the game ships.
+      - name: Check that the license notices are current
+        run: |
+          npm run credits
+          git diff --exit-code -- src/assets/THIRD_PARTY_NOTICES.txt
       - run: npm test
       - run: npm run test:routes
       - run: npm run build
