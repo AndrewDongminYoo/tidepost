@@ -38,6 +38,15 @@ try {
         boat.x,
         boat.z,
       ])
+    await page.evaluate(() => {
+      app.action('course')
+      app.hud.update(1)
+    })
+    assert(
+      await page.locator('#steer-hint .touch-only').isVisible(),
+      'The gesture stays on the screen after the first button',
+    )
+    assert.match(await page.locator('#steer-hint').getAttribute('aria-label'), /밀어서 조종/)
     await events('touchStart', [175, 301])
     await events('touchMove', [193, 362])
     assert((await state())[4] > 0.75)

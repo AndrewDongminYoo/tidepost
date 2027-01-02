@@ -382,6 +382,8 @@ export class HUD {
     const instructions =
       '<button data-do="help" class="control-keys"><span class="arrow-keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="desktop-only">' +
       say.hud.keys +
+      ' <kbd>Space</kbd> ' +
+      say.hud.halt +
       '</span><span class="touch-only">' +
       say.hud.touch +
       '</span></button><i></i><button data-do="horn">' +
@@ -464,10 +466,20 @@ export class HUD {
       const arrow = !turn ? '↑' : turn > 0 ? '←' : '→'
       this.advice.querySelector<HTMLElement>('.wheel')!.style.transform =
         'rotate(' + (-a - 0.785) + 'rad)'
-      this.advice.setAttribute('aria-label', delta + say.hud.help)
-      if (this.prompt.dataset.text !== delta) {
-        this.prompt.dataset.text = delta
-        this.prompt.innerHTML = delta + ' <kbd>' + (near ? 'Space' : arrow) + '</kbd>'
+      // The first ticket button removes the guide. Until the first delivery, keep the
+      // gesture beside the advice, because a touch screen has no key to show.
+      const gesture = s.chapter ? '' : near ? say.hud.tapStop : say.hud.touch
+      const spoken = gesture && matchMedia('(pointer: coarse)').matches ? ' · ' + gesture : ''
+      this.advice.setAttribute('aria-label', delta + spoken + say.hud.help)
+      const text = delta + gesture
+      if (this.prompt.dataset.text !== text) {
+        this.prompt.dataset.text = text
+        this.prompt.innerHTML =
+          delta +
+          ' <kbd>' +
+          (near ? 'Space' : arrow) +
+          '</kbd>' +
+          (gesture && '<span class="touch-only">' + gesture + '</span>')
       }
     }
     const hour = timeText(this.log.hours)
