@@ -4,6 +4,7 @@ import * as T from 'three'
 import { Lighting, skyTime } from '../src/view/lighting'
 import { Finish } from '../src/view/finish'
 import { Ocean } from '../src/sea/ocean'
+import { PEOPLE } from '../src/world/figure'
 import { beacon, cottage, fence } from '../src/world/village'
 import { pine, puff, tuft } from '../src/world/coast'
 import { lifeRing, envelope, mailBoat } from '../src/world/ship'
@@ -17,22 +18,14 @@ const navy = '#183651',
   ivory = '#ffecc4',
   orange = '#fb9223'
 const villagers = [
-  { x: -5.12, z: -0.14, yaw: 1.034, skin: '#e79e6a', hair: '#4a2a21', coat: RED, accent: ivory },
-  { x: -3.65, z: -1.97, yaw: 0.24, skin: '#fadaad', hair: '#b86436', coat: '#35968b', accent: ivory },
-  { x: -1.82, z: -1.91, yaw: 0.21, skin: '#eab682', hair: '#6b3425', coat: orange, accent: CREAM },
-  { x: 0, z: -1.98, yaw: -0.175, skin: '#ba764d', hair: '#33232d', coat: '#4173a0', accent: ivory },
-  { x: 1.83, z: -1.97, yaw: -0.18, skin: '#f1af78', hair: '#53334a', coat: '#d65575', accent: ivory },
-  { x: 3.62, z: -1.88, yaw: -0.283, skin: '#e1ac80', hair: '#c7d0d7', coat: '#7564a1', accent: GOLD },
-  {
-    x: 5.12,
-    z: -0.18,
-    yaw: -1.11,
-    skin: '#f4c19c',
-    hair: '#603e2d',
-    coat: '#228071',
-    accent: '#e6b345',
-  },
-]
+  { x: -5.12, z: -0.14, yaw: 1.034 },
+  { x: -3.65, z: -1.97, yaw: 0.24 },
+  { x: -1.82, z: -1.91, yaw: 0.21 },
+  { x: 0, z: -1.98, yaw: -0.175 },
+  { x: 1.83, z: -1.97, yaw: -0.18 },
+  { x: 3.62, z: -1.88, yaw: -0.283 },
+  { x: 5.12, z: -0.18, yaw: -1.11 },
+].map((seat, id) => ({ ...seat, ...PEOPLE[id] }))
 const lights: V[] = []
 function bulb(m: Model, position: V, r: number) {
   m.surface(LAMP, () => m.oval(position, r, ivory))

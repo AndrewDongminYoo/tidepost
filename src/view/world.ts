@@ -4,6 +4,8 @@ import { Breeze } from '../game/wind'
 import { hullPose, forecast, surfaceAt } from '../game/weather'
 import { Wake } from '../game/wake'
 import { WakePoints } from './wake'
+import { Neighbors } from '../game/neighbors'
+import { Residents } from '../world/neighbors'
 import { Wildlife } from '../world/wildlife'
 import { type Rig, type Pixel, type SceneView } from './camera'
 import { type Log } from '../game/log'
@@ -31,6 +33,8 @@ export class World implements SceneView {
   private readonly breeze = new Breeze()
   private readonly flag: T.Mesh
   readonly wildlife = new Wildlife(this.scene, this.light.solid)
+  private readonly neighbors = new Neighbors()
+  private readonly residents = new Residents(this.scene, this.light.solid)
   private alarm = -10
   horn(t: number) {
     this.alarm = t
@@ -159,6 +163,7 @@ export class World implements SceneView {
     camera.updateMatrixWorld()
     this.blossom.update(focus, t, log, sky.night)
     this.wildlife.update(t, focus, this.alarm, log.chorus, sea)
+    this.residents.update(this.neighbors.update(t, boat, this.alarm, log.data.reduced), focus)
     ocean.update(log, focus, sea, t)
     this.foam.mesh.visible = false
     ocean.mesh.visible = false

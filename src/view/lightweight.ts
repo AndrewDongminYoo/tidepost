@@ -1,5 +1,7 @@
 import { Breeze } from '../game/wind'
+import { Neighbors } from '../game/neighbors'
 import { Animals } from './animals'
+import { drawNeighbor } from './neighbors'
 import { millSails, pennant } from './pennant'
 import { rafts } from '../game/shallows'
 import { floatingOtter, coralWater } from './lagoon'
@@ -12,7 +14,7 @@ import { Wake } from '../game/wake'
 import { asset } from '../assets/public'
 import { BUOYS, ISLANDS, REEFS } from '../game/chart'
 import { type Log } from '../game/log'
-import { offset, random, TAU, type Point } from '../game/math'
+import { dist, offset, random, TAU, type Point } from '../game/math'
 import meta from '../sea/sprites.json'
 import { type Rig, type Pixel, type SceneView } from './camera'
 import { skyTime } from './lighting'
@@ -29,6 +31,8 @@ const sparkles = Array.from({ length: 940 }, () => ({
 export class Lightweight implements SceneView {
   readonly wake = new Wake()
   private breeze = new Breeze()
+  private readonly neighbors = new Neighbors()
+  private alarm = -10
   private night = 0
   private overlay?: Animals
   private moon?: Promise<void>
@@ -71,6 +75,9 @@ export class Lightweight implements SceneView {
         this.assets.set(name, image)
       }),
     )
+  }
+  horn(t: number) {
+    this.alarm = t
   }
   resize() {
     const ratio = Math.min(devicePixelRatio, 1.67)
@@ -174,6 +181,8 @@ export class Lightweight implements SceneView {
       c.drawImage(moon, pos.x - w * 0.5, pos.y - h * 0.5, w, h)
     }
     c.globalAlpha = 1
+    const people = this.neighbors.poses.filter((p) => dist(p, k) < k.radius + 4)
+    for (const p of people.sort((a, b) => a.z - b.z)) drawNeighbor(c, this, s, p, this.night)
     if (index === 4) {
       c.save()
       for (const k of petals(this, t, log.sea, log.data.chapter > 4, log.data.reduced)) {
@@ -286,6 +295,7 @@ export class Lightweight implements SceneView {
     if (log.hours >= 17 || log.hours < 7) void this.moonlight()
     this.breeze.update(sea, log.boat, t, log.data.chapter > 1)
     this.night = sky.night
+    this.neighbors.update(t, log.boat, this.alarm, log.data.reduced)
     this.sea(t, sea)
     coralWater(c, this, cam, t, sky.night, log.boat)
     if (sky.night > 0.001) {
