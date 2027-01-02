@@ -43,6 +43,7 @@ Do not edit these files by hand. Change the source or the tool, and run the comm
 | `src/assets/THIRD_PARTY_NOTICES.txt`                           | `npm run credits`               |
 | `src/assets/type/`                                             | `python3 tools/subset_fonts.py` |
 
+- `npm run bake:share` draws `public/share.jpg`, the picture of a shared link, and needs `npm run preview`.
 - `bake.mjs`, `surface.mjs` and `bake:table` need the development server (`npm run dev`).
 - The interface fonts hold only the Korean syllables that the game uses.
   `npm test` fails when new text needs a syllable that is not in them.
