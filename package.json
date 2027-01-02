@@ -1,6 +1,6 @@
 {
   "name": "tidepost",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "파도우체국 · 폭풍이 지나간 일곱 섬을 잇는 작은 우편선 항해 게임",
   "directories": {
     "test": "tests"
