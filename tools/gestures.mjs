@@ -10,6 +10,7 @@ try {
   for (const mode of (process.env.MODES || 'light,full').split(',')) {
     const errors = []
     const page = await browser.newPage({
+      locale: 'ko-KR',
       viewport: { width: 390, height: 844 },
       hasTouch: true,
       isMobile: true,

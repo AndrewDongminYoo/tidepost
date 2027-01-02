@@ -4,6 +4,7 @@ import { offset, TAU, type Point, random, dist } from './math'
 export type Island = Point & {
   id: number
   name: string
+  mark: string
   subtitle: string
   place: string
   radius: number

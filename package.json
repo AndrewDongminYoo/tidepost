@@ -25,6 +25,7 @@
     "film": "node tools/film.mjs",
     "trailer": "node tools/trailer.mjs",
     "test:recovery": "node tools/screen.mjs",
+    "test:english": "node tools/english.mjs",
     "test:stars": "node tools/stars.mjs",
     "test:gestures": "node tools/gestures.mjs",
     "test:quality": "node tools/quality.mjs",

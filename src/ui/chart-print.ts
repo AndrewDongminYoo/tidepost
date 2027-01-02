@@ -1,4 +1,4 @@
-import { say } from '../text'
+import { lang, say } from '../text'
 import { asset } from '../assets/public'
 import { ISLANDS, REEFS, RIM } from '../game/chart'
 import type { Log } from '../game/log'
@@ -18,10 +18,10 @@ const navy = '#144451',
 const grid = 4.51
 const px = (p: Point) => p.x * grid,
   py = (p: Point) => p.z * grid
-const display = 'Heading, Port, sans-serif'
+const display = say.fonts.heading + ', sans-serif'
 const body = 'Port, sans-serif'
 const digits = 'Digits, Port, sans-serif'
-const pen = 'Pen, Port, sans-serif'
+const pen = say.fonts.pen + ', sans-serif'
 function circle(c: Ink, x: number, y: number, r: number) {
   c.beginPath()
   c.arc(x, y, r, 0, TAU)
@@ -282,7 +282,10 @@ function scenery(c: Ink, log: Log, islands: Picture[], ship: Picture, dark: bool
     const [dx, dy] = labels[k.id]
     const name = k.name
     const visited = log.data.chapter > k.id
-    const labelWidth = 35 * name.length + 48 + (visited ? 19 : 0)
+    c.font = '400 37px ' + display
+    // Hangul syllables share one width. Latin letters do not.
+    const nameWidth = lang === 'ko' ? 35 * name.length : c.measureText(name).width
+    const labelWidth = nameWidth + 48 + (visited ? 19 : 0)
     round(c, x + dx - labelWidth / 2, y + dy - 29, labelWidth, 56, 21)
     fill(c, cream)
     outline(c, navy, 2.4)
@@ -367,7 +370,7 @@ function renderPrint(
   c.save()
   c.translate(1644, 126)
   c.scale(0.91, 0.91)
-  postmark(c, 0, 0, say.name, log.hours, navy)
+  postmark(c, 0, 0, say.office, log.hours, navy)
   c.restore()
   c.save()
   c.translate(900, 1080)
@@ -386,7 +389,7 @@ function renderPrint(
     [trimmed ? say.travel.recentDistance : say.common.totalDistance, distanceText(log.boat.distance)],
     [say.travel.hand, distanceText(hand)],
     [say.common.autoSail, distanceText(pilot)],
-    [say.common.bottleLetter, log.data.found.length + ' / 7'],
+    [say.travel.bottles, log.data.found.length + ' / 7'],
     [say.common.fieldNotes, log.data.seen.length + ' / 8'],
   ]
   stats.forEach(([label, val], i) => {
@@ -443,8 +446,8 @@ export async function paintChart(canvas: HTMLCanvasElement, log: Log, dark: bool
     load('boat'),
     artwork(-1),
     Promise.all(Array.from({ length: log.data.chapter + Number(log.tailStar) }, (_, i) => artwork(i))),
-    document.fonts.load('400 40px Pen', say.name),
-    document.fonts.load('400 40px Heading', say.travel.title),
+    document.fonts.load('400 40px ' + say.fonts.pen, say.name),
+    document.fonts.load('400 40px ' + say.fonts.heading, say.travel.title),
   ])
   if (!canvas.isConnected) return
   renderPrint(canvas.getContext('2d')!, log, dark, islands, ship, seal, stamps)

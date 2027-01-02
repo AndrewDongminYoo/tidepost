@@ -5,7 +5,10 @@ const browser = await chromium.launch({
 })
 try {
   const [name = 'first', w = '1440', h = '900', script, delay] = process.argv.slice(2)
-  const page = await browser.newPage({ viewport: { width: Number(w), height: Number(h) } })
+  const page = await browser.newPage({
+    locale: 'ko-KR',
+    viewport: { width: Number(w), height: Number(h) },
+  })
   page.on('pageerror', (e) => console.error('Page error', e))
   page.on('console', (m) => {
     if (m.type() !== 'debug') console.info(m.text().slice(0, 3000))

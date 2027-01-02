@@ -32,7 +32,7 @@ dialog.travel {
 }
 .travel-data h3 {
   margin: 10px 0;
-  font-family: Heading, Port, sans-serif;
+  font-family: var(--heading);
   letter-spacing: 0;
   font-size: 29px;
   font-weight: 400;

@@ -1,4 +1,4 @@
-import { say } from '../text'
+import { lang, say } from '../text'
 import { albumPage, fillAlbum, printAlbum } from './album'
 import { starPage, starLink } from './starbook'
 import { travelPage, fillTravel, printTravel } from './travel'
@@ -210,9 +210,9 @@ export class Dialogs {
         <div class="letter-head">
          <div><span class="eyebrow">LETTER ${pad(i + 1)} &nbsp;⁄&nbsp; ${k.name}</span>
          <h3>${l.title}</h3></div>
-         <div class="postage">${stamp(i)}${archive ? cancellation(k.name, 'NO. ' + pad(i + 1)) : ''}</div>
+         <div class="postage">${stamp(i)}${archive ? cancellation(k.mark, 'NO. ' + pad(i + 1)) : ''}</div>
         </div>
-        <div class="writing"><p>To. ${l.to}</p>
+        <div class="writing"><p>${say.letterTo(l.to)}</p>
          ${l.lines.map((s) => '<p>' + s + '</p>').join('')}
          <p class="sender">— ${l.from}</p>
         </div>
@@ -225,7 +225,7 @@ export class Dialogs {
           l = CHAPTERS[i],
           k = ISLANDS[l.island]
         return `<div class="success">
-       <div class="collected">${stamp(i)}${cancellation(k.name, 'NO. ' + pad(i + 1))}</div>
+       <div class="collected">${stamp(i)}${cancellation(k.mark, 'NO. ' + pad(i + 1))}</div>
        <span class="eyebrow">${pad(i + 1)} / 08 &nbsp; ${say.dialogs.stampEarned}</span>
        <h3>${l.stamp}</h3>
        <div class="reply"><b>${l.to}</b><p>${l.reply}</p></div>
@@ -318,6 +318,10 @@ export class Dialogs {
         ],
       )}
       <p class="note">${say.dialogs.graphicsNote}</p>
+      ${buttons(say.dialogs.language, 'lang', lang, [
+        ['ko', say.dialogs.languages.ko],
+        ['en', say.dialogs.languages.en],
+      ])}
       ${row('horn', 'Bell', say.common.horn, say.dialogs.hornInfo)}
       ${row('about', 'Ship', say.dialogs.aboutRow, log.saved ? say.dialogs.aboutInfo : say.dialogs.aboutUnsaved)}
       ${row('transfer', 'Save', say.panels.transfer, say.dialogs.transferInfo)}
@@ -336,7 +340,7 @@ export class Dialogs {
       <footer>${primary('about', say.dialogs.toAbout, 'ArrowLeft', 'light')}${primary('close', say.common.toSea, 'Ship')}</footer>`
       case 'about':
         return `<div class="introduction">
-      <img src="${asset('seal.svg')}" width="80" alt=""><h3>${say.name}</h3><span class="eyebrow">TIDEPOST · 01</span>
+      <img src="${asset('seal.svg')}" width="80" alt=""><h3>${say.name}</h3><span class="eyebrow">${say.brandLine} · 01</span>
       <p>${say.dialogs.about[0]}</p>
       <p>${say.dialogs.about[1]}</p><button class="credit-link" data-do="credits">${say.panels.credits}</button></div>
       <footer>${primary('help', say.panels.help, 'CircleHelp', 'light')}${primary('close', say.common.toSea, 'Ship')}</footer>`

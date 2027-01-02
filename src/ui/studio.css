@@ -209,7 +209,7 @@
 }
 .write input,
 .write textarea {
-  font-family: Postcard, Pen, Port, sans-serif;
+  font-family: var(--postcard);
   font-weight: 400;
   display: block;
   user-select: text;

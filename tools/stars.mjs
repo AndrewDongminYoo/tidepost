@@ -10,6 +10,7 @@ const base = process.env.URL || 'http://localhost:4173/'
 try {
   for (const mode of (process.env.MODES || 'light,full').split(',')) {
     const page = await browser.newPage({
+      locale: 'ko-KR',
       viewport: { width: 1230, height: 820 },
       hasTouch: true,
       acceptDownloads: true,

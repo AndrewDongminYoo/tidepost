@@ -1,4 +1,4 @@
-import { say } from '../text'
+import { markOf, say } from '../text'
 import { asset } from '../assets/public'
 import { stamps } from './stamps'
 import { random } from '../game/math'
@@ -70,7 +70,7 @@ export function postmark(
   c.lineTo(65, 19)
   c.stroke()
   c.font = '830 20px Port, sans-serif'
-  c.fillText(place, 0, -37)
+  c.fillText(markOf(place), 0, -37, 106)
   c.font = '900 29px Digits, sans-serif'
   c.fillText(timeText(hours), 0, 1)
   c.font = '935 17px Digits, sans-serif'
@@ -92,7 +92,7 @@ function fit(
   y: number,
   w: number,
   size: number,
-  style = 'Postcard,Pen,Port,sans-serif',
+  style = say.fonts.postcard + ',sans-serif',
 ) {
   c.font = '400 ' + size + 'px ' + style
   const width = c.measureText(s).width
@@ -112,7 +112,7 @@ function write(
   const paragraphs = text.replace(/\n+/g, '\n').trim().split('\n')
   let typeSize = size
   for (let f = size; f >= 19; f--) {
-    c.font = '400 ' + f + 'px Postcard,Pen,Port,sans-serif'
+    c.font = '400 ' + f + 'px ' + say.fonts.postcard + ',sans-serif'
     rows.length = 0
     typeSize = f
     for (const paragraph of paragraphs) {
@@ -183,7 +183,8 @@ export async function preloadPrint() {
     document.fonts.load('400 54px Postcard', say.name),
     document.fonts.load('400 54px Pen', say.name),
     document.fonts.load('400 54px Pen', 'Hi'),
-    document.fonts.load('400 54px Heading', say.name),
+    document.fonts.load('400 54px ' + say.fonts.pen, say.name),
+    document.fonts.load('400 54px ' + say.fonts.heading, say.name),
     document.fonts.load('800 40px Digits', '10'),
     document.fonts.load('800 40px Port', say.name),
     artwork(-1),

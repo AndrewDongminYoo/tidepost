@@ -5,7 +5,11 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'],
 })
 const origin = process.env.URL || 'http://localhost:5173/'
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, acceptDownloads: true })
+const page = await browser.newPage({
+  locale: 'ko-KR',
+  viewport: { width: 1280, height: 800 },
+  acceptDownloads: true,
+})
 page.setDefaultTimeout(45000)
 const errors = []
 page.on('pageerror', (e) => {

@@ -5,6 +5,7 @@ const browser = await chromium.launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage'],
 })
 const page = await browser.newPage({
+  locale: 'ko-KR',
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,

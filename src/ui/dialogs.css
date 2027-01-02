@@ -236,7 +236,7 @@ dialog::backdrop {
 }
 .introduction h3 {
   margin: 11px 0 0;
-  font-family: Heading, Port, sans-serif;
+  font-family: var(--heading);
   font-size: 36px;
   font-weight: 400;
 }
@@ -246,7 +246,7 @@ dialog::backdrop {
 .introduction p,
 .island-card p {
   margin-top: 15px;
-  font-family: Book, serif;
+  font-family: var(--book);
   font-size: 17px;
   line-height: 1.8;
 }
@@ -677,7 +677,7 @@ dialog.journal {
   width: 100%;
 }
 .writing-notes {
-  font-family: Book, serif;
+  font-family: var(--book);
   margin: 9px 0 16px;
 }
 @media (max-width: 530px) {

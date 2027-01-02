@@ -1,6 +1,6 @@
 # Tidepost
 
-A Korean sailing game for the browser: TypeScript, Vite and Three.js, with no server and no remote requests.
+A sailing game in Korean and English for the browser: TypeScript, Vite and Three.js, with no server and no remote requests.
 `README.md` describes the game, the commands and the source folders.
 
 ## Checks
@@ -15,7 +15,12 @@ A Korean sailing game for the browser: TypeScript, Vite and Three.js, with no se
 
 ## Rules
 
-- Keep the text that a player sees in Korean, and identifiers and comments in English.
+- Put every text that a player sees in `src/text/ko.ts` and `src/text/en.ts`, and read it through `say`.
+  The type check fails when English lacks an entry. `npm test` fails when its shape differs or Korean letters are left in it.
+- Write the English as a letter of its own, not word for word. Keep the names of the people and islands that `en.ts` already uses.
+- Keep identifiers and comments in English.
+- The browser suites set the locale `ko-KR`, because a browser in another language starts in English.
+- The Korean font subsets hold no Latin letters. English uses the `HeadingLatin`, `BookLatin` and `PenLatin` faces, so take fonts from `--heading`, `--book`, `--postcard` and `say.fonts`.
 - Full 3D mode and lightweight mode must both play the whole game.
   Check both with `?mode=full` and `?mode=light`.
 - The game must run from one HTML file without a network.

@@ -68,9 +68,9 @@ function sheet(c: Context, log: Log, images: (HTMLImageElement | null)[], seal: 
   c.lineTo(61, 2360)
   c.stroke()
   c.drawImage(seal, 104, 70, 128, 128)
-  title(c, say.album.title, 259, 138, '400 88px Heading,Port')
+  title(c, say.album.title, 259, 138, '400 88px ' + say.fonts.heading)
   title(c, 'T I D E P O S T   /   F I E L D   N O T E S', 1690, 100, '950 25px Digits', red, 'right')
-  title(c, say.album.subtitle, 1692, 161, '400 46px Pen,Port', teal, 'right')
+  title(c, say.album.subtitle, 1692, 161, '400 46px ' + say.fonts.pen, teal, 'right')
   const tapes = ['#f3b96a9e', '#97c8bdba', '#ebb0afa3', '#79bacc8c']
   FIELD.forEach((f, id) => {
     const x = 495 + (id % 2) * 815,
@@ -106,20 +106,20 @@ function sheet(c: Context, log: Log, images: (HTMLImageElement | null)[], seal: 
         seen ? say.common.observed : say.album.unseen,
         u + w / 2,
         v + h / 2,
-        '400 39px Pen,Port',
+        '400 39px ' + say.fonts.pen,
         col,
         'center',
       )
     }
     const a = 110
     title(c, 'NO.  ' + pad(id + 1), a, -143, '950 30px Digits,Port', col)
-    title(c, f.name, a, -76, '830 40px Port', ink, 'left', 242)
+    title(c, f.name, a, -76, '830 ' + say.album.nameSize + 'px Port', ink, 'left', 242)
     const latin = f.latin.split(' ')
     latin.forEach((s, i) => title(c, s, a, -18 + 34 * i, 'italic 26px Georgia,serif', col, 'left', 235))
     c.fillStyle = col
     c.fillRect(a, 60, 118, 4)
     title(c, seen ? say.common.observed : say.album.notYet, a, 109, '670 26px Port', col)
-    title(c, seen ? f.note : f.hint, -355, 167, '400 36px Pen,Port', ink, 'left', 702)
+    title(c, seen ? f.note : f.hint, -355, 167, '400 36px ' + say.fonts.pen, ink, 'left', 702)
     c.save()
     c.translate(-86, -203)
     c.rotate(rng(-0.125, 0.125))
@@ -131,7 +131,7 @@ function sheet(c: Context, log: Log, images: (HTMLImageElement | null)[], seal: 
   c.save()
   c.translate(1441, 2272)
   c.scale(0.938, 0.938)
-  postmark(c, 0, 0, say.name, log.hours, teal)
+  postmark(c, 0, 0, say.office, log.hours, teal)
   c.restore()
   title(c, say.common.fieldNotes, 117, 2271, '710 31px Port', teal)
   title(c, log.data.seen.length + ' / 8', 289, 2273, '900 47px Digits', ink)

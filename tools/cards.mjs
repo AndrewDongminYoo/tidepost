@@ -11,6 +11,7 @@ try {
     [390, 844],
   ]) {
     const page = await browser.newPage({
+      locale: 'ko-KR',
       viewport: { width: w, height: h },
       acceptDownloads: true,
       hasTouch: w < 500,

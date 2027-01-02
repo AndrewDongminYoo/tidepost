@@ -8,6 +8,7 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'],
 })
 const page = await browser.newPage({
+  locale: 'ko-KR',
   viewport: { width: 1120, height: 720 },
   offline: true,
   acceptDownloads: true,

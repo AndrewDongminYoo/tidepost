@@ -58,6 +58,10 @@ dialog.map {
   padding: 6px 9px;
   white-space: nowrap;
 }
+:root:lang(en) .map-pin span {
+  flex-shrink: 0;
+  font-size: 0.9em;
+}
 .map-pin:hover span {
   outline: 2px solid var(--paper);
 }

@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 const base = process.env.URL || 'http://localhost:4173/'
 try {
   for (const mode of (process.env.MODES || 'light,full').split(',')) {
-    const page = await browser.newPage({ viewport: { width: 1140, height: 740 } })
+    const page = await browser.newPage({ locale: 'ko-KR', viewport: { width: 1140, height: 740 } })
     page.setDefaultTimeout(90000)
     const errors = []
     page.on('pageerror', (e) => {
