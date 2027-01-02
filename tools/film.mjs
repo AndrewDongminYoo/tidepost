@@ -48,7 +48,7 @@ const browser = await chromium.launch({
   ],
 })
 try {
-  const page = await browser.newPage({ viewport: { width, height } })
+  const page = await browser.newPage({ locale: 'ko-KR', viewport: { width, height } })
   page.setDefaultTimeout(180000)
   page.on('pageerror', (e) => console.error(e))
   page.on('console', (m) => {

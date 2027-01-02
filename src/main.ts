@@ -1,4 +1,4 @@
-import { say } from './text'
+import { lang, say } from './text'
 import './ui/base.css'
 import { Log } from './game/log'
 import { Voyage } from './game/voyage'
@@ -6,15 +6,25 @@ import { Rig } from './view/camera'
 import { Screen, chooseView, showFailure } from './view/screen'
 
 async function start() {
+  document.documentElement.lang = lang
+  document.title = say.title
+  document.querySelector('#departure')!.setAttribute('aria-label', say.loading)
+  document.querySelector('#sea')!.setAttribute('aria-label', say.seaLabel)
   // Resolve every face used by the HUD, letters, and journal before the first
   // reveal. Only free-form postcards need the much larger handwriting face.
-  const ready = Promise.allSettled([
-    document.fonts.load('700 16px Port', say.panels.help),
-    document.fonts.load('400 28px Heading', say.name),
-    document.fonts.load('850 15px Digits', 'TIDEPOST 01/08'),
-    document.fonts.load('400 18px Book', say.chapters[0].to),
-    document.fonts.load('400 24px Pen', say.studio.message + ' Tidepost'),
-  ])
+  const faces =
+    lang === 'en'
+      ? [
+          '700 16px Port',
+          '400 28px HeadingLatin',
+          '850 15px Digits',
+          '400 18px BookLatin',
+          '400 24px PenLatin',
+        ]
+      : ['700 16px Port', '400 28px Heading', '850 15px Digits', '400 18px Book', '400 24px Pen']
+  const ready = Promise.allSettled(
+    faces.map((face) => document.fonts.load(face, say.studio.message + ' TIDEPOST 01/08')),
+  )
   const log = new Log()
   const root = document.querySelector<HTMLCanvasElement>('#sea')!
   const q = new URLSearchParams(location.search)

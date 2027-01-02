@@ -7,7 +7,7 @@ const browser = await chromium.launch({
 const origin = process.env.URL || 'http://localhost:5173/'
 const issues = []
 async function load(type) {
-  const page = await browser.newPage({ viewport: { width: 860, height: 563 } })
+  const page = await browser.newPage({ locale: 'ko-KR', viewport: { width: 860, height: 563 } })
   page.setDefaultTimeout(100000)
   page.on('pageerror', (e) => issues.push(e.message))
   if (type !== 'loss')

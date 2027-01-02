@@ -7,6 +7,7 @@ const browser = await chromium.launch({
 })
 try {
   const page = await browser.newPage({
+    locale: 'ko-KR',
     viewport: { width: 1000, height: 600 },
     deviceScaleFactor: 1.5,
     acceptDownloads: true,

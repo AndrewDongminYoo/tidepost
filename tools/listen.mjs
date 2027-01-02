@@ -4,7 +4,7 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
   args: ['--no-sandbox', '--disable-dev-shm-usage'],
 })
-const page = await browser.newPage({ viewport: { width: 900, height: 650 } })
+const page = await browser.newPage({ locale: 'ko-KR', viewport: { width: 900, height: 650 } })
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 page.on('response', (r) => {

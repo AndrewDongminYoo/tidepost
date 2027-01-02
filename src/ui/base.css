@@ -49,7 +49,32 @@
   font-weight: 400;
   font-display: block;
 }
+/* English uses these instead of the Korean subsets, which hold no Latin letters. */
+@font-face {
+  font-family: HeadingLatin;
+  src: url('@fontsource/do-hyeon/files/do-hyeon-latin-400-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: BookLatin;
+  src: url('@fontsource/gowun-batang/files/gowun-batang-latin-400-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: PenLatin;
+  src: url('@fontsource/gamja-flower/files/gamja-flower-latin-400-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
+  --heading: Heading, Port, sans-serif;
+  --book: Book, serif;
+  --postcard: Postcard, Pen, Port, sans-serif;
   --ink: #183e50;
   --muted: #52707c;
   --paper: #fff9e8;
@@ -68,6 +93,11 @@
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
+}
+:root:lang(en) {
+  --heading: HeadingLatin, Port, sans-serif;
+  --book: BookLatin, serif;
+  --postcard: PenLatin, Postcard, Pen, Port, sans-serif;
 }
 html,
 body,

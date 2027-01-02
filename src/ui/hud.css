@@ -17,7 +17,7 @@
   text-align: left;
   color: var(--paper);
   filter: drop-shadow(0 2px 0 #11415d80) drop-shadow(0 3px 10px #0c41584a);
-  font-family: Heading, Port, sans-serif;
+  font-family: var(--heading);
   font-size: 32px;
   font-weight: 400;
   letter-spacing: -0.046em;

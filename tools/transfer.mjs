@@ -9,7 +9,11 @@ const base = process.env.URL || 'http://localhost:4173/'
 const file = 'artifacts/save-test.json'
 const issues = []
 async function open() {
-  const page = await browser.newPage({ viewport: { width: 820, height: 720 }, acceptDownloads: true })
+  const page = await browser.newPage({
+    locale: 'ko-KR',
+    viewport: { width: 820, height: 720 },
+    acceptDownloads: true,
+  })
   page.setDefaultTimeout(65000)
   page.on('pageerror', (e) => {
     issues.push(e.message)

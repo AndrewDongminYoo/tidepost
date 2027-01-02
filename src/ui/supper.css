@@ -100,7 +100,7 @@
   letter-spacing: -0.022em;
 }
 .supper-caption p {
-  font-family: Book, serif;
+  font-family: var(--book);
   font-weight: 400;
   max-width: 508px;
   margin: auto;

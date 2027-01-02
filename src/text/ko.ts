@@ -2,6 +2,19 @@
 // Some entries hold HTML, because the word order around a tag differs between languages.
 export const ko = {
   name: '파도우체국',
+  title: '파도우체국 · Tidepost',
+  brandLine: 'TIDEPOST',
+  office: '파도우체국',
+  locale: 'ko-KR',
+  // The Korean subsets hold no Latin letters, and the Latin faces would change Korean punctuation.
+  // Each language therefore names its own faces here and in src/ui/base.css.
+  fonts: {
+    heading: 'Heading,Port',
+    pen: 'Pen,Port',
+    postcard: 'Postcard,Pen,Port',
+  },
+  loading: '항해 준비 중',
+  seaLabel: '일곱 섬을 잇는 우편선',
   common: {
     autoSail: '자동 항해',
     bottleLetter: '유리병 편지',
@@ -25,13 +38,13 @@ export const ko = {
     zoomOut: '축소',
   },
   islands: [
-    { name: '등불섬', subtitle: '첫 불빛이 닿는 곳', place: '빨간 등대' },
-    { name: '바람섬', subtitle: '보리밭을 지나온 바람', place: '풍차 방앗간' },
-    { name: '귤빛섬', subtitle: '겨울에도 여름 냄새', place: '노을 과수원' },
-    { name: '고래여울', subtitle: '노래를 채집하는 바다', place: '해양 관측소' },
-    { name: '꽃비섬', subtitle: '오후 세 시의 꽃보라', place: '언덕 위 학교' },
-    { name: '달맞이섬', subtitle: '별이 쉬었다 가는 밤', place: '해변 천문대' },
-    { name: '물결항', subtitle: '일곱 물길의 시작', place: '오래된 우체국' },
+    { name: '등불섬', mark: '등불섬', subtitle: '첫 불빛이 닿는 곳', place: '빨간 등대' },
+    { name: '바람섬', mark: '바람섬', subtitle: '보리밭을 지나온 바람', place: '풍차 방앗간' },
+    { name: '귤빛섬', mark: '귤빛섬', subtitle: '겨울에도 여름 냄새', place: '노을 과수원' },
+    { name: '고래여울', mark: '고래여울', subtitle: '노래를 채집하는 바다', place: '해양 관측소' },
+    { name: '꽃비섬', mark: '꽃비섬', subtitle: '오후 세 시의 꽃보라', place: '언덕 위 학교' },
+    { name: '달맞이섬', mark: '달맞이섬', subtitle: '별이 쉬었다 가는 밤', place: '해변 천문대' },
+    { name: '물결항', mark: '물결항', subtitle: '일곱 물길의 시작', place: '오래된 우체국' },
   ],
   chapters: [
     {
@@ -434,6 +447,7 @@ export const ko = {
     helpTurn: ['시점 회전', '오른쪽 드래그 · 두 손가락'],
     hornInfo: '근처 바다에 인사하기',
     keepSailing: '계속 항해',
+    language: '언어 · Language',
     letterNow: '지금 배달할 편지',
     mapShow: '지도 보기',
     music: '배경 음악',
@@ -479,6 +493,7 @@ export const ko = {
     failed: '사진을 모으지 못했어요. 수첩에서 다시 열어 주세요.',
     file: 'Tidepost-사진첩-',
     intro: '직접 찍은 사진을 모았어요. 다시 만난 이웃의 사진은 엽서 편집 화면에서 바꿀 수 있습니다.',
+    nameSize: 40,
     notYet: '관찰 전',
     save: '사진첩 저장',
     saveFailed: '사진을 저장하지 못했어요.',
@@ -488,6 +503,7 @@ export const ko = {
     working: '사진을 모으고 있어요…',
   },
   travel: {
+    bottles: '유리병 편지',
     canvas: '지나온 항로와 우표가 담긴 항해도',
     day: '낮바다',
     failed: '지도를 그리지 못했어요. 수첩에서 다시 열어 주세요.',
@@ -551,6 +567,7 @@ export const ko = {
     start: '별 따라 출항',
     title: '꼬리별을 찾아서',
   },
+  letterTo: (name: string) => 'To. ' + name,
   stampAlt: (name: string) => name + ' 우표',
   supper: {
     alt: '등대 아래, 일곱 이웃이 빵과 귤을 차려 놓고 붉은 의자의 주인을 기다립니다.',

@@ -52,7 +52,7 @@ export class HUD {
     const root = document.querySelector('#app')!
     root.innerHTML = `<main id="hud">
     <header class="mast">
-      <button data-do="about" class="brand" aria-label="${say.hud.brand}"><img src="${asset('seal.svg')}" alt=""><span>${say.name}<small>TIDEPOST</small></span></button>
+      <button data-do="about" class="brand" aria-label="${say.hud.brand}"><img src="${asset('seal.svg')}" alt=""><span>${say.name}<small>${say.brandLine}</small></span></button>
       <div class="tools">
        <button type="button" id="clock" data-do="time" data-hint="${say.hud.weather}" aria-label="${say.hud.weather}"></button>
        ${circle('map', say.hud.map, 'Map', 'menu-map')}
@@ -369,7 +369,7 @@ export class HUD {
     const title = detour ? d.name : done ? say.hud.done : k.name
     this.ticket.innerHTML = `<div class="rail"></div><div class="details">
      <button type="button" class="ticket-body" data-do="${watch ? 'stars' : done ? 'journal' : 'letter'}" aria-label="${watch ? say.hud.openStars : done ? say.hud.openNotebookLabel : say.hud.currentLetter}">
-       <span class="ticket-stamp">${stamp(watch || (this.log.tailStar && done) ? 8 : done ? 7 : index)}${cancellation(say.name, watch ? '22:00' : this.log.tailStar ? 'NO. 09' : 'NO. ' + pad(Math.min(index + 1, 8)))}</span>
+       <span class="ticket-stamp">${stamp(watch || (this.log.tailStar && done) ? 8 : done ? 7 : index)}${cancellation(say.office, watch ? '22:00' : this.log.tailStar ? 'NO. 09' : 'NO. ' + pad(Math.min(index + 1, 8)))}</span>
        <span class="ticket-text">
          <span class="post-label">${label} <b>${pad(watch ? s.stars + 1 : Math.min(index + 1, 8))} <i>/ ${watch ? '07' : '08'}</i></b></span>
          <strong>${title}</strong>

@@ -77,7 +77,7 @@ export function confirmTransfer(a: Archive) {
   const near = ISLANDS.find((k) => Math.hypot(k.berth.x - v.pos.x, k.berth.z - v.pos.z) < 4.5)
   return `<div class="options-content">
   <p>${say.transfer.confirm}</p>
-  <div class="reply"><b>${new Date(a.savedAt).toLocaleString('ko-KR')}</b>
+  <div class="reply"><b>${new Date(a.savedAt).toLocaleString(say.locale)}</b>
   <p>${say.transfer.incoming(near ? say.transfer.at(near.name) : say.transfer.atSea, distanceText(v.distance), v.chapter, v.found.length, a.photos.length)}</p></div>
   <button class="option" data-do="backup">${icon('Save', 20)}<span><strong>${say.transfer.keep}</strong><small>${say.transfer.keepInfo}</small></span>${icon('Download', 18)}</button>
   <div class="note" role="status"></div></div>

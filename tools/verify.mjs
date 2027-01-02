@@ -34,6 +34,7 @@ try {
     'browser',
     'features',
     'stars',
+    'english',
     'audio',
     'gestures',
     'graphics',

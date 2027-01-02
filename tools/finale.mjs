@@ -8,6 +8,7 @@ const browser = await chromium.launch({
 const base = process.env.URL || 'http://localhost:4173/'
 try {
   const page = await browser.newPage({
+    locale: 'ko-KR',
     viewport: { width: 1300, height: 870 },
     hasTouch: true,
     acceptDownloads: true,

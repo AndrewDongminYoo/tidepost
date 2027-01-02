@@ -1,4 +1,4 @@
-import { say } from '../text'
+import { keepLang, lang, say } from '../text'
 import { LIGHTS, starGoal } from './constellation'
 import { importVoyage, storeVoyage, applyVoyage } from '../ui/transfer'
 import { guestCount, inscription } from '../ui/supper'
@@ -185,8 +185,9 @@ export class Voyage {
     l.data.mark = null
     l.save()
   }
-  private reload() {
+  private reload(dropLang = false) {
     const url = new URL(location.href)
+    if (dropLang) url.searchParams.delete('lang')
     url.searchParams.delete('mode')
     url.searchParams.delete('static')
     location.replace(url.href)
@@ -473,6 +474,15 @@ export class Voyage {
         s.mode = value as Mode
         l.save()
         if (l.saved) this.reload()
+        else {
+          this.close()
+          info(say.voyage.noModeChange)
+        }
+        break
+      case 'lang':
+        if (value === lang) return
+        l.save()
+        if (l.saved && keepLang(value)) this.reload(true)
         else {
           this.close()
           info(say.voyage.noModeChange)

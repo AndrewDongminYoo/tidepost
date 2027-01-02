@@ -5,7 +5,7 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME || '/usr/bin/chromium',
   args: ['--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'],
 })
-const page = await browser.newPage({ viewport: { width: 1136, height: 738 } })
+const page = await browser.newPage({ locale: 'ko-KR', viewport: { width: 1136, height: 738 } })
 page.setDefaultTimeout(40000)
 const errors = []
 page.on('pageerror', (err) => {
