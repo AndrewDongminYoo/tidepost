@@ -44,7 +44,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "lucide": "^0.545.0",
+    "lucide": "^1.96.0",
     "three": "^0.180.0"
   },
   "devDependencies": {
