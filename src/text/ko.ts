@@ -448,6 +448,7 @@ export const ko = {
     hornInfo: '근처 바다에 인사하기',
     keepSailing: '계속 항해',
     language: '언어 · Language',
+    languages: { en: 'English', ko: '한국어' },
     letterNow: '지금 배달할 편지',
     mapShow: '지도 보기',
     music: '배경 음악',

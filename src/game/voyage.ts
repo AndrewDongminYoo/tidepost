@@ -185,10 +185,10 @@ export class Voyage {
     l.data.mark = null
     l.save()
   }
-  private reload(dropLang = false) {
+  // The saved setting replaces the one in the address. The other one stays.
+  private reload(changed: 'lang' | 'mode' = 'mode') {
     const url = new URL(location.href)
-    if (dropLang) url.searchParams.delete('lang')
-    url.searchParams.delete('mode')
+    url.searchParams.delete(changed)
     url.searchParams.delete('static')
     location.replace(url.href)
   }
@@ -482,7 +482,7 @@ export class Voyage {
       case 'lang':
         if (value === lang) return
         l.save()
-        if (l.saved && keepLang(value)) this.reload(true)
+        if (l.saved && keepLang(value)) this.reload('lang')
         else {
           this.close()
           info(say.voyage.noModeChange)

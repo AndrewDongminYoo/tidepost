@@ -484,6 +484,8 @@ export const en: Text = {
     hornInfo: 'Say hello to the sea around you',
     keepSailing: 'Keep sailing',
     language: 'Language · 언어',
+    // Each language is listed under its own name.
+    languages: { en: 'English', ko: '한국어' },
     letterNow: 'On board now',
     mapShow: 'Open chart',
     music: 'Music',

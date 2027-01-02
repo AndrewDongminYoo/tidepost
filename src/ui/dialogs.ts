@@ -319,8 +319,8 @@ export class Dialogs {
       )}
       <p class="note">${say.dialogs.graphicsNote}</p>
       ${buttons(say.dialogs.language, 'lang', lang, [
-        ['ko', '한국어'],
-        ['en', 'English'],
+        ['ko', say.dialogs.languages.ko],
+        ['en', say.dialogs.languages.en],
       ])}
       ${row('horn', 'Bell', say.common.horn, say.dialogs.hornInfo)}
       ${row('about', 'Ship', say.dialogs.aboutRow, log.saved ? say.dialogs.aboutInfo : say.dialogs.aboutUnsaved)}

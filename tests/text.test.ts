@@ -8,7 +8,8 @@ function compare(a: unknown, b: unknown, path: string) {
   assert.equal(typeof b, typeof a, path)
   if (typeof a === 'string') {
     assert.ok((b as string).trim(), path + ' is empty')
-    if (path !== 'text.dialogs.language') assert.doesNotMatch(b as string, /[가-힣]/, path)
+    if (!/^text\.dialogs\.(language|languages\.ko)$/.test(path))
+      assert.doesNotMatch(b as string, /[가-힣]/, path)
   } else if (typeof a === 'function') {
     const args = Array.from({ length: a.length }, (_, i) => String(71 + i))
     const line = (b as (...args: string[]) => string)(...args)

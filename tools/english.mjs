@@ -94,6 +94,7 @@ try {
   await act('lang-ko')
   await page.waitForFunction(() => document.documentElement.lang === 'ko' && window.app?.log?.data)
   assert.equal(await page.evaluate(() => window.app.log.data.chapter), 8)
+  assert.equal(new URL(page.url()).searchParams.get('mode'), 'light')
   await page.reload()
   await page.waitForSelector('html.loaded')
   assert.equal(await language(page), 'ko')
