@@ -180,9 +180,10 @@ interface Resident {
   hand: 0 | 1
 }
 export class Neighbors {
-  private residents: Resident[] = NEIGHBORS.map((n, i) => ({
+  private residents: Resident[] = NEIGHBORS.map((n) => ({
     n,
-    worked: i * 3.7,
+    // The pupils share one clock, so they stay on opposite sides of their circle.
+    worked: n.island * 3.7,
     notice: 0,
     cheer: 0,
     yaw: 0,
@@ -202,7 +203,9 @@ export class Neighbors {
       const k = ISLANDS[n.island]
       r.worked += dt * (1 - r.notice)
       const pose = work(n, r.worked)
-      const range = dist(pose, boat)
+      // Measure from the middle of the work, so that both pupils notice the boat together.
+      const [right, forward] = n.to ? n.spot.map((v, i) => (v + n.to![i]) / 2) : n.spot
+      const range = dist(offset(k, k.yaw, right, forward), boat)
       if (range > LEAVE) r.since = null
       else if (range < ARRIVE) r.since ??= t
       if (r.since !== null && r.since > t) r.since = t

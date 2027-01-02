@@ -89,3 +89,15 @@ test('reduced motion shows one raised hand that does not move', () => {
   assert.ok(raised(first[1]) < 0.5, 'Distant neighbors work')
   assert.deepEqual(people.update(0, ISLANDS[0].berth, -10, true), first)
 })
+test('the two pupils keep their distance while a slow boat comes and goes', () => {
+  const people = new Neighbors()
+  const k = ISLANDS[4]
+  const [a, b] = NEIGHBORS.flatMap((n, i) => (n.chore === 'play' ? [i] : []))
+  let least = Infinity
+  for (let t = 0; t < 90; t += 1 / 30) {
+    const boat = offset(k, k.yaw, 0, 18 + Math.abs(t - 45) * 0.5)
+    const poses = people.update(t, boat, t > 70 ? 70 : -100)
+    least = Math.min(least, dist(poses[a], poses[b]))
+  }
+  assert.ok(least > 1.2, 'Closest: ' + least)
+})
