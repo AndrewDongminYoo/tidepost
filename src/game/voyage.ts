@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { LIGHTS, starGoal } from './constellation'
 import { importVoyage, storeVoyage, applyVoyage } from '../ui/transfer'
 import { guestCount, inscription } from '../ui/supper'
@@ -145,9 +146,9 @@ export class Voyage {
         this.action('noPath')
         return
       }
-      this.hud.toast(info.name + '까지 자동 항해합니다')
+      this.hud.toast(say.voyage.autoSail(info.name))
     } else if (mark.kind !== 'point' || this.clock - this.lastHint > 6) {
-      this.hud.toast(info.name + ' 방향으로 나침반을 맞췄어요')
+      this.hud.toast(say.voyage.compassSet(info.name))
       this.lastHint = this.clock
     }
     l.save()
@@ -166,21 +167,19 @@ export class Voyage {
     if (mark.kind === 'port' && b.docked?.id === mark.id) {
       if (b.target) return
       if (!b.arrived && !l.data.mark) return
-      msg = d.name + ' 부두에 도착했습니다'
+      msg = say.voyage.arrived(d.name)
     } else if (mark.kind === 'bottle' && l.nearbyBottle === mark.id) {
       if (b.arrived) {
         this.action('collect')
         return
       }
-      if (!b.target) this.hud.toast('유리병을 발견했어요. E 키로 주워 보세요.')
+      if (!b.target) this.hud.toast(say.voyage.foundBottle)
       else return
     } else if (mark.kind === 'field' && !b.target && dist(b, d.position) < 4.86) {
       msg =
-        d.name +
-        ' 관찰지에 도착했어요. ' +
-        (mark.id === 1 ? '뱃고동을 울려 보세요.' : '카메라를 열어 보세요.')
+        say.voyage.arrivedField(d.name) + (mark.id === 1 ? say.voyage.tryHorn : say.voyage.openCamera)
     } else if (mark.kind === 'point' && !b.target && dist(b, d.position) < 1.65)
-      msg = '표시한 바다에 도착했습니다'
+      msg = say.voyage.arrivedPoint
     else return
     if (msg) this.hud.toast(msg)
     l.data.mark = null
@@ -232,7 +231,7 @@ export class Voyage {
         }
         break
       case 'starHint':
-        info(l.callStar ? '뱃고동을 울려 보세요.' : '불빛을 향해 방향키나 드래그로 배를 몰아 보세요.')
+        info(l.callStar ? say.voyage.tryHorn : say.voyage.steerToLight)
         break
       case 'travel':
         this.open('travel')
@@ -247,17 +246,17 @@ export class Voyage {
         d.print()
         break
       case 'transfer':
-        d.fileMessage = '항해 기록은 선택한 기기에만 저장됩니다.'
+        d.fileMessage = say.voyage.filesStayHere
         this.open('transfer')
         break
       case 'backup':
         storeVoyage(l)
         if (d.current === 'transfer') {
-          d.fileMessage = '항해 기록 다운로드를 시작했습니다.'
+          d.fileMessage = say.voyage.backupStarted
           d.refresh()
         } else if (d.current === 'incoming') {
           const note = document.querySelector('dialog [role=status]')
-          if (note) note.textContent = '현재 항해 기록 다운로드를 시작했습니다.'
+          if (note) note.textContent = say.voyage.currentBackupStarted
         }
         break
       case 'restore':
@@ -283,11 +282,7 @@ export class Voyage {
           this.cam.reset()
           this.close()
           this.draw(3)
-          info(
-            saved
-              ? '항해 기록을 불러왔어요.'
-              : '이 기기의 저장 공간이 부족해 이번 항해에서만 기록을 볼 수 있어요.',
-          )
+          info(saved ? say.voyage.loaded : say.voyage.loadedUnsaved)
         }
         break
       case 'seat':
@@ -295,7 +290,7 @@ export class Voyage {
           const turn = (document.activeElement as HTMLElement)?.getAttribute('aria-label')
           d.seat = i === guestCount ? -1 : i
           d.refresh()
-          if (turn === '다음 이야기' || turn === '이전 이야기')
+          if (turn === say.supper.next || turn === say.supper.previous)
             document
               .querySelector<HTMLElement>('.turn-page [aria-label="' + turn + '"]')
               ?.focus({ preventScroll: true })
@@ -344,10 +339,10 @@ export class Voyage {
         this.close()
         info(
           leavingStars
-            ? '우편 수첩에서 항해를 이어 갈 수 있어요.'
+            ? say.voyage.starsPaused
             : l.done
-              ? '나침반 표시를 지웠습니다'
-              : '다음 편지의 배달지를 가리킵니다',
+              ? say.voyage.markCleared
+              : say.voyage.compassToLetter,
         )
         break
       }
@@ -376,14 +371,14 @@ export class Voyage {
         b.cancel()
         b.speed = 0
         this.close()
-        info('배를 멈췄습니다')
+        info(say.voyage.stopped)
         break
       case 'noPath':
         this.close()
-        info('조금 더 넓은 바다를 눌러 주세요')
+        info(say.voyage.tooTight)
         break
       case 'rim':
-        info('물길이 여기서 끝나요. 지도로 돌아갈 길을 찾아보세요.')
+        info(say.voyage.blocked)
         break
       case 'interact':
         if (l.nearbyBottle !== -1) this.action('collect')
@@ -480,7 +475,7 @@ export class Voyage {
         if (l.saved) this.reload()
         else {
           this.close()
-          info('저장소를 사용할 수 없어 화면을 전환할 수 없어요.')
+          info(say.voyage.noModeChange)
         }
         break
       case 'sound':
@@ -492,7 +487,7 @@ export class Voyage {
         hud.showSound()
         document.body.classList.toggle('still', s.reduced)
         if (d.current) d.refresh()
-        else if (key === 'sound') info(s.sound ? '소리를 켰습니다' : '소리를 껐습니다')
+        else if (key === 'sound') info(s.sound ? say.voyage.soundOn : say.voyage.soundOff)
         l.save()
         break
       case 'horn':
@@ -506,9 +501,9 @@ export class Voyage {
         }
         if (l.chorus.call(this.clock, b)) {
           this.waitingForStar = l.callStar
-          info('가까운 물속에서 소리가 들려요…')
-        } else if (l.callStar && !l.chorus.responding) info('고래가 숨을 고르면 한 번 더 불러 주세요.')
-        else if (!l.chorus.responding) info('뿌우우 —')
+          info(say.voyage.underwater)
+        } else if (l.callStar && !l.chorus.responding) info(say.voyage.callAgain)
+        else if (!l.chorus.responding) info(say.voyage.horn)
         break
       case 'erase':
         if (d.current === 'restart') {
@@ -567,8 +562,8 @@ export class Voyage {
             l.afterglow = true
             this.revealAt = this.clock + (l.data.reduced ? 1.8 : 4.6)
           }
-          this.hud.toast('고래의 노래가 일곱 번째 별을 밝혔어요.')
-        } else if (!this.pause) this.hud.toast('고래가 노래로 답했어요')
+          this.hud.toast(say.voyage.lastStar)
+        } else if (!this.pause) this.hud.toast(say.voyage.answer)
         this.waitingForStar = false
       }
       if (this.clock >= this.revealAt) {

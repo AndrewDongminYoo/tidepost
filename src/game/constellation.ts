@@ -1,16 +1,18 @@
+import { say } from '../text'
 import { dist, type Point } from './math'
 
 // The seven beacons start offshore from the lighthouse, pass the kelp bed
 // and coral shelf, then lead to the nursery north of the observation station.
-export const LIGHTS = [
-  { x: -11, z: 23, name: '꼬리 끝', note: '먼저 작은 꼬리 하나를 찾았어요.' },
-  { x: 3, z: 30, name: '두 갈래', note: '꼬리 양쪽에 불빛이 하나씩 켜졌어요.' },
-  { x: 23, z: 28, name: '푸른 등', note: '물 위로 둥근 등이 솟아납니다.' },
-  { x: 47, z: 33, name: '숨구멍', note: '고래가 내쉰 숨이 하얗게 피어올라요.' },
-  { x: 60, z: 51, name: '눈맞춤', note: '작은 눈 하나가 이쪽을 바라봐요.' },
-  { x: 49, z: 65, name: '지느러미', note: '지느러미로 가만히 물을 짚었어요.' },
-  { x: 31, z: 61, name: '노랫소리', note: '마지막 별은 뱃고동을 듣고 깨어납니다.' },
-] as const
+const BEACONS = [
+  { x: -11, z: 23 },
+  { x: 3, z: 30 },
+  { x: 23, z: 28 },
+  { x: 47, z: 33 },
+  { x: 60, z: 51 },
+  { x: 49, z: 65 },
+  { x: 31, z: 61 },
+]
+export const LIGHTS = BEACONS.map((at, i) => ({ ...at, ...say.lights[i] }))
 export const LAST_LIGHT = LIGHTS.length - 1
 export const starGoal = (id: number) => ({ kind: 'star' as const, id })
 export function withinLight(p: Point, i: number) {

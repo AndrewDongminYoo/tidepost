@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { type Log, type Mode } from '../game/log'
 import type { Point } from '../game/math'
 import { Rig, type Pixel, type SceneView } from './camera'
@@ -125,11 +126,9 @@ export function showFailure(saved = true) {
   const retry = document.createElement('a')
   retry.href = url.toString()
   retry.className = 'button primary'
-  retry.textContent = '경량 모드로 다시 열기'
+  retry.textContent = say.screen.retry
   const label = document.createElement('p')
-  label.textContent = saved
-    ? '바다를 불러오지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.'
-    : '화면을 복구하지 못했어요. 이 기기는 새 항해 기록을 저장할 수 없어요.'
+  label.textContent = saved ? say.screen.failed : say.screen.failedUnsaved
   pane.append(label, retry)
   document.body.appendChild(pane)
 }

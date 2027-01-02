@@ -1,3 +1,4 @@
+import { say } from '../text'
 import type { Log } from '../game/log'
 import { FIELD } from '../game/field'
 import { random } from '../game/math'
@@ -11,31 +12,21 @@ const ink = '#173f50'
 const teal = '#286c70'
 const red = '#cf4832'
 type Context = CanvasRenderingContext2D
-const notes = [
-  '하얀 날개 끝에 묻은 먹빛',
-  '어미와 새끼가 차례로 내쉰 숨',
-  '나란히 뛰어오른 세 친구',
-  '등딱지 위에 쉬어 가는 따개비',
-  '물속에서 날개를 편 연',
-  '우산 속에 숨은 꽃잎 네 장',
-  '가슴팍에 차린 조그만 식탁',
-  '작은 물고기가 지나가는 골목',
-]
 export function albumPage(log: Log) {
   const count = log.data.seen.length
   return `<div class="travel-view">
-  <div class="travel-paper"><canvas aria-label="관찰한 생물과 사진을 모은 일지" width="1800" height="2400"></canvas></div>
+  <div class="travel-paper"><canvas aria-label="${say.album.canvas}" width="1800" height="2400"></canvas></div>
   <div class="travel-data">
     <span class="eyebrow">TIDEPOST · FIELD NOTES</span>
-    <h3>바다에서 만난 이웃들</h3>
-    <p>직접 찍은 사진을 모았어요. 다시 만난 이웃의 사진은 엽서 편집 화면에서 바꿀 수 있습니다.</p>
+    <h3>${say.album.title}</h3>
+    <p>${say.album.intro}</p>
     <dl>
-      <div><dt>관찰 일지</dt><dd>${count} / ${FIELD.length}</dd></div>
-      <div><dt>총 항해 거리</dt><dd>${distanceText(log.boat.distance)}</dd></div>
+      <div><dt>${say.common.fieldNotes}</dt><dd>${count} / ${FIELD.length}</dd></div>
+      <div><dt>${say.common.totalDistance}</dt><dd>${distanceText(log.boat.distance)}</dd></div>
     </dl>
-    <button class="button primary" data-do="printChart" disabled>${icon('Download', 17)} 사진첩 저장</button>
-    <p class="note" role="status">사진을 모으고 있어요…</p>
-    <button class="back-journal" data-do="tab-field">${icon('ChevronLeft', 15)} 관찰 일지로</button>
+    <button class="button primary" data-do="printChart" disabled>${icon('Download', 17)} ${say.album.save}</button>
+    <p class="note" role="status">${say.album.working}</p>
+    <button class="back-journal" data-do="tab-field">${icon('ChevronLeft', 15)} ${say.album.back}</button>
   </div>
  </div>`
 }
@@ -77,9 +68,9 @@ function sheet(c: Context, log: Log, images: (HTMLImageElement | null)[], seal: 
   c.lineTo(61, 2360)
   c.stroke()
   c.drawImage(seal, 104, 70, 128, 128)
-  title(c, '바다에서 만난 이웃들', 259, 138, '400 88px Heading,Port')
+  title(c, say.album.title, 259, 138, '400 88px Heading,Port')
   title(c, 'T I D E P O S T   /   F I E L D   N O T E S', 1690, 100, '950 25px Digits', red, 'right')
-  title(c, '일곱 섬 바다 관찰 일지', 1692, 161, '400 46px Pen,Port', teal, 'right')
+  title(c, say.album.subtitle, 1692, 161, '400 46px Pen,Port', teal, 'right')
   const tapes = ['#f3b96a9e', '#97c8bdba', '#ebb0afa3', '#79bacc8c']
   FIELD.forEach((f, id) => {
     const x = 495 + (id % 2) * 815,
@@ -112,7 +103,7 @@ function sheet(c: Context, log: Log, images: (HTMLImageElement | null)[], seal: 
       c.restore()
       title(
         c,
-        seen ? '관찰 완료' : '아직 만나지 못한 이웃',
+        seen ? say.common.observed : say.album.unseen,
         u + w / 2,
         v + h / 2,
         '400 39px Pen,Port',
@@ -127,8 +118,8 @@ function sheet(c: Context, log: Log, images: (HTMLImageElement | null)[], seal: 
     latin.forEach((s, i) => title(c, s, a, -18 + 34 * i, 'italic 26px Georgia,serif', col, 'left', 235))
     c.fillStyle = col
     c.fillRect(a, 60, 118, 4)
-    title(c, seen ? '관찰 완료' : '관찰 전', a, 109, '670 26px Port', col)
-    title(c, seen ? notes[id] : f.hint, -355, 167, '400 36px Pen,Port', ink, 'left', 702)
+    title(c, seen ? say.common.observed : say.album.notYet, a, 109, '670 26px Port', col)
+    title(c, seen ? f.note : f.hint, -355, 167, '400 36px Pen,Port', ink, 'left', 702)
     c.save()
     c.translate(-86, -203)
     c.rotate(rng(-0.125, 0.125))
@@ -140,11 +131,11 @@ function sheet(c: Context, log: Log, images: (HTMLImageElement | null)[], seal: 
   c.save()
   c.translate(1441, 2272)
   c.scale(0.938, 0.938)
-  postmark(c, 0, 0, '파도우체국', log.hours, teal)
+  postmark(c, 0, 0, say.name, log.hours, teal)
   c.restore()
-  title(c, '관찰 일지', 117, 2271, '710 31px Port', teal)
+  title(c, say.common.fieldNotes, 117, 2271, '710 31px Port', teal)
   title(c, log.data.seen.length + ' / 8', 289, 2273, '900 47px Digits', ink)
-  title(c, '총 항해 거리', 564, 2271, '710 31px Port', teal)
+  title(c, say.common.totalDistance, 564, 2271, '710 31px Port', teal)
   title(c, distanceText(log.boat.distance), 801, 2273, '900 47px Digits,Port', ink)
   c.restore()
 }
@@ -173,7 +164,7 @@ export async function fillAlbum(panel: HTMLDialogElement, log: Log) {
     btn.disabled = false
     note.textContent = 'PNG  ·  1800 × 2400'
   } catch {
-    note.textContent = '사진을 모으지 못했어요. 수첩에서 다시 열어 주세요.'
+    note.textContent = say.album.failed
   }
 }
 export async function printAlbum(panel: HTMLDialogElement) {
@@ -182,8 +173,8 @@ export async function printAlbum(panel: HTMLDialogElement) {
   const note = panel.querySelector<HTMLElement>('[role=status]')!
   btn.disabled = true
   try {
-    const ok = await downloadCanvas(panel.querySelector('canvas')!, 'Tidepost-사진첩-' + Date.now())
-    note.textContent = ok ? 'PNG 다운로드를 시작했습니다.' : '사진을 저장하지 못했어요.'
+    const ok = await downloadCanvas(panel.querySelector('canvas')!, say.album.file + Date.now())
+    note.textContent = ok ? say.common.pngStarted : say.album.saveFailed
   } finally {
     btn.disabled = false
   }

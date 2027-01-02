@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { clamp, mix, offset, smoothstep, type Point } from './math'
 
 export type WindMode = 'auto' | 'calm' | 'fresh'
@@ -13,7 +14,6 @@ export interface SeaState {
   angle: number
   bearing: string
 }
-const names = ['북', '북동', '동', '남동', '남', '남서', '서', '북서']
 // Gusts ride a slow pressure cycle. Changing swell lags the wind, avoiding
 // abrupt transitions when the wind backs or falls in the lee of an island.
 function strength(t: number, mode: WindMode, air: Air) {
@@ -50,7 +50,7 @@ export function forecast(t: number, mode: WindMode = 'auto', air: Air = 'clear',
   const waves = clamp(0.032 + Math.pow(delayed / 9.924, 1.41))
   const swell = 0.043 + 1.268 * waves
   const angle = ((Math.round((-direction * 180) / Math.PI) % 360) + 360) % 360
-  const bearing = names[Math.floor((angle + 22.5) / 45) % 8] + '풍'
+  const bearing = say.weather.winds[Math.floor((angle + 22.5) / 45) % 8]
   const glitter =
     smoothstep(0.41, 0.976, night) *
     (air === 'clear' ? 1 : air === 'snow' ? 0.101 : 0.032) *
@@ -94,5 +94,5 @@ export function hullPose(b: Point & { yaw: number }, t: number, sea: SeaState) {
   }
 }
 export function breezeName(w: number) {
-  return w < 0.16 ? '잔잔한 바다' : w < 0.38 ? '잔물결' : w < 0.74 ? '넘실대는 파도' : '높은 파도'
+  return say.weather.seas[w < 0.16 ? 0 : w < 0.38 ? 1 : w < 0.74 ? 2 : 3]
 }

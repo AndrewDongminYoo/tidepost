@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { breezeName } from '../game/weather'
 import { asset } from '../assets/public'
 import { ISLANDS, REEFS } from '../game/chart'
@@ -51,32 +52,32 @@ export class HUD {
     const root = document.querySelector('#app')!
     root.innerHTML = `<main id="hud">
     <header class="mast">
-      <button data-do="about" class="brand" aria-label="파도우체국 도움말"><img src="${asset('seal.svg')}" alt=""><span>파도우체국<small>TIDEPOST</small></span></button>
+      <button data-do="about" class="brand" aria-label="${say.hud.brand}"><img src="${asset('seal.svg')}" alt=""><span>${say.name}<small>TIDEPOST</small></span></button>
       <div class="tools">
-       <button type="button" id="clock" data-do="time" data-hint="시간과 날씨" aria-label="시간과 날씨"></button>
-       ${circle('map', '항해 지도 (M)', 'Map', 'menu-map')}
-       ${circle('journal', '우편 수첩 (J)', 'NotebookTabs')}
-       ${circle('photo', '엽서 카메라 (P)', 'Camera')}
+       <button type="button" id="clock" data-do="time" data-hint="${say.hud.weather}" aria-label="${say.hud.weather}"></button>
+       ${circle('map', say.hud.map, 'Map', 'menu-map')}
+       ${circle('journal', say.hud.notebook, 'NotebookTabs')}
+       ${circle('photo', say.hud.camera, 'Camera')}
        <span class="divider"></span>
-       ${circle('sound', '소리 켜기 / 끄기 (V)', log.data.sound ? 'Volume2' : 'VolumeX', 'menu-sound')}
-       ${circle('options', '설정과 도움말', 'Menu', 'menu-options')}
+       ${circle('sound', say.hud.sound, log.data.sound ? 'Volume2' : 'VolumeX', 'menu-sound')}
+       ${circle('options', say.hud.settings, 'Menu', 'menu-options')}
       </div>
     </header>
-    <aside class="mission" aria-label="우편 배달" id="mission"></aside>
+    <aside class="mission" aria-label="${say.hud.deliveries}" id="mission"></aside>
     <button class="beacon" id="beacon"><span class="pin-name"></span><span class="pin-dot">${mailIcon}</span><i></i></button>
     <button class="side-course" id="course" data-do="go" hidden></button>
     <div class="helm" id="helm">
-       <button class="breeze" data-do="time" aria-label="풍향과 풍속"><span>${icon('Navigation', 14)}</span><b></b></button>
-       <button data-do="map" class="minimap" aria-label="항해 지도 확대">
+       <button class="breeze" data-do="time" aria-label="${say.hud.wind}"><span>${icon('Navigation', 14)}</span><b></b></button>
+       <button data-do="map" class="minimap" aria-label="${say.hud.enlargeMap}">
         <canvas width="348" height="348"></canvas>
         <span class="bearing">N</span>
         <span class="knots"></span>
        </button>
-       <div class="zoom">${circle('zoomIn', '확대', 'Plus', 'small', 18)}${circle('zoomOut', '축소', 'Minus', 'small', 18)}</div>
+       <div class="zoom">${circle('zoomIn', say.common.zoomIn, 'Plus', 'small', 18)}${circle('zoomOut', say.common.zoomOut, 'Minus', 'small', 18)}</div>
     </div>
     <div id="bottom"></div>
     <button id="steer-hint" data-do="help" hidden><span class="wheel"></span><span class="way"></span></button>
-    <button id="greet" data-do="horn" aria-label="뱃고동 울리기 (H)" hidden>${icon('Bell', 18)}<kbd>H</kbd> 뱃고동</button>
+    <button id="greet" data-do="horn" aria-label="${say.hud.hornKey}" hidden>${icon('Bell', 18)}<kbd>H</kbd> ${say.hud.horn}</button>
     <div id="bottles"></div><div id="cursor"></div>
     <div id="joystick" hidden><span></span></div>
     <div id="toasts" role="status" aria-live="polite"></div>
@@ -102,7 +103,7 @@ export class HUD {
     const where = root.querySelector('#bottles')!
     this.flasks = BOTTLES.map((_, i) => {
       const btn = document.createElement('button')
-      btn.setAttribute('aria-label', '유리병 편지 ' + (i + 1))
+      btn.setAttribute('aria-label', say.hud.bottle(i + 1))
       btn.className = 'bottle'
       btn.innerHTML = '<i></i><span>✧</span>'
       btn.hidden = true
@@ -318,16 +319,16 @@ export class HUD {
     const watch = this.log.onWatch,
       signal = this.log.callStar
     const label = watch
-      ? '별빛 항해'
+      ? say.common.starVoyage
       : sailing
-        ? '자동 항해 중'
+        ? say.hud.sailing
         : canDeliver
-          ? '배달 준비 완료'
+          ? say.hud.ready
           : active
-            ? '나침반 안내 중'
+            ? say.hud.active
             : done
-              ? '자유 항해'
-              : '배달할 편지'
+              ? say.common.freeVoyage
+              : say.hud.letter
     const action = watch
       ? signal
         ? 'horn'
@@ -343,32 +344,32 @@ export class HUD {
               : 'course'
     const text = watch
       ? signal
-        ? '뱃고동 울리기'
-        : '별자리 보기'
+        ? say.common.horn
+        : say.hud.stars
       : sailing
-        ? '정지'
+        ? say.hud.stop
         : canDeliver
-          ? '편지 전하기'
+          ? say.common.deliver
           : active
-            ? '자동 항해'
+            ? say.common.autoSail
             : done
-              ? '수첩 열기'
-              : '나침반 따라가기'
+              ? say.hud.openNotebook
+              : say.hud.followCompass
     const address = watch
       ? signal
-        ? 'H 키로 인사하세요'
-        : '별빛을 지나가세요'
+        ? say.hud.sayHello
+        : say.hud.passStar
       : detour
         ? done
-          ? '우편 수첩'
-          : '다음 편지 · ' + k.name
+          ? say.hud.notebookName
+          : say.hud.nextLetter(k.name)
         : done
-          ? '일곱 섬의 이웃들'
+          ? say.common.neighbors
           : letter.to
-    const title = detour ? d.name : done ? '배달을 마쳤어요' : k.name
+    const title = detour ? d.name : done ? say.hud.done : k.name
     this.ticket.innerHTML = `<div class="rail"></div><div class="details">
-     <button type="button" class="ticket-body" data-do="${watch ? 'stars' : done ? 'journal' : 'letter'}" aria-label="${watch ? '별빛 항해 수첩 열기' : done ? '우편 수첩 열기' : '현재 편지 확인'}">
-       <span class="ticket-stamp">${stamp(watch || (this.log.tailStar && done) ? 8 : done ? 7 : index)}${cancellation('파도우체국', watch ? '22:00' : this.log.tailStar ? 'NO. 09' : 'NO. ' + pad(Math.min(index + 1, 8)))}</span>
+     <button type="button" class="ticket-body" data-do="${watch ? 'stars' : done ? 'journal' : 'letter'}" aria-label="${watch ? say.hud.openStars : done ? say.hud.openNotebookLabel : say.hud.currentLetter}">
+       <span class="ticket-stamp">${stamp(watch || (this.log.tailStar && done) ? 8 : done ? 7 : index)}${cancellation(say.name, watch ? '22:00' : this.log.tailStar ? 'NO. 09' : 'NO. ' + pad(Math.min(index + 1, 8)))}</span>
        <span class="ticket-text">
          <span class="post-label">${label} <b>${pad(watch ? s.stars + 1 : Math.min(index + 1, 8))} <i>/ ${watch ? '07' : '08'}</i></b></span>
          <strong>${title}</strong>
@@ -379,15 +380,21 @@ export class HUD {
      <button type="button" class="button ${(sailing || active) && !watch ? 'quiet-pilot' : 'primary'}" data-do="${action}">${icon(watch ? (signal ? 'Bell' : 'Star') : sailing ? 'Pause' : canDeliver ? 'MailOpen' : active ? 'Navigation' : done ? 'BookOpen' : 'Compass', 16)}${text}</button></div>
    </div>`
     const instructions =
-      '<button data-do="help" class="control-keys"><span class="arrow-keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="desktop-only">방향키 <span class="long-only">또는 WASD </span>조종</span><span class="touch-only">밀어서 조종</span></button><i></i><button data-do="horn">' +
+      '<button data-do="help" class="control-keys"><span class="arrow-keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="desktop-only">' +
+      say.hud.keys +
+      '</span><span class="touch-only">' +
+      say.hud.touch +
+      '</span></button><i></i><button data-do="horn">' +
       icon('Bell', 16) +
-      '<kbd>H</kbd> 뱃고동</button>'
+      '<kbd>H</kbd> ' +
+      say.hud.horn +
+      '</button>'
     const bubble = pickBottle
-      ? (['collect', '유리병 편지 줍기', 'MailOpen'] as const)
+      ? (['collect', say.hud.collect, 'MailOpen'] as const)
       : atRecipient && !sailing
         ? (['deliver', letter.title, 'MailOpen'] as const)
         : docked && !sailing && !active
-          ? (['visit', docked.name + ' 둘러보기', 'Anchor'] as const)
+          ? (['visit', say.hud.visit(docked.name), 'Anchor'] as const)
           : null
     this.bottom.innerHTML = bubble
       ? '<button type="button" class="action-bubble" data-do="' +
@@ -424,7 +431,7 @@ export class HUD {
     }
     const docked = b.docked?.id === k.id && !done && !b.target
     if (docked) {
-      this.marker(k.dock, 'deliver', '편지 전하기')
+      this.marker(k.dock, 'deliver', say.common.deliver)
     } else if (id !== null && this.log.mark?.kind === 'port') {
       const island = ISLANDS[id]
       this.marker(island.dock, b.target ? 'stop' : s.sailing ? 'map' : 'course', island.name)
@@ -448,16 +455,16 @@ export class HUD {
       const near = guide.brakeHint(b.speed, this.log.mark?.kind)
       const turn = guide.turnHint
       const delta = near
-        ? '속도를 줄이세요'
+        ? say.hud.slow
         : !turn
-          ? '곧장 앞으로'
+          ? say.hud.straight
           : turn > 0
-            ? '왼쪽으로 돌기'
-            : '오른쪽으로 돌기'
+            ? say.hud.left
+            : say.hud.right
       const arrow = !turn ? '↑' : turn > 0 ? '←' : '→'
       this.advice.querySelector<HTMLElement>('.wheel')!.style.transform =
         'rotate(' + (-a - 0.785) + 'rad)'
-      this.advice.setAttribute('aria-label', delta + ' · 조작 방법')
+      this.advice.setAttribute('aria-label', delta + say.hud.help)
       if (this.prompt.dataset.text !== delta) {
         this.prompt.dataset.text = delta
         this.prompt.innerHTML = delta + ' <kbd>' + (near ? 'Space' : arrow) + '</kbd>'
@@ -493,13 +500,13 @@ export class HUD {
         this.breeze.dataset.desc = desc
         this.airReadout.innerHTML = weather.bearing + ' ' + speed + ' <small>m/s</small>'
         this.breeze.title =
-          desc + ' · ' + breezeName(weather.waves) + ' · 파고 ' + weather.swell.toFixed(1) + ' m'
-        this.breeze.setAttribute('aria-label', this.breeze.title + ' · 시간과 날씨 열기')
+          desc + ' · ' + breezeName(weather.waves) + ' · ' + say.hud.swell(weather.swell.toFixed(1))
+        this.breeze.setAttribute('aria-label', this.breeze.title + say.hud.openWeather)
       }
       this.vane.style.transform =
         'rotate(' + (Math.PI - weather.direction + this.cam.azimuth - 0.785) + 'rad)'
       this.ticket.querySelector('#distance')!.textContent =
-        docked && this.log.deliveryCourse ? '도착' : d ? distanceText(guide.distance) : '8 / 8'
+        docked && this.log.deliveryCourse ? say.hud.arrived : d ? distanceText(guide.distance) : '8 / 8'
       this.readout.innerHTML = Math.abs(b.speed * 1.94).toFixed(1) + ' <small>kn</small>'
       // Keep the same element from pointerdown through pointerup, even while sailing.
       for (const [i, bottle] of BOTTLES.entries()) {

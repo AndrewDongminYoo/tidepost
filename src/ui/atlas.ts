@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { ISLANDS, REEFS, RIM } from '../game/chart'
 import { BOTTLES } from '../game/mail'
 import { type Log } from '../game/log'
@@ -20,22 +21,22 @@ export function atlas(log: Log, selection: number) {
   const active = !!b.target && (!!detour || (log.mark?.kind === 'port' && b.targetIsland === selection))
   const btn = near
     ? main
-      ? '편지 전하기'
-      : '섬 둘러보기'
+      ? say.common.deliver
+      : say.atlas.explore
     : active
-      ? '항해 멈추기'
+      ? say.atlas.stop
       : detour
-        ? '방향 따라가기'
-        : '나침반 설정'
+        ? say.atlas.follow
+        : say.common.setCompass
   const goal = detour ? detour.position : k.berth
   const caption = detour
     ? log.onWatch
-      ? '별빛 항해 · ' + (log.data.stars + 1) + ' / 7'
+      ? say.common.starVoyage + ' · ' + (log.data.stars + 1) + ' / 7'
       : log.mark?.kind === 'field'
-        ? '바다 관찰지'
+        ? say.atlas.field
         : log.mark?.kind === 'bottle'
-          ? '떠도는 편지'
-          : '바다 위의 표시'
+          ? say.atlas.drifting
+          : say.atlas.point
     : k.subtitle
   const path = active ? b.path : route(b, goal)
   const name = detour ? detour.name : k.name
@@ -48,11 +49,11 @@ export function atlas(log: Log, selection: number) {
       : detour
         ? 'close'
         : 'port-' + selection
-  const tag = detour ? '나침반' : 'PORT ' + pad(k.id + 1)
+  const tag = detour ? say.atlas.compass : 'PORT ' + pad(k.id + 1)
   const distance = distanceText(path.length ? distanceAlong(b, path) : dist(b, goal))
   return `<div class="map-view">
  <div class="chart">
-  <canvas width="1352" height="1352" aria-label="일곱 섬과 우편선의 현재 위치"></canvas>
+  <canvas width="1352" height="1352" aria-label="${say.atlas.canvas}"></canvas>
   ${ISLANDS.map(
     (
       i,
@@ -61,14 +62,14 @@ export function atlas(log: Log, selection: number) {
     <span>${log.letter?.island === j ? icon('Mail', 14) : j < s.chapter ? icon('Check', 14) : ''}${i.name}</span>
   </button>`,
   ).join('')}
-  ${BOTTLES.map((p, i) => (s.found.includes(i) ? '' : `<button data-do="bottle-${i}" style="${dot(p)}" class="map-bottle" aria-label="유리병 편지 ${i + 1}에 나침반 맞추기" title="유리병 편지에 나침반 맞추기"><i></i></button>`)).join('')}
+  ${BOTTLES.map((p, i) => (s.found.includes(i) ? '' : `<button data-do="bottle-${i}" style="${dot(p)}" class="map-bottle" aria-label="${say.atlas.bottleCompass(i + 1)}" title="${say.atlas.bottleCompassTitle}"><i></i></button>`)).join('')}
   ${detour && log.mark?.kind !== 'bottle' ? '<div class="chart-destination" style="' + dot(goal) + '" aria-label="' + name + '">' + icon('MapPin', 24) + '</div>' : ''}
   <div class="you" style="${dot(b)};--az:${Math.PI - b.yaw}rad">${icon('Navigation', 25, 2.4)}</div>
   <div class="chart-north">N<svg width="27" height="34" viewBox="0 0 20 32"><path d="M10 0l10 21-10-5-10 5z" fill="#b33d2b"/><path d="M10 0v16L0 21Z" fill="#f6674a"/><path d="M10 32L4 19l6-3 6 3z" fill="#1e5061"/></svg></div>
  </div>
  <aside class="chart-list">
   <div class="chart-place">
-   <span class="eyebrow">${tag} · ${near ? '정박 중' : distance}</span>
+   <span class="eyebrow">${tag} · ${near ? say.atlas.berthed : distance}</span>
    <h3>${name}</h3><p>${caption}</p>
   </div>
   <div class="map-ports">
@@ -76,10 +77,10 @@ export function atlas(log: Log, selection: number) {
   </div>
   <div class="chart-actions">
   <button class="button primary" data-do="${selected}">${icon(near ? (main ? 'MailOpen' : 'Anchor') : active ? 'Pause' : 'Compass', 17)}${btn}</button>
-  ${near || active || (detour && log.onWatch) ? '' : '<button class="chart-auto" data-do="' + (detour ? 'go' : 'pilot-' + selection) + '">' + icon('Navigation', 14) + ' 자동 항해</button>'}
+  ${near || active || (detour && log.onWatch) ? '' : '<button class="chart-auto" data-do="' + (detour ? 'go' : 'pilot-' + selection) + '">' + icon('Navigation', 14) + ' ' + say.common.autoSail + '</button>'}
   </div>
  </aside>
- <div class="map-key"><span>${icon('Navigation', 15)}우편선</span><span>${icon('Mail', 15)}배달지</span><span><i class="flask"></i>유리병</span><span>${icon('Check', 16)}배달 완료</span></div>
+ <div class="map-key"><span>${icon('Navigation', 15)}${say.atlas.ship}</span><span>${icon('Mail', 15)}${say.atlas.destination}</span><span><i class="flask"></i>${say.atlas.flask}</span><span>${icon('Check', 16)}${say.atlas.delivered}</span></div>
  </div>`
 }
 export function drawChart(canvas: HTMLCanvasElement, log: Log, selection: number) {

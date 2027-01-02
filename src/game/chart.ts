@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { offset, TAU, type Point, random, dist } from './math'
 
 export type Island = Point & {
@@ -30,9 +31,6 @@ export function shoreRadius(a: number, seed: number) {
 }
 function island(
   id: number,
-  name: string,
-  subtitle: string,
-  place: string,
   x: number,
   z: number,
   radius: number,
@@ -48,16 +46,16 @@ function island(
     const angle = (i * TAU) / 64
     return offset(p, angle + yaw, 0, radius * shoreRadius(angle, seed))
   })
-  return { id, name, subtitle, place, x, z, radius, yaw, height, hue, seed, dock, berth, edge }
+  return { id, ...say.islands[id], x, z, radius, yaw, height, hue, seed, dock, berth, edge }
 }
 export const ISLANDS = [
-  island(0, '등불섬', '첫 불빛이 닿는 곳', '빨간 등대', -8.9, -10.3, 10.35, 0.53, 2.05, '#d95236'),
-  island(1, '바람섬', '보리밭을 지나온 바람', '풍차 방앗간', 68, -46, 12.8, -0.71, 2.0, '#2c8494'),
-  island(2, '귤빛섬', '겨울에도 여름 냄새', '노을 과수원', 117, 32, 12.1, -1.1, 1.54, '#e8882d'),
-  island(3, '고래여울', '노래를 채집하는 바다', '해양 관측소', 28, 93, 14.8, -2.74, 2.1, '#2e70a4'),
-  island(4, '꽃비섬', '오후 세 시의 꽃보라', '언덕 위 학교', -76, 63, 12.2, 1.46, 1.87, '#c05e70'),
-  island(5, '달맞이섬', '별이 쉬었다 가는 밤', '해변 천문대', -117, -28, 11.6, 0.88, 2.8, '#615d98'),
-  island(6, '물결항', '일곱 물길의 시작', '오래된 우체국', -35, -98, 15.6, 0.05, 1.35, '#227867'),
+  island(0, -8.9, -10.3, 10.35, 0.53, 2.05, '#d95236'),
+  island(1, 68, -46, 12.8, -0.71, 2.0, '#2c8494'),
+  island(2, 117, 32, 12.1, -1.1, 1.54, '#e8882d'),
+  island(3, 28, 93, 14.8, -2.74, 2.1, '#2e70a4'),
+  island(4, -76, 63, 12.2, 1.46, 1.87, '#c05e70'),
+  island(5, -117, -28, 11.6, 0.88, 2.8, '#615d98'),
+  island(6, -35, -98, 15.6, 0.05, 1.35, '#227867'),
 ]
 export const REEFS: Reef[] = []
 function cluster(x: number, z: number, radius: number, green = false, n = 3) {

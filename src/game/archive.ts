@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { LIGHTS } from './constellation'
 import { restoreTrail } from './trail'
 import { recover, type Save } from './log'
@@ -37,7 +38,7 @@ export function packLogbook(record: Save, load: (id: number) => string | null): 
 }
 export function readLogbook(raw: string): Archive {
   const bad = () => {
-    throw Error('파도우체국의 항해 기록을 읽을 수 없어요. 다른 파일을 선택해 주세요.')
+    throw Error(say.transfer.invalid)
   }
   if (raw.length > MAX_ARCHIVE_BYTES) return bad()
   let a: Archive

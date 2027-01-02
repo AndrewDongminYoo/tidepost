@@ -1,3 +1,4 @@
+import { say } from './text'
 import './ui/base.css'
 import { Log } from './game/log'
 import { Voyage } from './game/voyage'
@@ -8,11 +9,11 @@ async function start() {
   // Resolve every face used by the HUD, letters, and journal before the first
   // reveal. Only free-form postcards need the much larger handwriting face.
   const ready = Promise.allSettled([
-    document.fonts.load('700 16px Port', '항해 준비 중'),
-    document.fonts.load('400 28px Heading', '파도우체국'),
+    document.fonts.load('700 16px Port', say.panels.help),
+    document.fonts.load('400 28px Heading', say.name),
     document.fonts.load('850 15px Digits', 'TIDEPOST 01/08'),
-    document.fonts.load('400 18px Book', '여울아'),
-    document.fonts.load('400 24px Pen', '이 바다를 보내. Tidepost'),
+    document.fonts.load('400 18px Book', say.chapters[0].to),
+    document.fonts.load('400 24px Pen', say.studio.message + ' Tidepost'),
   ])
   const log = new Log()
   const root = document.querySelector<HTMLCanvasElement>('#sea')!
@@ -32,7 +33,7 @@ async function start() {
     if (debug) Object.assign(window, { world: screen.current })
     app.controls.enabled = !app.dialogs.current && !app.cam.photo
     if (app.dialogs.current === 'options') app.dialogs.refresh()
-    app.hud.toast('경량 모드로 항해를 이어갑니다')
+    app.hud.toast(say.screen.continued)
     app.resumeView()
   }
   if ('renderer' in view)
@@ -45,7 +46,7 @@ async function start() {
   }
   app.frame(performance.now())
   document.documentElement.classList.add('loaded')
-  if (fallback) app.hud.toast('이 기기에서 경량 모드로 항해를 시작합니다')
+  if (fallback) app.hud.toast(say.screen.started)
 }
 start().catch((err) => {
   console.error(err)

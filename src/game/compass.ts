@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { LIGHTS } from './constellation'
 import { ISLANDS } from './chart'
 import { FIELD } from './field'
@@ -35,9 +36,9 @@ export function markInfo(mark: Mark) {
     case 'field':
       return { position: FIELD[mark.id].anchor, name: FIELD[mark.id].name, port: FIELD[mark.id].land }
     case 'bottle':
-      return { position: BOTTLES[mark.id], name: '유리병 편지', port: null }
+      return { position: BOTTLES[mark.id], name: say.common.bottleLetter, port: null }
     case 'point':
-      return { position: mark.pos, name: '선택한 바다', port: null }
+      return { position: mark.pos, name: say.compass.point, port: null }
   }
 }
 export const portMark = (id: number): Mark => ({ kind: 'port', id })
