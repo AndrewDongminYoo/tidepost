@@ -141,7 +141,7 @@ function head(who: number): Part[] {
     }
     parts.push({ at: [s * 0.25, -0.09, 0.745], r: [0.075, 0.105, 0.04], color: INK })
   }
-  return [...parts, ...headgear(who).map((p, i) => (isHat(p) ? { ...p, layer: 0.5 + i * 0.1 } : p))]
+  return [...parts, ...headgear(who).map((p, i) => (isHat(p) ? { ...p, layer: 0.5 + i * 0.5 } : p))]
 }
 // A sack, a book, a broom or a letter, in the hands.
 function tool(who: number): Part[] {

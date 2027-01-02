@@ -935,6 +935,11 @@
 #greet kbd {
   font-family: Port;
 }
+#steer-hint .touch-only {
+  display: none;
+  border-left: 1px solid #fff6e36b;
+  padding-left: 8px;
+}
 #greet {
   left: auto;
   right: var(--edge);
@@ -995,6 +1000,18 @@
     gap: 4px;
   }
 }
+/* The key guide is wider than the space left of the center, next to the ticket. */
+@media (pointer: fine) and (min-width: 721px) {
+  .controls-guide {
+    position: relative;
+    left: 34px;
+  }
+}
+@media (pointer: fine) and (min-width: 921px) {
+  .controls-guide {
+    left: 46px;
+  }
+}
 @media (pointer: coarse) {
   .controls-guide .control-keys .desktop-only,
   .controls-guide kbd,
@@ -1002,6 +1019,7 @@
   #steer-hint kbd {
     display: none;
   }
+  #steer-hint .touch-only,
   .controls-guide .control-keys .touch-only {
     display: inline-flex;
   }
@@ -1018,6 +1036,21 @@
   .ticket-act .button.primary {
     padding: 0 6px;
     font-size: 12px;
+  }
+}
+/* A small phone on its side has room for two short lines between the ticket and the chart. */
+@media (max-height: 560px) and (max-width: 720px) and (orientation: landscape) {
+  #steer-hint {
+    left: 58%;
+  }
+  #steer-hint .way {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+  #steer-hint .touch-only {
+    border-left: 0;
+    padding-left: 0;
   }
 }
 .breeze {

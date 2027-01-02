@@ -1,6 +1,6 @@
 import { Animals } from './animals'
 import { ISLANDS, RIM } from '../game/chart'
-import { random, clamp, TAU, dist, offset, mix, type Point } from '../game/math'
+import { random, clamp, TAU, dist, offset, mix, smoothstep, type Point } from '../game/math'
 import type { Log } from '../game/log'
 import { distanceAlong, sampleRoute } from '../game/navigation'
 import { type Pixel, type SceneView, type Rig } from './camera'
@@ -93,10 +93,17 @@ export class Effects {
     if (p.clipped) return
     const c = this.c,
       s = this.rig.scale
-    const light = 0.115 + this.night * 0.847
+    // The first delivery lights the lamp in the morning, when the beam is too faint to
+    // see. Sweep it once over the bay, so that the reward matches the words.
+    const lit = t - this.deliveredAt
+    const first =
+      log.data.chapter === 1 && this.night < 0.08
+        ? smoothstep(0, 0.9, lit) * (1 - smoothstep(4.2, 6, lit))
+        : 0
+    const light = 0.115 + Math.max(this.night, first) * 0.847
     this.glow(p, s * 4.07, '#ffc566', light)
-    if (this.night < 0.08) return
-    const angle = 0.441 * t
+    if (this.night < 0.08 && first === 0) return
+    const angle = first > 0 ? this.rig.azimuth + 1.9 - 0.5 * lit : 0.441 * t
     const target = offset(start, angle, 0, 44)
     // Clip in front of the camera. A beam pointing toward the eye must
     // still cross the near edge, even if its far endpoint is behind us.
@@ -111,7 +118,7 @@ export class Effects {
       end = { x: p.x + factor * (sample.x - p.x), y: p.y + factor * (sample.y - p.y) }
     }
     const theta = Math.atan2(end.y - p.y, end.x - p.x)
-    const power = this.night * (0.51 + 0.485 * Math.cos(angle - this.rig.azimuth))
+    const power = Math.max(this.night, first * 2.2) * (0.51 + 0.485 * Math.cos(angle - this.rig.azimuth))
     c.save()
     c.translate(p.x, p.y)
     c.rotate(theta)
