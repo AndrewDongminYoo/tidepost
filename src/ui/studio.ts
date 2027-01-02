@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { asset } from '../assets/public'
 import { FIELD, specimens, visibleSubjects } from '../game/field'
 import { contactPrint, loadPicture, storePicture } from './observations'
@@ -10,7 +11,6 @@ import { stamp } from './stamps'
 import { type PrintOptions, artwork, downloadCanvas, preloadPrint, printCard } from './print'
 import './studio.css'
 
-const styles = ['따뜻한 미색', '복숭아색', '파스텔 연두', '연보라색']
 const papers = ['#fff3ca', '#f7bca9', '#aeddbb', '#c8b1e8']
 const layouts = ['classic', 'instant', 'photo'] as const
 export class Studio {
@@ -21,11 +21,11 @@ export class Studio {
     cropX: 0.5,
     cropY: 0.21,
     magnification: 1,
-    message: '너에게 이 바다를 보내.',
+    message: say.studio.message,
     sender: '',
     time: 10,
     stamp: -1,
-    place: '등불섬',
+    place: say.islands[0].name,
     skin: 0,
     layout: 'classic',
   }
@@ -48,7 +48,7 @@ export class Studio {
     private now: () => [number, number],
     private close: () => void,
   ) {
-    this.canvas.setAttribute('aria-label', '내가 만든 엽서 미리보기')
+    this.canvas.setAttribute('aria-label', say.studio.preview)
     let dragX = 0,
       dragY = 0
     this.canvas.addEventListener('pointerdown', (e) => {
@@ -101,7 +101,7 @@ export class Studio {
     this.host.hidden = false
     const b = this.log.boat
     const nearest = [...ISLANDS].sort((a, k) => dist(a, b) - dist(k, b))[0]
-    this.opts.place = dist(nearest, b) < nearest.radius + 29 ? nearest.name : '먼바다'
+    this.opts.place = dist(nearest, b) < nearest.radius + 29 ? nearest.name : say.studio.openSea
     this.opts.time = this.log.hours
     this.opts.layout = innerWidth < innerHeight ? 'instant' : 'classic'
     this.opts.magnification = 1
@@ -114,7 +114,7 @@ export class Studio {
   }
   underStars() {
     this.draft = { ...this.opts }
-    this.opts = { ...this.opts, time: 22, stamp: 8, message: '네가 부르면 별 일곱 개가 물 위로 떠올라.' }
+    this.opts = { ...this.opts, time: 22, stamp: 8, message: say.studio.starMessage }
   }
   remember(photo: HTMLImageElement, line: { message: string; sender: string }) {
     this.draft = { ...this.opts }
@@ -123,7 +123,7 @@ export class Studio {
       ...line,
       layout: 'classic',
       time: 21,
-      place: '등불섬',
+      place: say.islands[0].name,
       stamp: 7,
       cropX: 0.5,
       cropY: 0.5,
@@ -165,20 +165,19 @@ export class Studio {
     const touch = matchMedia('(pointer:coarse)').matches
     const hint = touch
       ? this.cam.light
-        ? '밀어서 구도 이동 · 두 손가락으로 확대'
-        : '한 손가락으로 구도 이동 · 두 손가락으로 회전과 확대'
-      : (this.cam.light ? '밀어서 구도 이동' : '왼쪽 드래그로 회전 · 오른쪽 드래그로 구도 이동') +
-        ' · 휠로 확대'
+        ? say.studio.dragTouchLight
+        : say.studio.dragTouch
+      : (this.cam.light ? say.studio.dragMouseLight : say.studio.dragMouse) + say.studio.wheel
     this.host.innerHTML = `<div class="shutter-head">
-     <span>${icon('Camera', 21)} 엽서 카메라</span>
-     ${circle('escape', '돌아가기', 'X')}
+     <span>${icon('Camera', 21)} ${say.studio.camera}</span>
+     ${circle('escape', say.studio.back, 'X')}
     </div>
     <div class="subject-names" hidden></div>
     <div class="finder-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="shutter-commands"><span class="advice">${hint}</span>
-    <div class="flex">${circle('zoomOut', '축소', 'Minus')}${circle('zoomIn', '확대', 'Plus')}
-    <button class="shutter" aria-label="사진 찍기" data-do="snap"></button>
-    ${circle('resetCam', '시점 초기화', 'RotateCcw')}${circle('grid', '안내선', 'ScanLine')}</div></div>`
+    <div class="flex">${circle('zoomOut', say.common.zoomOut, 'Minus')}${circle('zoomIn', say.common.zoomIn, 'Plus')}
+    <button class="shutter" aria-label="${say.studio.shutter}" data-do="snap"></button>
+    ${circle('resetCam', say.common.resetView, 'RotateCcw')}${circle('grid', say.studio.grid, 'ScanLine')}</div></div>`
   }
   find() {
     const [t, alarm] = this.now()
@@ -244,41 +243,41 @@ export class Studio {
   }
   private editor() {
     this.host.innerHTML = `<div class="studio-backdrop">
-    <section class="editor" aria-label="엽서 편집" role="dialog" aria-modal="true">
-     <div class="sheet-top"><h2>${icon('Pencil', 22)} 엽서 만들기</h2>
+    <section class="editor" aria-label="${say.studio.editor}" role="dialog" aria-modal="true">
+     <div class="sheet-top"><h2>${icon('Pencil', 22)} ${say.studio.make}</h2>
       <div class="spacer"></div>
-      <button data-do="retake" class="retake">${icon('Camera', 17)} 다시 찍기</button>
-      ${circle('escape', '편집 닫기', 'X', 'small', 18)}
+      <button data-do="retake" class="retake">${icon('Camera', 17)} ${say.studio.retake}</button>
+      ${circle('escape', say.studio.closeEditor, 'X', 'small', 18)}
      </div>
      <div class="workbench">
-      <div class="proof"><div class="crop-controls"><span>드래그로 구도 이동</span>${icon('ZoomOut', 15)}<input type="range" min="1" max="2.2" step=".025" aria-label="사진 확대" value="${this.opts.magnification}">${icon('ZoomIn', 15)}</div></div>
+      <div class="proof"><div class="crop-controls"><span>${say.studio.move}</span>${icon('ZoomOut', 15)}<input type="range" min="1" max="2.2" step=".025" aria-label="${say.studio.magnify}" value="${this.opts.magnification}">${icon('ZoomIn', 15)}</div></div>
       <div class="edit-form">
-       ${this.observed.length ? '<div class="new-sighting">' + icon('Binoculars', 17) + ' 관찰 일지에 ' + this.observed.map((i) => FIELD[i].name).join(' · ') + ' 기록</div>' : ''}
+       ${this.observed.length ? '<div class="new-sighting">' + icon('Binoculars', 17) + ' ' + say.studio.logged(this.observed.map((i) => FIELD[i].name).join(' · ')) + '</div>' : ''}
        ${[...this.alternatives]
          .map(
            ([id, shot]) => `<button class="replace-shot" data-do="pickShot-${id}" aria-pressed="false">
-         <img src="${shot.previous}" alt="수첩 사진">${icon('ArrowRight', 14)}<img src="${shot.current}" alt="새 사진"><span><b>${FIELD[id].name}</b><small>수첩 사진 바꾸기</small></span>
+         <img src="${shot.previous}" alt="${say.studio.savedPhoto}">${icon('ArrowRight', 14)}<img src="${shot.current}" alt="${say.studio.newPhoto}"><span><b>${FIELD[id].name}</b><small>${say.studio.replace}</small></span>
        </button>`,
          )
          .join('')}
-       <div class="segments">${layouts.map((layout, i) => `<button data-do="layout-${i}" aria-pressed="${this.opts.layout === layout}">${['가로 엽서', '즉석 사진', '원본'][i]}</button>`).join('')}</div>
+       <div class="segments">${layouts.map((layout, i) => `<button data-do="layout-${i}" aria-pressed="${this.opts.layout === layout}">${say.studio.layouts[i]}</button>`).join('')}</div>
        <div class="decorations">
-         <label class="write">보낼 말 <span class="counter">${this.opts.message.length}/72</span>
-          <textarea rows="3" maxlength="72" placeholder="바다에서 쓴 한마디" spellcheck="false">${escapeHTML(this.opts.message)}</textarea>
+         <label class="write">${say.studio.to} <span class="counter">${this.opts.message.length}/72</span>
+          <textarea rows="3" maxlength="72" placeholder="${say.studio.toHint}" spellcheck="false">${escapeHTML(this.opts.message)}</textarea>
          </label>
-         <label class="write">보낸 이<input maxlength="18" placeholder="이름 또는 별명" value="${escapeHTML(this.opts.sender)}"></label>
-         <fieldset class="inks"><legend>종이 색</legend>
-         ${papers.map((color, i) => `<button aria-pressed="${this.opts.skin === i}" data-do="paper-${i}" aria-label="${styles[i]}" style="background:${color}">${icon('Check', 16)}</button>`).join('')}
+         <label class="write">${say.studio.from}<input maxlength="18" placeholder="${say.studio.fromHint}" value="${escapeHTML(this.opts.sender)}"></label>
+         <fieldset class="inks"><legend>${say.studio.paper}</legend>
+         ${papers.map((color, i) => `<button aria-pressed="${this.opts.skin === i}" data-do="paper-${i}" aria-label="${say.studio.papers[i]}" style="background:${color}">${icon('Check', 16)}</button>`).join('')}
          </fieldset>
-         <fieldset class="labels"><legend>우표 <span>${this.log.tailStar ? '9/9' : this.log.data.chapter + '/8'}</span></legend>
-          <div><button data-do="seal" aria-label="파도우체국 소인" aria-pressed="${this.opts.stamp === -1}"><img alt="" src="${asset('seal.svg')}"></button>
+         <fieldset class="labels"><legend>${say.studio.stamp} <span>${this.log.tailStar ? '9/9' : this.log.data.chapter + '/8'}</span></legend>
+          <div><button data-do="seal" aria-label="${say.studio.seal}" aria-pressed="${this.opts.stamp === -1}"><img alt="" src="${asset('seal.svg')}"></button>
           ${Array.from({ length: this.log.data.chapter + Number(this.log.tailStar) }, (_, i) => `<button data-do="stamp-${i}" aria-pressed="${i === this.opts.stamp}">${stamp(i)}</button>`).join('')}</div>
-          ${!this.log.data.chapter ? '<p>편지를 전하면 섬의 그림 우표를 쓸 수 있어요.</p>' : ''}
+          ${!this.log.data.chapter ? '<p>' + say.studio.noStamps + '</p>' : ''}
          </fieldset>
        </div>
        <div class="spacer"></div>
-       <button class="button primary save-print" data-do="download" disabled>${icon('Download', 19)} PNG 저장</button>
-       <div class="save-hint" role="status">${this.photoSaved ? '이 기기에만 저장됩니다.' : '저장 공간이 부족해 이번 항해에서만 사진을 볼 수 있어요.'}</div>
+       <button class="button primary save-print" data-do="download" disabled>${icon('Download', 19)} ${say.studio.save}</button>
+       <div class="save-hint" role="status">${this.photoSaved ? say.studio.savedHere : say.common.noPhotoSpace}</div>
       </div>
      </div>
     </section>
@@ -302,8 +301,7 @@ export class Studio {
       draw.disabled = false
     } catch {
       if (this.editing && n === this.serial) {
-        this.host.querySelector('.save-hint')!.textContent =
-          '엽서 준비 중 문제가 생겼어요. 다시 촬영해 주세요.'
+        this.host.querySelector('.save-hint')!.textContent = say.studio.failed
       }
     }
   }
@@ -339,13 +337,15 @@ export class Studio {
         shot.selected = !shot.selected
         const button = this.host.querySelector<HTMLButtonElement>('[data-do="' + cmd + '"]')!
         button.setAttribute('aria-pressed', String(shot.selected))
-        button.querySelector('small')!.textContent = shot.selected ? '이전 사진으로' : '수첩 사진 바꾸기'
+        button.querySelector('small')!.textContent = shot.selected
+          ? say.studio.oldPhoto
+          : say.studio.replace
         const saved = storePicture(id, shot.selected ? shot.current : shot.previous)
         this.host.querySelector('.save-hint')!.textContent = !saved
-          ? '저장 공간이 부족해 이번 항해에서만 사진을 볼 수 있어요.'
+          ? say.common.noPhotoSpace
           : shot.selected
-            ? '새 사진을 수첩에 담았습니다.'
-            : '이전 사진으로 돌아갔어요.'
+            ? say.studio.newPhotoSaved
+            : say.studio.oldPhotoBack
         return
       }
       case 'seal':
@@ -371,8 +371,7 @@ export class Studio {
             'Tidepost-' + this.opts.place + '-' + Date.now(),
           )
           const hint = this.host.querySelector('.save-hint')
-          if (hint)
-            hint.textContent = saved ? 'PNG 다운로드를 시작했습니다.' : '파일을 만들 수 없었어요.'
+          if (hint) hint.textContent = saved ? say.common.pngStarted : say.studio.saveFailed
         } finally {
           this.busy = false
         }

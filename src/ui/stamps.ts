@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { ISLANDS } from '../game/chart'
 import { CHAPTERS } from '../game/mail'
 import { pad } from './icons'
@@ -106,7 +107,7 @@ export const stamp = (i: number, cls = 'stamp') =>
   '" src="' +
   stamps[i] +
   '" alt="' +
-  (CHAPTERS[i]?.stamp ?? '꼬리별') +
-  ' 우표">'
+  say.stampAlt(CHAPTERS[i]?.stamp ?? say.stars.stamp) +
+  '">'
 export const cancellation = (name: string, date: string) =>
   `<svg class="postmark" viewBox="0 0 140 80" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.4"><circle cx="39" cy="40" r="35"/><circle cx="39" cy="40" r="32" stroke-width=".68"/><path d="M9 31h60M9 49h60"/>${[26, 34, 42, 50].map((y) => '<path d="M76 ' + y + 'q14-9 30 0t30 0"/>').join('')}</g><text x="39" y="24" fill="currentColor" font-size="10" text-anchor="middle" font-weight="800">${name}</text><text x="39" y="44.6" font-size="12" font-weight="800" text-anchor="middle" fill="currentColor">${date}</text><text x="39" y="62" fill="currentColor" font-size="9" text-anchor="middle" font-weight="800">TIDEPOST</text></svg>`

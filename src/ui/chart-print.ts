@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { asset } from '../assets/public'
 import { ISLANDS, REEFS, RIM } from '../game/chart'
 import type { Log } from '../game/log'
@@ -360,13 +361,13 @@ function renderPrint(
   c.lineCap = c.lineJoin = 'round'
   border(c)
   c.drawImage(seal, 69, 68, 129, 129)
-  text(c, '우편선이 지나온 길', 227, 136, 93, 400, display, navy, 'left')
+  text(c, say.travel.title, 227, 136, 93, 400, display, navy, 'left')
   text(c, 'T I D E P O S T   /   S E A   L O G', 1250, 100, 27, 930, digits, red)
-  text(c, '파도우체국   ·   일곱 섬 항해도', 1250, 157, 40, 400, pen)
+  text(c, say.travel.subtitle, 1250, 157, 40, 400, pen)
   c.save()
   c.translate(1644, 126)
   c.scale(0.91, 0.91)
-  postmark(c, 0, 0, '파도우체국', log.hours, navy)
+  postmark(c, 0, 0, say.name, log.hours, navy)
   c.restore()
   c.save()
   c.translate(900, 1080)
@@ -382,11 +383,11 @@ function renderPrint(
   outline(c, '#fff9dcad', 3)
   const { hand, pilot, trimmed } = log.data.trail
   const stats = [
-    [trimmed ? '누적 거리 · 최근 항로' : '총 항해 거리', distanceText(log.boat.distance)],
-    ['직접 조종', distanceText(hand)],
-    ['자동 항해', distanceText(pilot)],
-    ['유리병 편지', log.data.found.length + ' / 7'],
-    ['관찰 일지', log.data.seen.length + ' / 8'],
+    [trimmed ? say.travel.recentDistance : say.common.totalDistance, distanceText(log.boat.distance)],
+    [say.travel.hand, distanceText(hand)],
+    [say.common.autoSail, distanceText(pilot)],
+    [say.common.bottleLetter, log.data.found.length + ' / 7'],
+    [say.common.fieldNotes, log.data.seen.length + ' / 8'],
   ]
   stats.forEach(([label, val], i) => {
     const x = 228 + 336 * i
@@ -442,8 +443,8 @@ export async function paintChart(canvas: HTMLCanvasElement, log: Log, dark: bool
     load('boat'),
     artwork(-1),
     Promise.all(Array.from({ length: log.data.chapter + Number(log.tailStar) }, (_, i) => artwork(i))),
-    document.fonts.load('400 40px Pen', '파도우체국'),
-    document.fonts.load('400 40px Heading', '우편선이 지나온 길'),
+    document.fonts.load('400 40px Pen', say.name),
+    document.fonts.load('400 40px Heading', say.travel.title),
   ])
   if (!canvas.isConnected) return
   renderPrint(canvas.getContext('2d')!, log, dark, islands, ship, seal, stamps)

@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { asset } from '../assets/public'
 import { stamps } from './stamps'
 import { random } from '../game/math'
@@ -179,12 +180,12 @@ export async function artwork(id: number) {
 }
 export async function preloadPrint() {
   await Promise.all([
-    document.fonts.load('400 54px Postcard', '별빛'),
-    document.fonts.load('400 54px Pen', '별빛'),
+    document.fonts.load('400 54px Postcard', say.name),
+    document.fonts.load('400 54px Pen', say.name),
     document.fonts.load('400 54px Pen', 'Hi'),
-    document.fonts.load('400 54px Heading', '우편'),
+    document.fonts.load('400 54px Heading', say.name),
     document.fonts.load('800 40px Digits', '10'),
-    document.fonts.load('800 40px Port', '안녕'),
+    document.fonts.load('800 40px Port', say.name),
     artwork(-1),
   ])
 }
@@ -272,8 +273,8 @@ export function printCard(
   c.fillStyle = ink
   c.font = '725 20px Port, sans-serif'
   c.textAlign = 'right'
-  if (instant) c.fillText(place + '에서 · 파도우체국', width - 72, height - 66)
-  else c.fillText(place + '에서 · 파도우체국', width - 430, height - 65)
+  if (instant) c.fillText(say.studio.addressed(place), width - 72, height - 66)
+  else c.fillText(say.studio.addressed(place), width - 430, height - 65)
   c.textAlign = 'left'
 }
 

@@ -1,3 +1,4 @@
+import { say } from '../text'
 import { pictureUrl, type Archive } from '../game/archive'
 import { FIELD } from '../game/field'
 import { type Log } from '../game/log'
@@ -58,15 +59,15 @@ export function storePicture(id: number, url: string) {
   }
 }
 export function observationList(log: Log) {
-  return `<div class="field-notes"><div class="field-intro">${icon('Binoculars', 23)}<p>엽서 카메라에 생물을 담으면 첫 사진이 여기에 남아요.</p><b>${log.data.seen.length} / ${FIELD.length}</b>
- ${log.data.seen.length ? `<button data-do="album" class="album-link">${icon('Album', 16)} 사진첩</button>` : ''}</div>
+  return `<div class="field-notes"><div class="field-intro">${icon('Binoculars', 23)}<p>${say.observations.intro}</p><b>${log.data.seen.length} / ${FIELD.length}</b>
+ ${log.data.seen.length ? `<button data-do="album" class="album-link">${icon('Album', 16)} ${say.observations.album}</button>` : ''}</div>
  <div class="gallery">${FIELD.map((f, id) => {
    const seen = log.data.seen.includes(id)
    const picture = seen ? loadPicture(id) : null
    return `<button data-do="field-${id}" class="sighting">
      <span class="thumbnail" style="--shell:${f.color}">${picture ? '<img src="' + picture + '" alt="">' : icon(id === 0 ? 'Wind' : id === 1 ? 'Waves' : id === 5 ? 'Sparkles' : id === 6 ? 'Shell' : id === 7 ? 'Waves' : 'Fish', 32, 1.56)}</span>
      <span>${f.name}</span>
-     <small>${seen ? icon('Check', 13) + ' 관찰 완료' : icon('MapPin', 13) + ' 단서 보기'}</small>
+     <small>${seen ? icon('Check', 13) + ' ' + say.common.observed : icon('MapPin', 13) + ' ' + say.observations.clue}</small>
    </button>`
  }).join('')}</div></div>`
 }
@@ -74,11 +75,11 @@ export function fieldPage(log: Log, id: number) {
   const f = FIELD[id]
   const seen = log.data.seen.includes(id),
     picture = seen ? loadPicture(id) : null
-  return `<div class="field-detail">${picture ? '<figure><img src="' + picture + '" alt="' + f.name + ' 관찰 사진"></figure>' : ''}
+  return `<div class="field-detail">${picture ? '<figure><img src="' + picture + '" alt="' + say.observations.photo(f.name) + '"></figure>' : ''}
  <span class="eyebrow">${f.latin}</span>
  <h3>${f.name}</h3>
  ${seen ? '<p class="writing-notes">' + f.story + '</p>' : ''}
- <div class="reply"><b>관찰 장소</b><p>${f.hint}</p></div>
+ <div class="reply"><b>${say.observations.place}</b><p>${f.hint}</p></div>
  </div>
- <footer><button class="button light" data-do="tab-field">수첩으로</button><button class="button primary" data-do="spot-${id}">${icon('Compass', 16)} 나침반 설정</button></footer>`
+ <footer><button class="button light" data-do="tab-field">${say.common.toNotebook}</button><button class="button primary" data-do="spot-${id}">${icon('Compass', 16)} ${say.common.setCompass}</button></footer>`
 }
